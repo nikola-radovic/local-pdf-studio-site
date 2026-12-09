@@ -1,0 +1,288 @@
+---
+/**
+ * Edit PDF text in the same font (plan section 6, "3. Edit PDF text in the same
+ * font"). Every sentence about the product is traced to the extension's README
+ * (version 1.6.1) or to the edit-text entry of src/assets/captures/MANIFEST.md
+ * and its note under "Differs from the plan", and every figure to the
+ * manifest. No other product is named.
+ *
+ * The top figure is this page's own: the rent paragraph of the lease renewal
+ * letter before and after, cut from the two sheets so the paragraph is drawn
+ * at its own size from about 540 px, the coral mark on the two lines the edit
+ * changed (the new rent, and "is" moved up a line), and the bar's font name,
+ * cut so it is drawn at its own size at 390 px. The two paragraphs stack:
+ * side by side, each would be drawn at about a third of its size on a phone.
+ */
+import afterParagraph from '../../assets/captures/edit-text/after-paragraph.png';
+import beforeParagraph from '../../assets/captures/edit-text/before-paragraph.png';
+import editorOpenPhone from '../../assets/captures/edit-text/editor-open-phone.png';
+import editorOpen from '../../assets/captures/edit-text/editor-open.png';
+import fontBarPhone from '../../assets/captures/edit-text/font-bar-phone.png';
+import fontNameBar from '../../assets/captures/edit-text/font-name-bar.png';
+import outlinedParagraphsPhone from '../../assets/captures/edit-text/outlined-paragraphs-phone.png';
+import outlinedParagraphs from '../../assets/captures/edit-text/outlined-paragraphs.png';
+import verifiedBar from '../../assets/captures/edit-text/verified-bar.png';
+import Control from '../../components/Control.astro';
+import DocumentSheet from '../../components/DocumentSheet.astro';
+import InShort from '../../components/InShort.astro';
+import LimitsList from '../../components/LimitsList.astro';
+import ProductName from '../../components/ProductName.astro';
+import Question from '../../components/Question.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import Step from '../../components/Step.astro';
+import JobPageLayout from '../../layouts/JobPageLayout.astro';
+import { getPage } from '../../lib/registry.ts';
+
+const page = getPage('edit-text');
+
+/**
+ * The paragraph pictures are 1040 x 160 px at double density (MANIFEST.md), so
+ * they are drawn at most 520 px wide; on narrower screens they fill the column.
+ */
+const PARAGRAPH_WIDTH = afterParagraph.width / 2;
+const PARAGRAPH_SIZES = `(min-width: 36em) ${PARAGRAPH_WIDTH}px, calc(100vw - 2rem)`;
+
+/**
+ * The after paragraph's lines are at rows 24 to 48, 62 to 86 and 100 to 124 of
+ * its 160. The bracket runs from row 22 to row 88: the first line (the rent) and
+ * the second (now ending in "is"). Its label hangs beside the short third line.
+ */
+const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
+---
+
+<JobPageLayout
+  page={page}
+  stepsHeading="How to edit PDF text in Chrome without changing its font"
+  whyNotHeading="Why not just cover the old words and type over them?"
+>
+  <p slot="lead">
+    Retyped words keep the document’s font when the file holds their letters or the font is a standard one; otherwise
+    a look-alike font is used, and missing letters are named.
+  </p>
+
+  <figure slot="figure" class="paragraph-edit" data-part="paragraph-edit" style={`--paragraph-width: ${PARAGRAPH_WIDTH}px`}>
+    <div class="side">
+      <p class="label side-label">Before</p>
+      <DocumentSheet
+        eager
+        src={beforeParagraph}
+        sizes={PARAGRAPH_SIZES}
+        alt="The rent paragraph before the edit: The monthly rent for the new term will be $1,495, due on the first of each month from 1 February 2027. The deposit you already hold with us carries over, so there is nothing further to pay when you sign."
+      />
+    </div>
+    <div class="side">
+      <p class="label side-label">After</p>
+      <DocumentSheet
+        eager
+        src={afterParagraph}
+        sizes={PARAGRAPH_SIZES}
+        mark={EDIT_MARK}
+        alt="The same paragraph after the edit, in the same Georgia: the rent reads $1,450, and the word is has moved up to the end of the second line, which now runs a little past the others."
+      />
+    </div>
+    <Screenshot
+      eager
+      src={fontNameBar}
+      alt="Part of the Edit text bar after Done: Original font: Georgia, and Verified with a green tick."
+    />
+    <figcaption class="caption">
+      The rent paragraph of a lease renewal letter, before and after $1,495 was retyped as $1,450: the new figure is in
+      the letter’s own Georgia, and “is” moved up a line. The bar names the font, <Control
+        >Original font: Georgia</Control
+      >, and reads <Control>Verified</Control> once the page is checked.
+    </figcaption>
+  </figure>
+
+  <InShort
+    slot="in-short"
+    steps={[
+      'Open the PDF in Local PDF Studio, a free Chrome extension, and choose Edit text.',
+      'Click the paragraph to change; it says first which font new words will use.',
+      'Retype it and click **Done**.',
+      'The edit is kept only if nothing outside the paragraph changed; then save the PDF.',
+    ]}
+  />
+
+  <Fragment slot="steps">
+    <Step
+      number={1}
+      heading="Open the PDF and choose Edit text."
+      screenshot={{
+        src: outlinedParagraphs,
+        alt: 'Edit text chosen on the lease renewal letter: dashed outlines round its heading, Dear Jordan, and each of its three paragraphs.',
+        phone: {
+          src: outlinedParagraphsPhone,
+          alt: 'The top of the same view: dashed outlines round the heading, Dear Jordan, and the first two paragraphs.',
+        },
+      }}
+    >
+      <p>
+        Choose the file on <ProductName />’s home screen, then <Control>Edit text</Control>: it outlines the page’s
+        own paragraphs with dashed lines. On a scanned page, it reads English only, and outlines the scan line by line.
+      </p>
+    </Step>
+    <Step
+      number={2}
+      heading="Click the paragraph you want to change."
+      screenshot={{
+        src: editorOpen,
+        alt: 'The rent paragraph open for typing, with $1,450 typed in, a red frame round it, and a small bar under it: Editing, Done and Cancel.',
+        phone: {
+          src: editorOpenPhone,
+          alt: 'The left part of the rent paragraph open for typing, with $1,450 typed in, and the bar Editing, Done and Cancel.',
+        },
+      }}
+    >
+      <p>
+        Each paragraph says beforehand whether new words can use the document’s own font. Click a paragraph, and it
+        opens for typing, with <Control>Done</Control> and <Control>Cancel</Control> under it.
+      </p>
+    </Step>
+    <Step number={3} heading="Retype the words, then click **Done**.">
+      <p>
+        Type over the old words as in any text box. The paragraph is then set again from the first changed line on, at
+        its own line spacing, alignment and indents.
+      </p>
+    </Step>
+    <Step
+      number={4}
+      heading="The page is checked before the edit is kept."
+      screenshot={{
+        src: verifiedBar,
+        alt: 'Part of the Edit text bar after Done: Original font: Georgia, Verified with a green tick, Undo, and Restore original.',
+        phone: {
+          src: fontBarPhone,
+          alt: 'The middle of the same bar: Verified with a green tick, Undo, and Restore original.',
+        },
+      }}
+    >
+      <p>
+        The page is drawn before and after the edit, and the edit is kept only when every pixel outside the paragraph
+        is the same; the bar then reads <Control>Verified</Control>. Save the PDF to keep the change in the file.
+      </p>
+    </Step>
+  </Fragment>
+
+  <Fragment slot="what-you-get">
+    <p>
+      In the lease renewal letter above, the rent was retyped from $1,495 to $1,450. Before the edit, each of the
+      letter’s 14 outlined blocks of text named its font: 13 <Control>Original font: Georgia</Control>, and the
+      heading <Control>Original font: Georgia Bold</Control>.
+    </p>
+    <p>
+      A search of the saved file finds $1,450 once and $1,495 nowhere. The page uses the same four Georgia fonts it used
+      before, and no other font was added.
+    </p>
+    <p>
+      The paragraph was set again from its first line, so one line break moved: “is” went up from the start of the third
+      line to the end of the second. That line now ends 540.6&nbsp;points from the page’s left edge, about 12&nbsp;points
+      past the other lines, which end at 528.7&nbsp;points. The letter’s other 15 lines are where they were, to within
+      0.1&nbsp;points.
+    </p>
+    <p>
+      The file went from 57,230&nbsp;bytes to 52,100&nbsp;bytes. During Save, the browser tab the letter was open in
+      made no request.
+    </p>
+  </Fragment>
+
+  <LimitsList slot="limits">
+    <li>
+      A PDF often carries only the letters its text uses. When you type a letter the file lacks, a look-alike font that
+      comes with the extension is used, and the missing letters are named.
+    </li>
+    <li>
+      With <Control>Use my installed fonts</Control> on (in <Control>Settings</Control>, under <Control>Editor</Control>;
+      it is off at first, and Chrome asks once), your own installed copy of the font sets those letters instead, and the
+      bar names it. A copy that cannot be used leaves the look-alike in place, and the bar says why.
+    </li>
+    <li>
+      Some text cannot be edited yet, and says so beforehand: text at a slant other than a quarter turn, mirrored text,
+      vertical writing and right-to-left scripts. The same goes for some decorative text (outlined, clipped or invisible
+      letters, or letters filled with a pattern) and a few other kinds.
+    </li>
+    <li>
+      On a scanned page, <Control>Edit text</Control> reads English only. A changed line can grow only into the free
+      paper beside it, and a longer one is refused rather than wrapped. Some kinds of scan are not rewritten yet,
+      and <Control>Edit text</Control> says so on such a page.
+    </li>
+    <li>
+      The check after <Control>Done</Control> covers the page outside the paragraph, not the paragraph’s own line breaks.
+      In the lines it sets again, the gaps between words are evened out and the fine spacing of some letter pairs
+      (kerning) is not kept. A paragraph that grows stops only at other text below it, not at a rule or a picture.
+    </li>
+  </LimitsList>
+
+  <Fragment slot="why-not">
+    <p>
+      A white box over the old words hides them only on screen. They are still in the file, where a search finds them
+      and a copy picks them up.
+    </p>
+    <p>
+      The words typed on top sit in a text box of their own, in whatever font you pick, so they match the line only
+      when you have the document’s font. <Control>Edit text</Control> changes the paragraph itself: in the letter above,
+      a search of the saved file finds the new rent and not the old one.
+    </p>
+  </Fragment>
+
+  <Fragment slot="questions">
+    <Question question="Why does the font change when I edit a PDF elsewhere?">
+      <p>
+        A PDF often stores just the letters that appear in it, not the whole font. A new letter that is not among them
+        has to come from another font. A tool that sets every new word in a font of its own changes the look of the
+        line. <Control>Edit text</Control> uses the file’s own letters when it has them, and says beforehand when it
+        does not.
+      </p>
+    </Question>
+    <Question question="What if a letter is missing from the font?">
+      <p>
+        The paragraph says so beforehand and names the letters the file lacks. Those letters are set in a look-alike
+        font that comes with the extension. With <Control>Use my installed fonts</Control> turned on, your own copy of
+        the document’s font is used instead when it can be, and the bar names it.
+      </p>
+    </Question>
+    <Question question="Can I edit a scanned PDF?">
+      <p>
+        Yes, if its text is English. <Control>Edit text</Control> reads a scanned page on your computer with English
+        text recognition (OCR) and outlines each line. A changed word is drawn from matching letters elsewhere on the
+        page, so it keeps the scan’s type and ink; a letter the page never shows comes from the closest look-alike font.
+        Some kinds of scan are left as they are for now (see the limits above), and <Control>Edit text</Control> says so
+        on the scanned page.
+      </p>
+    </Question>
+    <Question question="Can I change a word everywhere at once?">
+      <p>
+        Yes, in typed text. <Control>Find and replace</Control> (the button in <Control>Edit text</Control>’s bar, or
+        Ctrl+H, Cmd+Shift+H on a Mac) searches the paragraphs <Control>Edit text</Control> can change, but not the lines of
+        a scan. <Control>Replace all</Control> writes every match, each checked like <Control>Done</Control>. It says how
+        many matches it could not write and why it left the first one, and it is undone in one step.
+      </p>
+    </Question>
+    <Question question="Does it need an account?">
+      <p>
+        No. There is no account and no sign-up: add <ProductName /> to Chrome on a computer and open your PDF. The file is
+        opened on your computer, not uploaded.
+      </p>
+    </Question>
+  </Fragment>
+</JobPageLayout>
+
+<style>
+  .paragraph-edit {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .side {
+    display: grid;
+    gap: 0.5rem;
+    max-width: var(--paragraph-width);
+  }
+
+  .side-label {
+    color: var(--ink-soft);
+  }
+
+  figcaption {
+    max-width: var(--measure);
+  }
+</style>

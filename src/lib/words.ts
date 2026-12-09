@@ -35,6 +35,8 @@ export const CONTROL_NAMES: readonly RegExp[] = [
   /Original font: [A-Z][\w -]*[\w]/,
   /Restore original/,
   /Find and replace/,
+  /Replace all/,
+  /Use my installed fonts/,
   /Export as text or images/,
   /Page layout/,
 ];

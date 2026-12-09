@@ -127,14 +127,22 @@ export const pages: readonly PageEntry[] = [
     id: 'edit-text',
     kind: 'job',
     path: '/edit-pdf-text-same-font/',
-    label: 'Edit text in the same font',
+    label: 'Edit PDF text in the same font',
     title: 'Edit PDF Text in the Same Font: Free, No Sign-Up',
     description:
       "Click a paragraph and retype it. New words use the document's own font when the file holds the letters, and you are told before you type if not.",
     headline: 'Edit the text in a PDF and keep its font.',
     campaign: 'edit-text',
     related: ['fill-from-excel', 'redact'],
-    status: 'planned',
+    status: 'live',
+    previewSheet: 'src/assets/captures/edit-text/after-sheet.png',
+    published: '2026-12-09',
+    jobRow: {
+      result:
+        'Click a paragraph and retype it: the new words keep the document’s own font when the file holds their letters.',
+      sheetAlt:
+        'A lease renewal letter from Harbor Lane Property Co. after the edit: its rent paragraph now reads $1,450, in the letter’s own Georgia.',
+    },
   },
   {
     id: 'compress-visa-canada',

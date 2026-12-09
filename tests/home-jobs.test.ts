@@ -4,21 +4,33 @@
  * edited. Each test renders the real src/pages/index.astro with Astro's
  * Container API over a copy of the registry changed one way.
  */
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { PageEntry, PageId } from '../src/config/pages.ts';
+import { pages as registryPages, type PageEntry, type PageId } from '../src/config/pages.ts';
 import { parseHtml } from './lib/html.ts';
+import { ROOT } from './lib/paths.ts';
 
 type Registry = typeof import('../src/config/pages.ts');
 
-/** The Edit text page as its page run would leave it: live, with its row and its after sheet. */
-const EDIT_TEXT_LIVE: Partial<PageEntry> = {
+/**
+ * A job page the registry still has planned, taken by its status (never by
+ * name, so the day it goes live the tests take the next one), and the change
+ * its page run would make: live, with its row and its after sheet.
+ */
+const PLANNED_JOB = registryPages.find((entry) => entry.kind === 'job' && entry.status !== 'live');
+if (!PLANNED_JOB) throw new Error('home-jobs: the registry has no planned job page left to turn live.');
+const PLANNED_SHEET = readdirSync(join(ROOT, 'src/assets/captures', PLANNED_JOB.campaign)).find((file) =>
+  /^after-sheet\.(?:png|jpe?g|webp)$/.test(file),
+);
+const GOES_LIVE: Partial<PageEntry> = {
   status: 'live',
   published: '2026-12-10',
-  previewSheet: 'src/assets/captures/edit-text/after-sheet.png',
+  ...(PLANNED_SHEET ? { previewSheet: `src/assets/captures/${PLANNED_JOB.campaign}/${PLANNED_SHEET}` } : {}),
   jobRow: {
-    result: 'Click a paragraph, retype it, and the new words keep the font of the letter.',
-    sheetAlt: 'A lease renewal letter after the rent in its third paragraph was retyped.',
+    result: 'One sentence on what the job gives, from the page run.',
+    sheetAlt: 'The after sheet of the page that went live.',
   },
 };
 
@@ -40,36 +52,38 @@ afterEach(() => {
 const rowLinks = (doc: Document): (string | null)[] =>
   Array.from(doc.querySelectorAll('#jobs li[data-part="job-row"] a')).map((a) => a.getAttribute('href'));
 
-/** The job pages the real registry has live, and those it has planned, Edit text aside (the tests set it). */
+/** The job pages the real registry has live, and those it has planned, the one the tests turn live aside. */
 async function registryJobs(): Promise<{ live: PageEntry[]; planned: PageEntry[] }> {
   const { pages } = await vi.importActual<Registry>('../src/config/pages.ts');
-  const jobs = pages.filter((entry) => entry.kind === 'job' && entry.id !== 'edit-text');
+  const jobs = pages.filter((entry) => entry.kind === 'job' && entry.id !== PLANNED_JOB?.id);
   return { live: jobs.filter((entry) => entry.status === 'live'), planned: jobs.filter((entry) => entry.status !== 'live') };
 }
 
+const turnLive = (): Partial<Record<PageId, Partial<PageEntry>>> => ({ [PLANNED_JOB.id]: GOES_LIVE });
+
 describe('the home job list, driven by the registry', () => {
   it('shows a job page that goes live as a row after the ones before it in the registry', async () => {
-    const doc = await renderHome({ 'edit-text': EDIT_TEXT_LIVE });
+    const doc = await renderHome(turnLive());
     const { pages } = await vi.importActual<Registry>('../src/config/pages.ts');
     const expected = pages
-      .filter((entry) => entry.kind === 'job' && (entry.status === 'live' || entry.id === 'edit-text'))
+      .filter((entry) => entry.kind === 'job' && (entry.status === 'live' || entry.id === PLANNED_JOB.id))
       .map((entry) => entry.path);
-    expect(expected, 'Edit text is among the rows').toContain('/edit-pdf-text-same-font/');
-    expect(rowLinks(doc), 'the live jobs and Edit text, in registry order').toEqual(expected);
-    const row = doc.querySelector(`#jobs li[data-part="job-row"]:nth-child(${expected.indexOf('/edit-pdf-text-same-font/') + 1})`);
-    expect(row?.querySelector('a')?.textContent?.trim(), "the row's link is the page's label").toBe(
-      'Edit text in the same font',
-    );
+    expect(expected, `${PLANNED_JOB.label} is among the rows`).toContain(PLANNED_JOB.path);
+    expect(rowLinks(doc), `the live jobs and ${PLANNED_JOB.label}, in registry order`).toEqual(expected);
+    const row = doc.querySelector(`#jobs li[data-part="job-row"]:nth-child(${expected.indexOf(PLANNED_JOB.path) + 1})`);
+    expect(row?.querySelector('a')?.textContent?.trim(), "the row's link is the page's label").toBe(PLANNED_JOB.label);
     expect(row?.textContent, "the row says what the job gives, from the page's registry entry").toContain(
-      EDIT_TEXT_LIVE.jobRow?.result,
+      GOES_LIVE.jobRow?.result,
     );
-    expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows its after sheet, described').toBe(
-      EDIT_TEXT_LIVE.jobRow?.sheetAlt,
-    );
+    if (PLANNED_SHEET) {
+      expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows its after sheet, described').toBe(
+        GOES_LIVE.jobRow?.sheetAlt,
+      );
+    }
   });
 
   it('leaves planned job pages out', async () => {
-    const doc = await renderHome({ 'edit-text': EDIT_TEXT_LIVE });
+    const doc = await renderHome(turnLive());
     const { planned } = await registryJobs();
     expect(planned.length, 'the registry still has planned job pages to leave out').toBeGreaterThan(0);
     for (const { path } of planned) {
@@ -85,7 +99,9 @@ describe('the home job list, driven by the registry', () => {
   });
 
   it('refuses to build a live job page without its row sentence', async () => {
-    await expect(renderHome({ 'edit-text': { ...EDIT_TEXT_LIVE, jobRow: undefined } })).rejects.toThrow(/edit-text/);
+    await expect(renderHome({ [PLANNED_JOB.id]: { ...GOES_LIVE, jobRow: undefined } })).rejects.toThrow(
+      new RegExp(PLANNED_JOB.id),
+    );
   });
 
   it('links Who makes it to About once About is live, and not before', async () => {

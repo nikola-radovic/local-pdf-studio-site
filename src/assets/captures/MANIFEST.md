@@ -49,6 +49,23 @@ screen at 100 % (after sheet).
 | `font-bar.png` | 1872 x 80 | The options bar after Done: "Edit text", Auto and the four alignments, "Original font: Georgia", "Verified", "Undo", "Restore original", "Find and replace" |
 | `after-sheet.png` | 1224 x 1584 | The saved file's page |
 
+Cut from the pictures above with `sips` for the Edit text page (each checked
+pixel for pixel against its source):
+
+| Picture | Size (px) | Cut from | What it shows |
+|---|---|---|---|
+| `before-paragraph.png` | 1040 x 160 | `before-sheet.png` at x 140 to 1180 and y 748 to 908 | The rent paragraph as opened: its lines at y 772 to 796, 811 to 835 and 848 to 872 (the paragraph above ends at 733, the one below starts at 911) |
+| `after-paragraph.png` | 1040 x 160 | `after-sheet.png`, the same cut | The same paragraph saved: lines at y 772 to 796, 810 to 834 and 848 to 872; the second line's ink ends at x 1079 (1056 before the edit) |
+| `font-name-bar.png` | 474 x 74 | `font-bar.png` at x 664 to 1138 and y 4 to 78 | "Original font: Georgia" and "Verified", inside the bar's coral top line (rows 0 to 3) and bottom border (rows 78 to 79), between its separators at x 650 to 651 and 1151 to 1152 |
+| `verified-bar.png` | 896 x 74 | `font-bar.png` at x 664 to 1560 and y 4 to 78 | "Original font: Georgia", "Verified", "Undo" and "Restore original", inside the bar's top line and bottom border and between its separators at x 650 to 651 and 1574 to 1575, so the site's hairline frame is its only edge. The whole bar (936 px at 1x) would be drawn at about 62 % in the steps' picture column at 1440 px; this cut is drawn at its own size there |
+| `font-bar-phone.png` | 570 x 74 | `font-bar.png` at x 990 to 1560 and y 4 to 78 | "Verified", "Undo" and "Restore original", between the separators at x 978 to 979 and 1574 to 1575. Shown below 48em in place of the whole bar |
+| `outlined-paragraphs-phone.png` | 840 x 526 | `outlined-paragraphs.png` at x 30 to 870 and y 30 to 556 | The outlined heading and "Dear Jordan," whole, and the left part of the first two body paragraphs. Shown below 48em in place of the whole view |
+| `editor-open-phone.png` | 860 x 254 | `editor-open.png` at x 10 to 870 and y 14 to 268 | The left part of the open paragraph (with `$1,450`) and its bar "Editing / Done / Cancel". Shown below 48em in place of the whole view |
+
+The three phone crops are at most 860 px wide, so at 390 px they are drawn at
+80 % or more of their 1x size at both root sizes; the pictures they stand in
+for (1426, 1426 and 896 px) would be drawn at 49 to 80 %.
+
 Figures read:
 
 - Every outlined block named its font beforehand: 14 blocks, 13 "(Original
