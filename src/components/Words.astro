@@ -4,7 +4,9 @@
  * step, a question, a job row's sentence), with the product's name kept from
  * page translation and each control name of the extension in bold and kept
  * too. `**Redact**` marks a control name the list in `src/lib/words.ts`
- * leaves out because it is also an ordinary word.
+ * leaves out because it is also an ordinary word. A hyphenated name with a
+ * figure (UTF-8) is kept on one line (`.nowrap`): a browser breaks after its
+ * hyphen, which leaves "UTF-" at a line's end.
  */
 import { segments } from '../lib/words.ts';
 
@@ -14,12 +16,18 @@ interface WordsProps {
 
 const { text } = Astro.props as WordsProps;
 const parts = segments(text);
+
+/** Splits out each hyphenated name with a figure; odd pieces are the names. */
+const UNIT = /\b([A-Z]{2,}-\d+)\b/;
 ---
 
 {
   parts.map((part) => {
-    if (part.kind === 'control') return <strong class="control" translate="no">{part.text}</strong>;
-    if (part.kind === 'name') return <span translate="no">{part.text}</span>;
-    return part.text;
+    const pieces = part.text
+      .split(UNIT)
+      .map((piece, index) => (index % 2 === 1 ? <span class="nowrap">{piece}</span> : piece));
+    if (part.kind === 'control') return <strong class="control" translate="no">{pieces}</strong>;
+    if (part.kind === 'name') return <span translate="no">{pieces}</span>;
+    return pieces;
   })
 }

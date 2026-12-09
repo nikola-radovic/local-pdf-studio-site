@@ -11,12 +11,21 @@ import { site } from '../config/site.ts';
 export const PRODUCT_NAME = site.name;
 
 /**
- * Control names of the extension a page names in its text. A name that is
- * also an ordinary word or verb (Redact, Save, Compare, Translate, Flatten,
- * Everything, Verified) is not listed, so a sentence that uses the word is not
- * held; where it names the control, bold it by hand.
+ * Control names of the extension a page names in its text, and the menu
+ * names of another product a page quotes for a step the reader takes there
+ * (Excel's and Google Sheets' names for a CSV file). A name that is also an
+ * ordinary word or verb (Redact, Save, Compare, Translate, Flatten,
+ * Everything, Verified, File, Download, Comma) is not listed, so a sentence
+ * that uses the word is not held; where it names the control, bold it by hand.
  */
 export const CONTROL_NAMES: readonly RegExp[] = [
+  /Start a job/,
+  /Fill from a spreadsheet/,
+  /Save to folder…?/,
+  /Fill and sign/,
+  /Batch recipes/,
+  /CSV UTF-8 \(Comma delimited\)/,
+  /Comma Separated Values \(\.csv\)/,
   /Find personal data…?/,
   /Mark \d+ for redaction/,
   /Redact all matches/,

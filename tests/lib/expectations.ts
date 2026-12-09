@@ -24,11 +24,14 @@ export const CONTRACTIONS =
 /**
  * Acronyms the pages use, each with the words that spell it out at its first
  * use, before it in brackets or after it. Add one here when a page first uses
- * it (IRCC, CSV and the like).
+ * it (IRCC and the like). UTF-8 spells out to nothing a reader knows, so its
+ * words are the plain explanation the pages give it.
  */
 export const ACRONYMS = [
   { acronym: 'IBAN', spelled: /international bank account numbers?/ },
   { acronym: 'OCR', spelled: /text recognition|recogni[sz]e text/ },
+  { acronym: 'CSV', spelled: /comma-separated values/ },
+  { acronym: 'UTF-8', spelled: /a way of storing text for every alphabet/ },
 ] as const;
 
 /** A developer's words for what the extension does; a page says it in plain words ("one of its own files"). */

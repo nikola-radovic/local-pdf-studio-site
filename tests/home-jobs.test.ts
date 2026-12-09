@@ -40,14 +40,23 @@ afterEach(() => {
 const rowLinks = (doc: Document): (string | null)[] =>
   Array.from(doc.querySelectorAll('#jobs li[data-part="job-row"] a')).map((a) => a.getAttribute('href'));
 
+/** The job pages the real registry has live, and those it has planned, Edit text aside (the tests set it). */
+async function registryJobs(): Promise<{ live: PageEntry[]; planned: PageEntry[] }> {
+  const { pages } = await vi.importActual<Registry>('../src/config/pages.ts');
+  const jobs = pages.filter((entry) => entry.kind === 'job' && entry.id !== 'edit-text');
+  return { live: jobs.filter((entry) => entry.status === 'live'), planned: jobs.filter((entry) => entry.status !== 'live') };
+}
+
 describe('the home job list, driven by the registry', () => {
   it('shows a job page that goes live as a row after the ones before it in the registry', async () => {
     const doc = await renderHome({ 'edit-text': EDIT_TEXT_LIVE });
-    expect(rowLinks(doc), 'Redact, then Edit text: registry order').toEqual([
-      '/redact-pdf-without-adobe/',
-      '/edit-pdf-text-same-font/',
-    ]);
-    const row = doc.querySelector('#jobs li[data-part="job-row"]:nth-child(2)');
+    const { pages } = await vi.importActual<Registry>('../src/config/pages.ts');
+    const expected = pages
+      .filter((entry) => entry.kind === 'job' && (entry.status === 'live' || entry.id === 'edit-text'))
+      .map((entry) => entry.path);
+    expect(expected, 'Edit text is among the rows').toContain('/edit-pdf-text-same-font/');
+    expect(rowLinks(doc), 'the live jobs and Edit text, in registry order').toEqual(expected);
+    const row = doc.querySelector(`#jobs li[data-part="job-row"]:nth-child(${expected.indexOf('/edit-pdf-text-same-font/') + 1})`);
     expect(row?.querySelector('a')?.textContent?.trim(), "the row's link is the page's label").toBe(
       'Edit text in the same font',
     );
@@ -61,13 +70,16 @@ describe('the home job list, driven by the registry', () => {
 
   it('leaves planned job pages out', async () => {
     const doc = await renderHome({ 'edit-text': EDIT_TEXT_LIVE });
-    for (const path of ['/fill-pdf-forms-from-excel/', '/compress-pdf-for-canada-visa/', '/clean-up-scanned-pdf/']) {
+    const { planned } = await registryJobs();
+    expect(planned.length, 'the registry still has planned job pages to leave out').toBeGreaterThan(0);
+    for (const { path } of planned) {
       expect(doc.querySelector(`#jobs a[href="${path}"]`), `${path} is planned: no row`).toBeNull();
     }
   });
 
   it('shows no job list while no job page is live', async () => {
-    const doc = await renderHome({ redact: { status: 'planned' } });
+    const { live } = await registryJobs();
+    const doc = await renderHome(Object.fromEntries(live.map((entry) => [entry.id, { status: 'planned' as const }])));
     expect(doc.querySelector('#jobs')).toBeNull();
     expect(doc.querySelector('main [data-block="end"]'), 'the rest of the page stays').not.toBeNull();
   });

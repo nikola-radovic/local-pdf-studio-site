@@ -92,8 +92,16 @@ export const pages: readonly PageEntry[] = [
       'Turn an Excel or Google Sheets list into filled PDF forms. Save it as CSV, match columns to fields, and every row becomes its own PDF. Free, offline.',
     headline: 'Fill a PDF form from a spreadsheet: one filled PDF for every row.',
     campaign: 'fill-from-excel',
-    related: ['edit-text', 'remove-personal-info'],
-    status: 'planned',
+    related: ['edit-text', 'remove-personal-info', 'redact'],
+    status: 'live',
+    previewSheet: 'src/assets/captures/fill-from-excel/after-sheet.png',
+    published: '2026-12-09',
+    jobRow: {
+      result:
+        'Save a list as CSV (comma-separated values), match its columns to a form’s fields, and each row becomes its own filled PDF.',
+      sheetAlt:
+        'A key receipt filled from row 2 of a tenant list: Priya Nair, apartment 2A, 2 keys, 1 December 2026, and the parking fob box ticked.',
+    },
   },
   {
     id: 'redact',
