@@ -11,6 +11,7 @@
  * Every click is counted with the page's campaign tag and the button's position.
  */
 import { sendPageClickAttributes, type InstallPosition } from '../lib/counter.ts';
+import ProductName from './ProductName.astro';
 import StoreLink from './StoreLink.astro';
 
 interface InstallButtonProps {
@@ -34,9 +35,7 @@ const { campaign, position } = Astro.props as InstallButtonProps;
     <p class="caption send-status" role="status" data-send-status></p>
     <p class="caption">Chrome on a computer. No account.</p>
     <p class="caption">
-      Store listing: <StoreLink campaign={campaign} position={position}
-        >Local PDF Studio in the Chrome Web Store</StoreLink
-      >
+      Store listing: <StoreLink campaign={campaign} position={position}><ProductName /> in the Chrome Web Store</StoreLink>
     </p>
   </div>
 </div>

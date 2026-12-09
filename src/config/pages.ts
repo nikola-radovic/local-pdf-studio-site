@@ -103,7 +103,7 @@ export const pages: readonly PageEntry[] = [
     title: 'Redact a PDF Without Adobe Acrobat Pro: Free, Offline',
     description:
       'Draw a black box, save, and the words under it are removed from the file, not just covered. It runs offline in Chrome, so the PDF stays with you.',
-    headline: 'Redact a PDF without Acrobat Pro, so the text is really gone.',
+    headline: 'Redact a PDF without Acrobat Pro, so the text is gone from the file.',
     campaign: 'redact',
     related: ['remove-personal-info', 'edit-text'],
     status: 'live',

@@ -2,8 +2,11 @@
 /**
  * The "In short" answer box: the whole job in three to five numbered steps and
  * 60 words at most, the part an assistant or a search snippet quotes. The build
- * fails past either limit.
+ * fails past either limit. A step marks a control name the way `Words` reads
+ * it (`**Redact**`).
  */
+import Words from './Words.astro';
+
 interface InShortProps {
   steps: string[];
 }
@@ -23,7 +26,7 @@ if (words > MAX_WORDS) {
 <div class="in-short">
   <h2 class="label in-short-label">In short</h2>
   <ol>
-    {steps.map((step) => <li>{step}</li>)}
+    {steps.map((step) => <li><Words text={step} /></li>)}
   </ol>
 </div>
 
@@ -44,14 +47,9 @@ if (words > MAX_WORDS) {
 
   ol {
     display: grid;
-    gap: 0.75rem 2rem;
+    gap: 0.75rem;
+    max-width: calc(var(--measure) + 1.75rem); /* the text column, plus the numbers' indent */
     padding-left: 1.75rem;
-  }
-
-  @media (min-width: 60em) {
-    ol {
-      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    }
   }
 
   li::marker {

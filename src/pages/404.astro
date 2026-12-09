@@ -1,8 +1,8 @@
 ---
 /** Not found: served for any missing address. Lists the live jobs. */
 import JobList from '../components/JobList.astro';
+import ProductName from '../components/ProductName.astro';
 import { notFoundPage } from '../config/pages.ts';
-import { site } from '../config/site.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { liveJobPages } from '../lib/registry.ts';
 
@@ -20,7 +20,7 @@ const jobs = liveJobPages();
     {
       jobs.length > 0 && (
         <section aria-labelledby="jobs-heading">
-          <h2 id="jobs-heading">What {site.name} does</h2>
+          <h2 id="jobs-heading">What <ProductName /> does</h2>
           <JobList pages={jobs} />
         </section>
       )

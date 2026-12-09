@@ -1,0 +1,61 @@
+---
+/**
+ * The coral mark on a figure: a thin bracket in the right margin, open towards
+ * what changed, and a short label under it on a scrap of white paper (so it
+ * stays legible where the label falls over the document's own text). Placed
+ * inside a box that is `position: relative` and as tall as the picture. Every
+ * page's top figure carries one; the suite fails a top figure without it.
+ */
+
+export interface FigureMark {
+  /** Where the bracket starts and ends, as fractions of the picture's height (0 to 1). */
+  from: number;
+  to: number;
+  /** A word or two: what changed. */
+  label: string;
+}
+
+interface MarkProps {
+  mark: FigureMark;
+}
+
+const { mark } = Astro.props as MarkProps;
+
+if (!(mark.from >= 0 && mark.from < mark.to && mark.to <= 1)) {
+  throw new Error(`Mark: the mark must run from 0 to 1, top to bottom (got ${mark.from} to ${mark.to}).`);
+}
+if (mark.label.trim() === '') throw new Error('Mark: a mark needs its short label.');
+
+const style = `--mark-from: ${(mark.from * 100).toFixed(2)}%; --mark-to: ${(mark.to * 100).toFixed(2)}%`;
+---
+
+<span class="mark" data-part="mark" style={style} aria-hidden="true">
+  <span class="mark-label">{mark.label}</span>
+</span>
+
+<style>
+  .mark {
+    position: absolute;
+    top: var(--mark-from);
+    right: 4%;
+    width: 0.375rem;
+    height: calc(var(--mark-to) - var(--mark-from));
+    border: 2px solid var(--coral);
+    border-left: 0;
+  }
+
+  .mark-label {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: -2px;
+    padding-inline: 0.125rem;
+    background: var(--sheet);
+    color: var(--sheet-ink);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-label);
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+</style>

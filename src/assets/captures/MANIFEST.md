@@ -108,7 +108,8 @@ at 100 % (after sheet); open the find bar (Cmd+F) and search for
 | Picture | Size (px) | What it shows |
 |---|---|---|
 | `before-sheet.png` | 1224 x 1584 | The seed's page with its emails and phone numbers |
-| `finder-list.png` | 1152 x 1084 | The Find personal data dialog: "6 found on 1 page · 6 selected", three email addresses and three phone numbers, each ticked with "Page 1", and "Mark 6 for redaction" |
+| `finder-list.png` | 1140 x 1072 | The Find personal data dialog: "6 found on 1 page · 6 selected", three email addresses and three phone numbers, each ticked with "Page 1", and "Mark 6 for redaction". Cut 6 px inside the dialog's own edge on every side (from the 1152 x 1084 capture, on 9 December 2026), so the dialog's border and rounded corners are not drawn inside the site's own frame |
+| `finder-list-foot.png` | 628 x 132 | The foot of the same dialog, cut from the same 1152 x 1084 capture at x 518 to 1146 and y 946 to 1078: the buttons "Cancel" and "Mark 6 for redaction". Shown below 48em in place of the whole list, so the button's words are drawn at 12 px or more at 390 px |
 | `saved-message.png` | 768 x 112 | The toast after Save PDF: "Saved tenant-ref.pdf · 6 areas redacted; nothing under them can be copied or searched". Taken at a second Save of the same marked document, because the toast of the first had gone (about 6 s) before it was captured; the two saved files differ by one byte (29,176 and 29,177), the text of the toast is the same |
 | `after-sheet.png` | 1224 x 1584 | The saved file's page: six black boxes where the six items were; the rest of the letter as it was |
 | `search-no-matches.png` | 900 x 116 | The find bar on the saved file: `jordan.ellis@mail.example`, "No matches" |

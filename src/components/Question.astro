@@ -4,6 +4,8 @@
  * a heading, and its answer in two to four sentences (the default slot). Plain
  * headings and paragraphs: no FAQ markup.
  */
+import Words from './Words.astro';
+
 interface QuestionProps {
   question: string;
 }
@@ -12,7 +14,7 @@ const { question } = Astro.props as QuestionProps;
 ---
 
 <div class="question" data-part="question">
-  <h3>{question}</h3>
+  <h3><Words text={question} /></h3>
   <div class="answer" data-part="answer"><slot /></div>
 </div>
 

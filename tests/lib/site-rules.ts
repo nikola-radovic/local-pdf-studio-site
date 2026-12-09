@@ -22,7 +22,15 @@ export const RULES = {
   robots: 'robots.txt allows every crawler and names the sitemap',
   'built-pages': 'every built page is a live registry page, and every live page is built',
   'script-budget': 'at most 10 KB of script per page, measured gzip-compressed',
-  'banned-word': "no word from DESIGN.md's banned list in the text",
+  'banned-word': "no word from DESIGN.md's banned list in the text, and no \"really\" outside a question heading",
+  contraction: 'no contractions in the text (decided once for every page)',
+  'plain-words': 'an acronym from the list is spelled out at its first use, and no developer word from the list appears',
+  'control-name': 'the product\'s name is kept from page translation, and each control name of the extension is bold and kept too',
+  'repeated-words': 'no ten words in a row appear twice in a page\'s main text',
+  'sentence-length': 'no sentence in the main text runs over the word limit',
+  figures: 'a range carries its unit on both figures, a figure keeps its unit on its line, and a count of zero is not written as 0',
+  'lead-length': "a job page's lead stays within its word limit",
+  'top-mark': "the first figure at a page's top carries its coral mark and label",
   'link-preview': 'link-preview tags match the page, and the picture is a 1200 x 630 PNG',
   'font-budget': 'the two font files total at most 110 KB',
   'font-coverage': 'the text uses only characters the fonts carry',
@@ -45,6 +53,8 @@ export interface PageExpectation {
   campaign: string;
   /** False for the not-found page: no canonical address, noindex, not in the sitemap. */
   indexed: boolean;
+  /** The registry's kind; `job` pages are held to the lead's word limit. */
+  kind?: 'home' | 'job' | 'info';
   /** Site path of the link-preview picture; indexed pages only. */
   preview?: string;
 }
@@ -65,6 +75,21 @@ export interface SiteRules {
   maxScriptBytes: number;
   maxFontBytes: number;
   bannedWords: RegExp;
+  /** Words that add nothing ("really"); a question heading keeps the words people ask it in. */
+  fillerWords: RegExp;
+  contractions: RegExp;
+  /** Acronyms a page spells out at first use: "IBANs (international bank account numbers)", "Text recognition (OCR)". */
+  acronyms: readonly { acronym: string; spelled: RegExp }[];
+  /** A developer's words, which a page says in plain words instead. */
+  developerWords: readonly RegExp[];
+  productName: string;
+  controlNames: readonly RegExp[];
+  /** How many words in a row may not appear twice on one page. */
+  repeatedRun: number;
+  maxSentenceWords: number;
+  /** Units a figure carries: a range that gives one on its first figure gives it on the second. */
+  units: readonly string[];
+  maxLeadWords: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -134,6 +159,63 @@ function textOf(root: Element, skip: readonly string[]): string {
   walk(root);
   return parts.join(' ');
 }
+
+/** Elements that hold a run of text of their own: a paragraph, a list item, a heading, a caption, a cell. */
+const BLOCKS = 'p, li, h1, h2, h3, h4, h5, h6, figcaption, dt, dd, td, th, blockquote, summary, caption, legend';
+/** Text the word rules never read: code, and text copied word for word from another document. */
+const NOT_WORDS = 'script, style, template, code, kbd, samp, pre, [data-verbatim]';
+
+/** The text of each block under `root`, in reading order, leaving out `skip` and what the word rules never read. */
+function blocksOf(root: Element, skip = ''): string[] {
+  const blocks = new Map<Element, string[]>();
+  const excluded = skip === '' ? NOT_WORDS : `${NOT_WORDS}, ${skip}`;
+  const walk = (node: Node): void => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3) {
+        const parent = child.parentElement;
+        if (!parent) continue;
+        const block = parent.closest(BLOCKS) ?? parent;
+        const list = blocks.get(block) ?? [];
+        list.push(child.textContent ?? '');
+        blocks.set(block, list);
+      } else if (child.nodeType === 1 && !(child as Element).matches(excluded)) {
+        walk(child);
+      }
+    }
+  };
+  walk(root);
+  // Collapse the source's line breaks and indents, but keep no-break spaces: the figures rule reads them.
+  return [...blocks.values()].map((parts) => parts.join('').replace(/[ \t\n\r\f]+/g, ' ').trim()).filter((text) => text !== '');
+}
+
+/** Text nodes under `root` the word rules read, each with its parent element. */
+function textNodesOf(root: Element): { text: string; parent: Element }[] {
+  const found: { text: string; parent: Element }[] = [];
+  const walk = (node: Node): void => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3 && child.parentElement) found.push({ text: child.textContent ?? '', parent: child.parentElement });
+      else if (child.nodeType === 1 && !(child as Element).matches(NOT_WORDS)) walk(child);
+    }
+  };
+  walk(root);
+  return found;
+}
+
+/** Sentences of a block: a full stop, question or exclamation mark, then a space and a capital, a digit or a quote. */
+function sentencesOf(block: string): string[] {
+  return block.split(/(?<=[.!?])["”’)]?\s+(?=[A-Z0-9“"(])/u).filter((sentence) => sentence.trim() !== '');
+}
+
+/** Words for comparing text: lower case, without the punctuation at their edges. */
+function wordsOf(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
+    .filter((word) => word !== '');
+}
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function cssUrls(css: string): string[] {
   const urls: string[] = [];
@@ -515,7 +597,7 @@ export function checkSite(distDir: string, rules: SiteRules): Violation[] {
     // banned-word
     const texts = [
       doc.title,
-      textOf(doc.body, ['script', 'style', 'template']),
+      blocksOf(doc.body).join(' '),
       ...Array.from(doc.querySelectorAll('meta[name="description"], meta[property^="og:"], meta[name^="twitter:"]')).map(
         (el) => el.getAttribute('content') ?? '',
       ),
@@ -530,6 +612,116 @@ export function checkSite(distDir: string, rules: SiteRules): Violation[] {
       for (const match of text.matchAll(new RegExp(rules.bannedWords.source, 'giu'))) found.add(match[0].toLowerCase());
     }
     for (const word of found) report('banned-word', file, `uses "${word}"`);
+    const fillers = new Set<string>();
+    for (const block of blocksOf(doc.body, '[data-part="question"] h3')) {
+      for (const match of block.matchAll(new RegExp(rules.fillerWords.source, 'giu'))) fillers.add(match[0].toLowerCase());
+    }
+    for (const word of fillers) report('banned-word', file, `uses "${word}" outside a question heading`);
+
+    // The word rules below read the body's text, leaving out code and copied text (`data-verbatim`).
+    const bodyBlocks = blocksOf(doc.body);
+    const main = doc.querySelector('main');
+    const mainBlocks = main ? blocksOf(main, '[data-install-button]') : [];
+
+    // contraction
+    for (const block of bodyBlocks) {
+      for (const match of block.matchAll(new RegExp(rules.contractions.source, 'giu'))) {
+        report('contraction', file, `"${match[0]}" in "${block}"`);
+      }
+    }
+
+    // plain-words
+    const reading = bodyBlocks.join(' ');
+    for (const { acronym, spelled } of rules.acronyms) {
+      const first = new RegExp(`\\b${acronym}s?\\b`, 'u').exec(reading);
+      if (!first) continue;
+      const before = reading.slice(0, first.index);
+      const after = reading.slice(first.index + first[0].length);
+      const spelledBefore = new RegExp(`(?:${spelled.source})\\s*\\(\\s*$`, 'iu').test(before);
+      const spelledAfter = new RegExp(`^\\s*\\(\\s*(?:${spelled.source})`, 'iu').test(after);
+      if (!spelledBefore && !spelledAfter) {
+        report('plain-words', file, `"${first[0]}" is used before it is spelled out: "...${reading.slice(Math.max(0, first.index - 40), first.index + 40)}..."`);
+      }
+    }
+    for (const word of rules.developerWords) {
+      for (const block of bodyBlocks) {
+        const match = new RegExp(word.source, 'u').exec(block);
+        if (match) report('plain-words', file, `a developer's word, "${match[0]}", in "${block}"`);
+      }
+    }
+
+    // control-name
+    const product = new RegExp(escapeRegExp(rules.productName), 'gu');
+    const kept = (element: Element): boolean => element.closest('[translate]')?.getAttribute('translate') === 'no';
+    for (const { text, parent } of textNodesOf(doc.body)) {
+      for (const match of text.matchAll(product)) {
+        if (!kept(parent)) report('control-name', file, `"${match[0]}" is not kept from translation (translate="no"), in "${text.trim()}"`);
+      }
+      for (const control of rules.controlNames) {
+        for (const match of text.matchAll(new RegExp(control.source, 'gu'))) {
+          if (!kept(parent) || !parent.closest('strong, b')) {
+            report('control-name', file, `the control name "${match[0]}" is not in <strong translate="no">, in "${text.trim()}"`);
+          }
+        }
+      }
+    }
+
+    // repeated-words
+    const runs = new Map<string, number>();
+    const reported = new Set<string>();
+    mainBlocks.forEach((block, index) => {
+      const words = wordsOf(block);
+      for (let start = 0; start + rules.repeatedRun <= words.length; start += 1) {
+        const run = words.slice(start, start + rules.repeatedRun).join(' ');
+        const seen = runs.get(run);
+        if (seen === undefined) {
+          runs.set(run, index);
+        } else if (seen !== index && !reported.has(`${seen}|${index}`)) {
+          reported.add(`${seen}|${index}`);
+          report('repeated-words', file, `"${run}" appears twice: in "${mainBlocks[seen]}" and in "${block}"`);
+        }
+      }
+    });
+
+    // sentence-length
+    for (const block of mainBlocks) {
+      for (const sentence of sentencesOf(block)) {
+        const count = wordsOf(sentence).length;
+        if (count > rules.maxSentenceWords) {
+          report('sentence-length', file, `${count} words, over ${rules.maxSentenceWords}: "${sentence}"`);
+        }
+      }
+    }
+
+    // figures
+    const units = rules.units.map(escapeRegExp).join('|');
+    const figure = '\\d(?:[\\d,.]*\\d)?';
+    const rangePattern = new RegExp(`(${figure})\\s*(?:${units})\\s+to\\s+(${figure})(?![\\d,.]*\\s*(?:${units}))`, 'gu');
+    for (const block of bodyBlocks) {
+      for (const match of block.matchAll(rangePattern)) report('figures', file, `"${match[0]}": the second figure lacks its unit`);
+      for (const match of block.matchAll(new RegExp(`${figure} (?:${units})(?![\\p{L}])`, 'gu'))) {
+        report('figures', file, `"${match[0]}": join the figure and its unit with a no-break space (&nbsp;), so they never part`);
+      }
+      for (const match of block.matchAll(/\b0\s+(?:times|matches|results|items|requests|errors|hits)\b/gu)) {
+        report('figures', file, `"${match[0]}": write a count of zero as words ("none", "no")`);
+      }
+    }
+
+    // lead-length
+    if (page.kind === 'job') {
+      const lead = doc.querySelector('main [data-block="top"] .lead');
+      const count = wordsOf(lead?.textContent ?? '').length;
+      if (!lead) report('lead-length', file, 'the job page has no lead');
+      else if (count > rules.maxLeadWords) report('lead-length', file, `the lead is ${count} words, over ${rules.maxLeadWords}`);
+    }
+
+    // top-mark
+    const topFigure = doc.querySelector('main [data-block="top"] figure');
+    if (topFigure) {
+      const mark = topFigure.querySelector('[data-part="mark"]');
+      if (!mark) report('top-mark', file, 'the top figure has no coral mark on what changed');
+      else if ((mark.textContent ?? '').trim() === '') report('top-mark', file, "the top figure's mark has no label");
+    }
 
     // link-preview
     if (page.indexed) {

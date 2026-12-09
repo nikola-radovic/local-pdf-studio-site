@@ -80,7 +80,19 @@ Two open-licence fonts, served from this domain. Nothing is fetched from Google.
 
 Sizes are set in rem, relative to the reader's browser setting; the pixel
 figures are at the default 16 px. Fluid sizes grow from the 320 px width to the
-1440 px width. Lines of body text hold 60 to 70 characters.
+1440 px width. Lines of body text hold 60 to 70 characters: the 480 px text
+column (`--measure`) holds 61 to 62 of 17 px Atkinson, measured at both root
+sizes.
+
+- Headings (H1 to H3) wrap balanced, so no line ends on one short word.
+- A figure and its unit never part: they are joined by a no-break space
+  (`34,040&nbsp;bytes`), dates (`time`) do not wrap, and a short code
+  address (`chrome-extension://`) is kept on one line (`.nowrap`).
+- The extension's control names (**Find personal data…**, **Mark 6 for
+  redaction**) are set in bold, as the extension's own buttons read, through
+  `Control` or `Words`. They and the product's name (`ProductName`) carry
+  `translate="no"`, so a translated page still names the buttons the
+  extension shows: its menus are in English only.
 
 Each font file is cut down to the characters English needs: Google Fonts'
 "latin" set plus the letters of the maker's name (ć, č, đ, š, ž). Newsreader
@@ -95,15 +107,25 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
 ## Layout
 
 - Width up to 1152 px, twelve columns, 24 px gutters (16 px on phones). Text
-  columns stop at 640 px.
+  columns stop at 480 px (`--measure`, 30rem); so do figure captions, the "In
+  short" list, the limits list and the job row's sentence.
 - Left-aligned throughout. The top of a page splits 5 columns of text, 7 of
-  figure. On phones the order is headline, lead, button, figure.
+  figure. On phones the order is headline, lead, button, figure; on a job page
+  the product's definition sentence sits under the button as a caption, before
+  the figure.
+- From 75em (1200 px) a step with a picture puts it beside its text (5 columns
+  of text, 6 of picture), and the home page's feature list runs in two
+  columns. Below that both stack, so no text column falls under 60 characters
+  a line.
 - Space between sections: 112 px on desktop, 72 px on phones, with a hairline,
-  not a coloured band. Only figure bands use the desk colour.
+  not a coloured band. The footer's hairline counts as one: the last section's
+  own space is the whole gap above it. Only figure bands use the desk colour.
 - Corners: 2 px on sheets (paper), 8 px on screenshots and buttons. One shadow,
   only under sheets.
-- Buttons are 48 px tall (the header's small button, 40 px). No movement except
-  a 150 ms colour change on hover and focus. The demo video plays on click.
+- Buttons are 48 px tall (the header's small button, 40 px), with the label on
+  one line. Below 22.5em (360 px) their side padding narrows to 16 px, so "Send
+  this page to my computer" fits at 320 px. No movement except a 150 ms colour
+  change on hover and focus. The demo video plays on click.
 
 "Phones" means below 48em (768 px at the default font size). Layout sizes are
 in rem too, so they keep their proportions at Chrome's Large font size.
@@ -113,6 +135,17 @@ in rem too, so they keep their proportions at Chrome's Large font size.
 - Every picture is the real extension or its real output, made with the
   fictional seed documents (never a real person's file), at double resolution,
   cropped tight to the thing being described.
+- A capture of a panel is cut inside the panel's own edge, so the site's
+  hairline frame is the only edge: the panel's border and rounded corners
+  inside the frame read as a double edge.
+- The first figure at a page's top carries the coral bracket and its short
+  label on what changed, as the sheets do (`Screenshot`'s `mark`). The label
+  sits on a scrap of white sheet paper, so it reads where it falls over the
+  document's text.
+- A step picture must show its control's words at 80 % or more of their size
+  in the extension on a 390 px phone. One that cannot (a tall list) gets a
+  phone crop: a tighter cut of the same capture, around the control the step
+  names, which replaces it below 48em (`Step`'s `screenshot.phone`).
 - The five store screenshots are not reused as they are: their headline is part
   of the picture, and words inside a picture do little for search.
 - Before and after sit side by side, not behind a slider.
@@ -142,8 +175,11 @@ These are rules. A change that breaks one is wrong, however good it looks.
 11. No pop-ups.
 12. No cookie banner (the site sets no cookies, so it needs none).
 13. No chat bubble.
-14. No "seamless", "effortless", "powerful" or "unlock" in the text. The test
-    suite fails a page that uses one.
+14. No "seamless", "effortless", "powerful" or "unlock" in the text, and no
+    "really" outside a question heading (where it is the searcher's own
+    word). The test suite fails a page that uses one. Text copied word for
+    word from another document (the extension's privacy policy) is marked
+    `data-verbatim` and is exempt from this and every other word rule.
 15. Sentences say what happens and give the figure ("a 2.4 MB scan is saved at
     1.2 MB"), never an adjective in its place.
 
@@ -158,6 +194,11 @@ computer. No account." On a phone the main button becomes "Send this page to my
 computer" (the phone's own share sheet, or copy the link), with the store link
 as plain text below. In Firefox or Safari the note reads "Needs Chrome, Edge or
 Brave on a computer."
+
+**The final install band.** Heading: "Free, and your PDFs stay on your
+computer." It holds in every install state, so on a phone it does not ask for
+what the button under it says to do later, on a computer. The extension's
+version and the day the pages were checked appear once, in the footer.
 
 The install button's state is chosen before the page paints, from the
 browser's identification string (`src/lib/install-state.ts`): a phone first,
@@ -175,5 +216,9 @@ the "In short" box (`InShort`), the numbered step (`Step`), the limits list
 (`InstallBand`) and the breadcrumbs. `src/layouts/JobPageLayout.astro` puts
 them in the template's order. The job row (`JobRow`) came with the home page:
 the job's name in the serif as the link (the whole row takes the click), one
-sentence on the result, and the after sheet small at the row's end, between
-hairlines like a table of contents.
+sentence on the result, and the after sheet small right after it, with a
+hairline above each row like a table of contents (the next section's hairline
+closes the list). The coral mark (`Mark`) is shared by sheets and screenshots.
+`Control` sets a control name in a page's own text, `Words` does it for text
+from the registry or `site.ts` (`src/lib/words.ts` keeps the list of control
+names), and `ProductName` writes the product's name.

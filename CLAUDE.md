@@ -56,17 +56,19 @@ src/
   config/site.ts       The values that change: domain, store address and its tag,
                        extension version and checked date, maker, Umami website ID
   config/pages.ts      The page registry: every page, planned or live
-  lib/                 Registry helpers, the counter, date formatting
+  lib/                 Registry helpers, the counter, date formatting, and
+                       words.ts (the extension's control names, for Words)
   layouts/BaseLayout.astro   Head (title, description, canonical, link-preview
                        tags, `structured-data` slot, install state, counter),
                        header, footer
   layouts/JobPageLayout.astro  The job page template: section 5's blocks in
                        order, breadcrumbs and article structured data
   components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd,
-                       Logo, the home page's JobRow, and the job page's parts
+                       Logo, the home page's JobRow, the job page's parts
                        (InstallButton, DocumentSheet, BeforeAfter, Screenshot,
                        InShort, Step, LimitsList, Question, InstallBand,
-                       Breadcrumbs, InstallStateScript)
+                       Breadcrumbs, InstallStateScript), the coral Mark, and
+                       the words' parts (Control, Words, ProductName)
   pages/               index.astro, 404.astro, sitemap.xml.ts, robots.txt.ts
   styles/              tokens.css (DESIGN.md's values), base.css, fonts.css (generated)
   assets/captures/     Real pictures of the extension, one folder per campaign tag;
@@ -119,7 +121,8 @@ DECISIONS.md           One line per decision a run made
 7. The About page must carry an element with `id="how-to-check"`: the footer
    links to it.
 8. Run `npm run typecheck`, `npm run lint` and `npx vitest run`, then check
-   the page at the supported widths.
+   the page at the supported widths and measure it against "Measure before a
+   page is done".
 
 ## Rules for the words
 
@@ -132,12 +135,44 @@ DECISIONS.md           One line per decision a run made
 - **Opening a file is never called "upload".** It is "open" or "choose".
 - **"Free", never "free forever".** The Pro question is still open.
 - **Plain words.** "OCR" appears once, in brackets, where people search for it.
+  An acronym is spelled out at its first use, before it in brackets or after
+  it ("IBANs (international bank account numbers)"); the ones the pages use
+  are `ACRONYMS` in `tests/lib/expectations.ts`, and a page that brings a new
+  one adds it there. No developer's words for what the extension does
+  ("worker", "API", "WebAssembly", "client-side", "endpoint", "payload"):
+  "the extension loading one of its own files".
 - **One sentence defines the product the same way everywhere:** "Local PDF
   Studio is a free Chrome extension that edits, fills, signs, redacts and
   compresses PDFs on your own computer, with no upload and no account." It is
-  `definition` in `src/config/site.ts`; use that, never a copy.
-- No "seamless", "effortless", "powerful" or "unlock" (DESIGN.md). Sentences
-  say what happens and give the figure.
+  `definition` in `src/config/site.ts`; use that, never a copy. On a job page
+  it sits under the top button as a caption, not in the lead.
+- **A job page's lead** is its result sentence, plus a privacy line only while
+  the top button still ends above the fold at 320 x 568: at most 30 words.
+- No "seamless", "effortless", "powerful" or "unlock" (DESIGN.md), and no
+  "really" except in a question heading, where it is the searcher's word.
+  Sentences say what happens and give the figure.
+- **No contractions** ("does not", "it is", "there is none"), decided once for
+  every page.
+- **Sentences up to 35 words, and no ten words in a row twice on a page.** A
+  later block points back ("Save reads the file back and checks it (step 4).")
+  instead of repeating.
+- **Figures.** A figure and its unit are joined by a no-break space
+  (`34,040&nbsp;bytes`); a range gives the unit on both figures ("from
+  34,040&nbsp;bytes to 29,176&nbsp;bytes"); a count of zero is written in
+  words ("none of the six"), never "0 times".
+- **The extension's control names** (Find personal data…, Mark 6 for
+  redaction, Redact all matches) are bold and kept from page translation:
+  `<Control>` in a page's own text, `<Words text={...} />` for text from the
+  registry or `site.ts` (it finds the names in `CONTROL_NAMES`,
+  `src/lib/words.ts`, and `**Redact**` marks a short one by hand). The
+  product's name is written with `<ProductName />`. A new control name goes
+  into `CONTROL_NAMES`, so the suite catches it unmarked.
+- **Copied text is exempt.** Text copied word for word from another document
+  (the privacy page copies the extension's policy) goes inside an element with
+  `data-verbatim`. None of the word rules above reads it, nor do the suite's
+  `banned-word` (in the text), `contraction`, `plain-words`, `control-name`,
+  `repeated-words`, `sentence-length` and `figures`. The page's own title,
+  description and picture descriptions are still checked.
 
 ## Search rules for every page
 
@@ -179,6 +214,27 @@ Every width from 320 to 1440 px, and Chrome's Large font size (a 20 px root).
 Sweep the widths, do not sample them, and measure text built from data at its
 longest value. "Phones" is below 48em.
 
+## Measure before a page is done
+
+The suite reads the built HTML; these need a browser. Measure each in
+agent-browser on every page the change touches, and write the figures in the
+run's report. "Both roots" means the default 16 px and Chrome's Large (a fresh
+profile with `webkit.webprefs.default_font_size` 20). Install states: the
+store button (a computer's Chrome), the phone (an Android Chrome user agent),
+and Firefox or Safari (their user agent). Widths are swept in steps of 40 px
+or less, plus one pixel either side of each breakpoint in the CSS.
+
+| What | Width | Root | Install state | Limit |
+|---|---|---|---|---|
+| Body lines: the column's capacity (a probe paragraph of body text, wrapped like the column, median full line) and the longest line of each paragraph, list item and answer | every width from 768 to 1440 px | both | store button | capacity 60 to 70 characters; no line over 70 |
+| Captions under figures | every width from 768 to 1440 px | both | store button | no wider than the text column (480 px at the 16 px root) |
+| Buttons: lines of the label, and height | 320 px | both | all three | one line; 48 px (header 40 px) at 16 px, 60 px (header 50 px) at 20 px |
+| Space between sections: last content to the next hairline, and hairline to the next content, the footer's hairline included | every width | both | store button | 112 px from 48em, 72 px below (140 and 90 px at the 20 px root) |
+| Step pictures: drawn width over the capture's 1x width (half its pixel width) | 390 px | both | phone | at least 80 %. The extension's button labels are about 15 px, so 80 % keeps them at 12 px, the smallest text Lighthouse's legibility check passes; below that, give the step a phone crop |
+| The top button's bottom edge | 320 x 568 | 16 px | all three | above 568 px. At the 20 px root a headline and lead alone fill the screen, so no limit there |
+| Unit breaks: a line break between a figure and its unit, inside a date, or inside a code address | 320, 390 and 1440 px | both | store button | none |
+| Screenshot corners, enlarged 2x | 1440 px | 16 px | store button | one edge: the site's hairline frame, with no panel border or rounded corner inside it |
+
 ## What the test suite checks
 
 `npx vitest run` builds the site, then fails when a page (every live page, and
@@ -200,7 +256,15 @@ pages in `tests/fixtures/broken-pages.ts` that prove it fails.
 | `robots` | `robots.txt` disallows anything or does not name the sitemap |
 | `built-pages` | a built page is not live in the registry, or a live page is not built |
 | `script-budget` | over 10 KB of script on a page, gzip-compressed (the counter counts at its measured 4.2 KB) |
-| `banned-word` | a banned word in the text, title, descriptions or picture descriptions |
+| `banned-word` | a banned word in the text, title, descriptions or picture descriptions, or "really" outside a question heading |
+| `contraction` | a contraction in the text ("don't", "it's"); possessives pass |
+| `plain-words` | an acronym from `ACRONYMS` used before it is spelled out, or a developer's word ("worker", "API", "endpoint") |
+| `control-name` | the product's name outside a `translate="no"` element, or a control name from `CONTROL_NAMES` that is not in `<strong translate="no">` |
+| `repeated-words` | ten words in a row appear twice in the main text |
+| `sentence-length` | a sentence in the main text runs over 35 words |
+| `figures` | a range without its unit on the second figure, a figure and unit joined by an ordinary space, or a count of zero written as "0 times" |
+| `lead-length` | a job page's lead is missing or over 30 words |
+| `top-mark` | the first figure at a page's top has no coral mark, or the mark has no label |
 | `link-preview` | link-preview tags differ from the page, or its picture is not a 1200 x 630 PNG |
 | `font-budget` | the font files total over 110 KB |
 | `font-coverage` | the text uses a character the fonts do not carry |

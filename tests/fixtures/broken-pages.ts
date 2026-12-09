@@ -37,6 +37,15 @@ const NOT_FOUND = '404.html';
 const NO_SUCH_PAGE = '/no-such-page/';
 /** A page the registry still plans, or the address above once every page is live. */
 const PLANNED = pages.find((page) => page.status === 'planned')?.path ?? NO_SUCH_PAGE;
+/** The first live job page's built file, whichever page that is. */
+const JOB_PAGE = (() => {
+  const job = pages.find((page) => page.kind === 'job' && page.status === 'live');
+  if (!job) throw new Error('The fixtures need one live job page.');
+  return `${job.path.slice(1)}index.html`;
+})();
+/** A sentence of 40 words with no word repeated ten in a row, no name, figure or acronym. */
+const FORTY_WORDS =
+  'This sentence goes on and on, past the point where a reader can hold its start in mind, because it adds one clause after another about paper, ink, margins, folders, desks, lamps, chairs and the long afternoon light outside.';
 
 export function createFixtureSite(dir: string): FixtureSite {
   return {
@@ -363,7 +372,7 @@ export const brokenPages: BrokenPage[] = [
     name: 'more than 10 KB of script',
     apply: (s) => s.editPage(HOME, (doc) => append(doc, `<script>window.x = "${incompressible(16_000)}";</script>`)),
   },
-  ...['seamless', 'Effortless', 'powerful', 'unlock'].map(
+  ...['seamless', 'Effortless', 'powerful', 'unlock', 'really'].map(
     (word): BrokenPage => ({
       rule: 'banned-word',
       name: `the word "${word}"`,
@@ -375,6 +384,93 @@ export const brokenPages: BrokenPage[] = [
     name: 'a banned word in a picture description',
     apply: (s) =>
       s.editPage(HOME, (doc) => append(doc, '<img src="/og/home.png" alt="It unlocks every PDF" width="1200" height="630">')),
+  },
+  {
+    rule: 'contraction',
+    name: 'a contraction ("doesn’t")',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>The file doesn’t leave the computer.</p>')),
+  },
+  {
+    rule: 'contraction',
+    name: 'a contraction ("it\'s")',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, "<p>It's on your computer.</p>")),
+  },
+  {
+    rule: 'plain-words',
+    name: 'an acronym from the list before it is spelled out',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>It finds IBANs on the page.</p>')),
+  },
+  {
+    rule: 'plain-words',
+    name: 'a developer\'s word ("worker file")',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>The tab loaded a worker file.</p>')),
+  },
+  {
+    rule: 'control-name',
+    name: 'a control name of the extension in plain text',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Click Find personal data in the bar.</p>')),
+  },
+  {
+    rule: 'control-name',
+    name: 'a control name in bold but open to translation',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Click <strong>Redact all matches</strong> in the bar.</p>')),
+  },
+  {
+    rule: 'control-name',
+    name: "the product's name open to translation",
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, `<p>Open it in ${site.name} on the computer.</p>`)),
+  },
+  {
+    rule: 'repeated-words',
+    name: 'a paragraph of the page repeated further down',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => {
+        const paragraph = doc.querySelector('main [data-block="why-it-stays"] p')!;
+        doc.querySelector('main')!.append(paragraph.cloneNode(true));
+      }),
+  },
+  {
+    rule: 'sentence-length',
+    name: 'a sentence of 40 words',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, `<p>${FORTY_WORDS}</p>`)),
+  },
+  {
+    rule: 'figures',
+    name: 'a range whose second figure has no unit',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>The file went from 34,040&nbsp;bytes to 29,176.</p>')),
+  },
+  {
+    rule: 'figures',
+    name: 'a figure and its unit joined by an ordinary space',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>It saves a 2.4 MB scan.</p>')),
+  },
+  {
+    rule: 'figures',
+    name: 'a count of zero written as 0',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>A search finds each word 0 times.</p>')),
+  },
+  {
+    rule: 'lead-length',
+    name: "a job page's lead over 30 words",
+    apply: (s) =>
+      s.editPage(JOB_PAGE, (doc) =>
+        doc
+          .querySelector('main [data-block="top"] .lead')!
+          .insertAdjacentHTML('beforeend', ' <span>Paper, ink, margins, folders, desks, lamps, chairs, shelves, pens, clips, stamps and envelopes wait on the table.</span>'),
+      ),
+  },
+  {
+    rule: 'top-mark',
+    name: 'a top figure without its mark',
+    apply: (s) => s.editPage(HOME, (doc) => doc.querySelector('main [data-block="top"] figure [data-part="mark"]')!.remove()),
+  },
+  {
+    rule: 'top-mark',
+    name: 'a top figure whose mark has no label',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => {
+        doc.querySelector('main [data-block="top"] figure [data-part="mark"]')!.textContent = '';
+      }),
   },
   {
     rule: 'link-preview',
@@ -451,5 +547,32 @@ export const passingPages: FixtureCase[] = [
   {
     name: 'words close to the banned ones ("power", "lock", "less")',
     apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Power users lock files with less effort.</p>')),
+  },
+  {
+    name: 'a question heading that keeps "really", as people ask it',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(doc, '<div data-part="question"><h3>Is the text really gone?</h3><p>Yes, and a search shows it.</p></div>'),
+      ),
+  },
+  {
+    name: 'text copied word for word (data-verbatim), which the word rules do not read',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(
+          doc,
+          `<div data-verbatim><p>We don’t sell data. It’s really seamless. A worker file loads IBANs, 34,040 bytes to 29,176, 0 times. ${site.name} has a Find personal data button. ${FORTY_WORDS}</p></div>`,
+        ),
+      ),
+  },
+  {
+    name: 'possessives, an acronym spelled out, a range with both units, kept names',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(
+          doc,
+          `<p>Chrome’s guide and the letter’s own font. IBANs (international bank account numbers) are found. It went from 2.4&nbsp;MB to 1.2&nbsp;MB. Click <strong translate="no">Find personal data</strong> in <span translate="no">${site.name}</span>.</p>`,
+        ),
+      ),
   },
 ];

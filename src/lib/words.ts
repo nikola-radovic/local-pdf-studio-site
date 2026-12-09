@@ -1,0 +1,71 @@
+/**
+ * Names that page translation must leave in English: the product's name, and
+ * the names of the extension's controls, whose menus are in English only. A
+ * page sets a control name in bold and marks it `translate="no"` (`Control`,
+ * or `**name**` in a string shown through `Words`), and the product's name
+ * `translate="no"` (`ProductName`). The suite's `control-name` rule reads the
+ * same lists.
+ */
+import { site } from '../config/site.ts';
+
+export const PRODUCT_NAME = site.name;
+
+/**
+ * Control names of the extension a page names in its text. A name that is
+ * also an ordinary word or verb (Redact, Save, Compare, Translate, Flatten,
+ * Everything, Verified) is not listed, so a sentence that uses the word is not
+ * held; where it names the control, bold it by hand.
+ */
+export const CONTROL_NAMES: readonly RegExp[] = [
+  /Find personal data…?/,
+  /Mark \d+ for redaction/,
+  /Redact all matches/,
+  /Recognize text/,
+  /Ask this document/,
+  /Edit text/,
+  /Original font: [A-Z][\w -]*[\w]/,
+  /Restore original/,
+  /Find and replace/,
+  /Export as text or images/,
+  /Page layout/,
+];
+
+export interface Segment {
+  kind: 'text' | 'name' | 'control';
+  text: string;
+}
+
+const escape = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** One pattern for every kept name: a `**hand-marked**` control, a listed control, or the product's name. */
+const KEPT = new RegExp(
+  [
+    String.raw`\*\*(.+?)\*\*`,
+    `(${CONTROL_NAMES.map((pattern) => pattern.source).join('|')})`,
+    `(${escape(PRODUCT_NAME)})`,
+  ].join('|'),
+  'gu',
+);
+
+/** Splits a sentence into plain text, the product's name and control names, for `Words` to mark. */
+export function segments(text: string): Segment[] {
+  const parts: Segment[] = [];
+  let last = 0;
+  for (const match of text.matchAll(KEPT)) {
+    const start = match.index;
+    if (start > last) parts.push({ kind: 'text', text: text.slice(last, start) });
+    if (match[1] !== undefined) parts.push({ kind: 'control', text: match[1] });
+    else if (match[2] !== undefined) parts.push({ kind: 'control', text: match[2] });
+    else parts.push({ kind: 'name', text: match[0] });
+    last = start + match[0].length;
+  }
+  if (last < text.length) parts.push({ kind: 'text', text: text.slice(last) });
+  return parts;
+}
+
+/** The sentence as it reads on the page: hand marks dropped. */
+export function plainText(text: string): string {
+  return segments(text)
+    .map((part) => part.text)
+    .join('');
+}

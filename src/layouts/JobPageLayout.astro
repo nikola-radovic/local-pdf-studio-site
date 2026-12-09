@@ -3,11 +3,15 @@
  * The job page template (plan section 5). Every job page renders inside it, so
  * each has the same blocks in the same order:
  *
- *   top (headline, two sentences, install button, before-and-after figure),
+ *   top (headline; the lead: the result in one sentence, and a short privacy
+ *   line of the page's own only while the button still ends above the fold at
+ *   320 x 568; the install button; the definition; before-and-after figure),
  *   in short, steps (and an install button), what you get, limits, why not
  *   just..., questions, related (only while a related job is live), end.
  *
- * The page fills the named slots; a missing one fails the build. Title,
+ * The page fills the named slots; a missing one fails the build. The lead
+ * holds at most 30 words (the suite's `lead-length` rule); the definition
+ * sentence sits under the button, so the button stays in the first screen. Title,
  * description, headline, address and campaign come from the registry entry.
  * Structured data: breadcrumbs and an article entry with author and dates.
  */
@@ -16,8 +20,9 @@ import InstallBand from '../components/InstallBand.astro';
 import InstallButton from '../components/InstallButton.astro';
 import JsonLd from '../components/JsonLd.astro';
 import RelatedPages from '../components/RelatedPages.astro';
+import Words from '../components/Words.astro';
 import type { PageEntry } from '../config/pages.ts';
-import { site } from '../config/site.ts';
+import { definition, site } from '../config/site.ts';
 import { formatDay } from '../lib/dates.ts';
 import { absoluteUrl, previewImagePath, relatedLivePages } from '../lib/registry.ts';
 import BaseLayout from './BaseLayout.astro';
@@ -80,6 +85,7 @@ const structuredData = {
         <h1>{page.headline}</h1>
         <div class="lead measure"><slot name="lead" /></div>
         <InstallButton campaign={page.campaign} position="top" />
+        <p class="caption measure"><Words text={definition} /></p>
       </div>
       <div class="top-figure"><slot name="figure" /></div>
     </div>

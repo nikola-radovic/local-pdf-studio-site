@@ -1,0 +1,25 @@
+---
+/**
+ * A sentence held as a string (the definition, a step's heading, an "In short"
+ * step, a question, a job row's sentence), with the product's name kept from
+ * page translation and each control name of the extension in bold and kept
+ * too. `**Redact**` marks a control name the list in `src/lib/words.ts`
+ * leaves out because it is also an ordinary word.
+ */
+import { segments } from '../lib/words.ts';
+
+interface WordsProps {
+  text: string;
+}
+
+const { text } = Astro.props as WordsProps;
+const parts = segments(text);
+---
+
+{
+  parts.map((part) => {
+    if (part.kind === 'control') return <strong class="control" translate="no">{part.text}</strong>;
+    if (part.kind === 'name') return <span translate="no">{part.text}</span>;
+    return part.text;
+  })
+}

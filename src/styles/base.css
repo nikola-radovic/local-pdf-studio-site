@@ -38,6 +38,11 @@ h1,
 h2 {
   font-family: var(--font-serif);
   font-weight: var(--weight-serif);
+}
+
+h1,
+h2,
+h3 {
   text-wrap: balance;
 }
 
@@ -85,6 +90,16 @@ kbd,
 samp {
   font-family: var(--font-mono);
   font-size: 0.94em;
+}
+
+/* A date is one unit: "9 December 2026" never breaks across lines. */
+time {
+  white-space: nowrap;
+}
+
+/* A short token kept on one line (an address of 20 characters or fewer); long ones still break. */
+.nowrap {
+  white-space: nowrap;
 }
 
 a {
@@ -240,6 +255,13 @@ a:hover {
   transition:
     background-color var(--transition-colour),
     color var(--transition-colour);
+}
+
+/* Below 360 px (at the default font size) the long phone label "Send this page to my computer" needs the room. */
+@media (width < 22.5em) {
+  .button {
+    padding-inline: 1rem;
+  }
 }
 
 .button:hover,

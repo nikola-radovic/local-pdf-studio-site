@@ -58,7 +58,7 @@
   --page-max: 72rem; /* 1152 px */
   --columns: 12;
   --gutter: 1rem; /* 16 px on phones, 24 px from 48em */
-  --measure: 40rem; /* text columns stop at 640 px */
+  --measure: 30rem; /* text columns stop at 480 px: 60 to 70 characters of body text */
   --section-space: 4.5rem; /* 72 px on phones, 112 px from 48em */
 
   /* Shape and motion */

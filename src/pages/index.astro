@@ -14,13 +14,16 @@
  * was read in Chrome's DevTools guide on 9 December 2026.
  */
 import editedLetter from '../assets/captures/home/edited-letter-with-bar.png';
+import Control from '../components/Control.astro';
 import InstallBand from '../components/InstallBand.astro';
 import InstallButton from '../components/InstallButton.astro';
 import JobRow from '../components/JobRow.astro';
 import JsonLd from '../components/JsonLd.astro';
 import LimitsList from '../components/LimitsList.astro';
+import ProductName from '../components/ProductName.astro';
 import Screenshot from '../components/Screenshot.astro';
 import Step from '../components/Step.astro';
+import Words from '../components/Words.astro';
 import type { PageId } from '../config/pages.ts';
 import { definition, site } from '../config/site.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -86,19 +89,21 @@ const software = {
       <div class="top-text">
         <h1>{page.headline}</h1>
         <p class="lead measure">
-          {definition} Its code is on your computer, so it opens, edits and saves PDFs with the internet off.
+          <Words text={definition} /> Its code is on your computer, so it opens, edits and saves PDFs with the internet
+          off.
         </p>
         <InstallButton campaign={page.campaign} position="top" />
       </div>
       <div class="top-figure">
         <Screenshot
           eager
+          mark={{ from: 0.664, to: 0.746, label: 'Edited' }}
           src={editedLetter}
           alt="Local PDF Studio’s Edit text bar, reading Original font: Georgia and Verified, above a lease renewal letter from Harbor Lane Property Co. to Jordan Ellis. Its rent paragraph reads $1,450, and every paragraph has a dashed outline."
         >
-          A lease renewal letter in Local PDF Studio, right after an edit: the rent now reads $1,450, set in the
-          letter’s own font. The bar above it reads “Original font: Georgia” and “Verified”: nothing on the page
-          changed outside the edited text.
+          A lease renewal letter in <ProductName />, right after an edit: the rent now reads $1,450, set in the letter’s
+          own font. The bar above it reads <Control>Original font: Georgia</Control> and <Control>Verified</Control>:
+          nothing on the page changed outside the edited text.
         </Screenshot>
       </div>
     </div>
@@ -123,7 +128,7 @@ const software = {
     <div class="container block">
       <h2 id="why-heading">Why it stays on your computer</h2>
       <p class="measure">
-        By default Local PDF Studio makes no outbound network requests: it contains no code that contacts its
+        By default <ProductName /> makes no outbound network requests: it contains no code that contacts its
         developer, an analytics service or any other server on its own. The only requests it can make are ones you start
         yourself, to fetch a PDF link or a picture you chose, and none of them goes to the developer. Three checks you
         can run:
@@ -133,7 +138,8 @@ const software = {
           <p>
             It keeps working, because its code is on your computer. Two features may need a download that Chrome
             makes itself, once: a language pack the first time you translate into that language, and Chrome’s
-            built-in model the first time you use Ask this document. After that, both work offline too.
+            built-in model the first time you use <Control>Ask this document</Control>. After that, both work offline
+            too.
           </p>
         </Step>
         <Step number={2} heading="Look for a sign-up or a sign-in: there is none.">
@@ -141,15 +147,16 @@ const software = {
         </Step>
         <Step number={3} heading="Watch the Network panel while you save.">
           <p>
-            Right-click the Local PDF Studio page, choose Inspect, then the Network tab, and save a PDF. The panel
+            Right-click the <ProductName /> page, choose <strong>Inspect</strong>, then the <strong>Network</strong> tab,
+            and save a PDF. The panel
             lists requests only while it is open (<a href={CHROME_NETWORK}>Chrome’s guide to the Network panel</a>, read on <time
               datetime={CHROME_READ_ON}>9 December 2026</time
             >).
           </p>
           <p>
             When the edited letter at the top of this page was saved, the tab made no request at all. When a redacted
-            letter was saved, it made one: the extension loading its own worker file, from an address that starts
-            with <code>chrome-extension://</code>. Nothing from that tab went to any other address.
+            letter was saved, it made one: the extension loading one of its own files, from an address that starts
+            with <code class="nowrap">chrome-extension://</code>. Nothing from that tab went to any other address.
           </p>
         </Step>
       </ol>
@@ -194,7 +201,7 @@ const software = {
       <h2 id="who-heading">Who makes it</h2>
       <div class="prose measure">
         <p>
-          Local PDF Studio is made by {site.maker.name}, who does not collect, receive or have access to any data from
+          <ProductName /> is made by {site.maker.name}, who does not collect, receive or have access to any data from
           the extension. Write to <a href={`mailto:${site.maker.email}`}>{site.maker.email}</a> with a question or a problem.
         </p>
         {
@@ -232,6 +239,7 @@ const software = {
   .two-columns {
     display: grid;
     gap: 0.75rem;
+    max-width: calc(var(--measure) + 1.25rem); /* the text column, plus the bullets' indent */
     padding-left: 1.25rem;
   }
 
@@ -239,9 +247,14 @@ const software = {
     color: var(--ink-soft);
   }
 
-  @media (min-width: 48em) {
+  /*
+   * Two columns from 75em, where the container stops growing and each column
+   * holds the text column's 60 to 70 characters a line; one column below.
+   */
+  @media (min-width: 75em) {
     .two-columns {
       display: block;
+      max-width: calc(2 * var(--measure) + 2 * var(--gutter) + 1.25rem);
       columns: 2;
       column-gap: calc(2 * var(--gutter));
     }

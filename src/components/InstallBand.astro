@@ -1,7 +1,10 @@
 ---
-/** The final install band: the offer, the install button again, and the version and day the page was checked against. */
-import { site } from '../config/site.ts';
-import { formatDay } from '../lib/dates.ts';
+/**
+ * The final install band: the offer and the install button again. The heading
+ * holds in every install state (a phone gets "Send this page to my computer"
+ * under it), so it asks for nothing; the button does. The version and day the
+ * pages were checked against are in the footer, once.
+ */
 import InstallButton from './InstallButton.astro';
 
 interface InstallBandProps {
@@ -12,12 +15,8 @@ const { campaign } = Astro.props as InstallBandProps;
 ---
 
 <div class="install-band">
-  <h2 id="install-band-heading">Add it to Chrome. Free, no account.</h2>
+  <h2 id="install-band-heading">Free, and your PDFs stay on your computer.</h2>
   <InstallButton campaign={campaign} position="end" />
-  <p class="caption">
-    Checked against version {site.extension.version} on{' '}
-    <time datetime={site.extension.checkedOn}>{formatDay(site.extension.checkedOn)}</time>.
-  </p>
 </div>
 
 <style>
@@ -25,9 +24,5 @@ const { campaign } = Astro.props as InstallBandProps;
     display: grid;
     gap: 1.25rem;
     justify-items: start;
-  }
-
-  time {
-    white-space: nowrap;
   }
 </style>

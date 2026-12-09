@@ -8,6 +8,7 @@
 import { site } from '../config/site.ts';
 import { formatDay } from '../lib/dates.ts';
 import { isLive, liveJobPages } from '../lib/registry.ts';
+import ProductName from './ProductName.astro';
 import StoreLink from './StoreLink.astro';
 
 interface Props {
@@ -61,9 +62,7 @@ const aboutLinks = [
       <h2 id="footer-get-it" class="label">Get it</h2>
       <ul>
         <li>
-          <StoreLink campaign={campaign} position="footer" plain
-            >{site.name} in the Chrome Web Store</StoreLink
-          >
+          <StoreLink campaign={campaign} position="footer" plain><ProductName /> in the Chrome Web Store</StoreLink>
         </li>
         <li class="caption">
           Version {site.extension.version}, pages checked on{' '}
@@ -81,7 +80,6 @@ const aboutLinks = [
 
 <style>
   .site-footer {
-    margin-top: var(--section-space);
     padding-block: 3rem 2rem;
     border-top: var(--hairline);
   }
@@ -109,10 +107,6 @@ const aboutLinks = [
     padding: 0;
     list-style: none;
     overflow-wrap: anywhere;
-  }
-
-  time {
-    white-space: nowrap;
   }
 
   .footer-last {

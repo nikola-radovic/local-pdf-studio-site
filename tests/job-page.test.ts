@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { site, taggedStoreUrl } from '../src/config/site.ts';
+import { definition, site, taggedStoreUrl } from '../src/config/site.ts';
 import { formatDay } from '../src/lib/dates.ts';
 import { installState } from '../src/lib/install-state.ts';
 import { absoluteUrl, getPage, previewImagePath, relatedLivePages } from '../src/lib/registry.ts';
@@ -105,12 +105,22 @@ describe('the built Redact page', () => {
     expect(blocks, 'top, in short, steps, what you get, limits, why not just, questions, related, end').toEqual(wanted);
   });
 
-  it('opens with the headline, two sentences, the install button and the before and after sheets', () => {
+  it('opens with the headline, the lead, the install button, the definition and the before and after sheets', () => {
     const top = block(page(), 'top');
     expect(text(top.querySelector('h1'))).toBe(PAGE.headline);
     const lead = top.querySelector('.lead');
-    expect(sentences(text(lead)), 'two sentences: the result, then the privacy line').toBe(2);
-    expect(top.querySelector('[data-install-button="top"]'), 'the install button sits in the top block').not.toBeNull();
+    const leadSentences = sentences(text(lead));
+    expect(leadSentences, 'the result, and at most a short privacy line of its own').toBeGreaterThanOrEqual(1);
+    expect(leadSentences).toBeLessThanOrEqual(2);
+    expect(text(lead), 'the definition sits under the button, not in the lead').not.toContain(definition);
+    const button = top.querySelector('[data-install-button="top"]');
+    expect(button, 'the install button sits in the top block').not.toBeNull();
+    const definitionLine = Array.from(top.querySelectorAll('p.caption')).find((p) => text(p) === definition) ?? null;
+    expect(text(definitionLine), 'the one sentence that defines the product').toBe(definition);
+    expect(
+      Boolean(button && definitionLine && button.compareDocumentPosition(definitionLine) & 4),
+      'the definition follows the button',
+    ).toBe(true);
     const pair = top.querySelector('[data-part="before-after"]');
     expect(pair, 'the before-and-after pair sits in the top block').not.toBeNull();
     expect(pair?.querySelectorAll('[data-part="sheet"] img').length, 'two sheets: before and after').toBe(2);
@@ -213,12 +223,14 @@ describe('the built Redact page', () => {
     expect(links).toEqual(live.map((entry) => entry.path));
   });
 
-  it('ends with the install button and the version and day it was checked against', () => {
-    const end = block(page(), 'end');
+  it('ends with the install button, and gives the version and day it was checked against once, in the footer', () => {
+    const doc = page();
+    const end = block(doc, 'end');
     expect(end.querySelector('[data-install-button="end"]')).not.toBeNull();
-    expect(text(end)).toContain(
-      `Checked against version ${site.extension.version} on ${formatDay(site.extension.checkedOn)}`,
-    );
+    const line = `Version ${site.extension.version}, pages checked on ${formatDay(site.extension.checkedOn)}`;
+    expect(text(doc.querySelector('footer'))).toContain(line);
+    const versions = text(doc.body).match(new RegExp(site.extension.version.replaceAll('.', '\\.'), 'g')) ?? [];
+    expect(versions.length, 'the version is said once on the page').toBe(1);
   });
 
   it('shows the breadcrumbs Home › Redact a PDF', () => {
