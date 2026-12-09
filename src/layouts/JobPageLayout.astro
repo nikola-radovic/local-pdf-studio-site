@@ -74,7 +74,7 @@ const structuredData = {
     <Breadcrumbs page={page} />
   </div>
 
-  <section class="job-top" data-block="top">
+  <section class="page-top" data-block="top">
     <div class="container top-grid">
       <div class="top-text">
         <h1>{page.headline}</h1>
@@ -145,60 +145,6 @@ const structuredData = {
 <style>
   .crumbs {
     padding-top: 1.5rem;
-  }
-
-  .job-top {
-    padding-block: 2rem var(--section-space);
-  }
-
-  .top-grid {
-    display: grid;
-    gap: 2.5rem var(--gutter);
-  }
-
-  .top-text {
-    display: grid;
-    gap: 1.5rem;
-    align-content: start;
-  }
-
-  /* The figure slot may hold more than one figure (the pair, then a strip): they stack. */
-  .top-figure {
-    display: grid;
-    gap: 2rem;
-    align-content: start;
-  }
-
-  /* From 60em the top splits 5 columns of text, 7 of figure; below, the figure follows the button. */
-  @media (min-width: 60em) {
-    .top-grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-
-    .top-text {
-      grid-column: 1 / span 5;
-    }
-
-    .top-figure {
-      grid-column: 6 / span 7;
-    }
-  }
-
-  .block {
-    display: grid;
-    gap: 2rem;
-  }
-
-  .steps {
-    display: grid;
-    gap: 3rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .prose {
-    display: grid;
-    gap: 1rem;
   }
 
   .questions {

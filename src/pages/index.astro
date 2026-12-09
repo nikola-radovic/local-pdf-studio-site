@@ -1,17 +1,68 @@
 ---
 /**
- * Home: a placeholder until the home page run. It already passes every check:
- * one H1, the registry's title and description, its own canonical address, and
- * the software described in structured data (name, free, runs in Chrome).
+ * Home (plan section 6, "Home"): what Local PDF Studio is, the live jobs, three
+ * checks that files stay on the computer, and the install button. Blocks, in
+ * order: top, pick your job, why it stays on your computer, [see it work],
+ * what else it does, what it does not do, who makes it, end.
+ *
+ * Every sentence about the product is traced to the extension's README.md
+ * (version 1.6.1), to the home and edit-text entries of
+ * src/assets/captures/MANIFEST.md, or, where it says what the extension sends,
+ * to the extension's PRIVACY.md in its own terms ("by default"). "Its menus and
+ * messages are in English only" is read from the extension itself: it has no
+ * `_locales` folder and no `default_locale`. How to open Chrome's Network panel
+ * was read in Chrome's DevTools guide on 9 December 2026.
  */
-import JobList from '../components/JobList.astro';
+import editedLetter from '../assets/captures/home/edited-letter-with-bar.png';
+import InstallBand from '../components/InstallBand.astro';
+import InstallButton from '../components/InstallButton.astro';
+import JobRow from '../components/JobRow.astro';
 import JsonLd from '../components/JsonLd.astro';
+import LimitsList from '../components/LimitsList.astro';
+import Screenshot from '../components/Screenshot.astro';
+import Step from '../components/Step.astro';
+import type { PageId } from '../config/pages.ts';
 import { definition, site } from '../config/site.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { absoluteUrl, getPage, liveJobPages } from '../lib/registry.ts';
+import { absoluteUrl, getPage, isLive, liveJobPages } from '../lib/registry.ts';
 
 const page = getPage('home');
 const jobs = liveJobPages();
+const about = getPage('about');
+
+/**
+ * Chrome's guides, read on this day: opening DevTools ("right-click an element
+ * on a page and select Inspect") and the Network panel ("DevTools only logs
+ * network activity while it's open"). The page links the second.
+ */
+const CHROME_NETWORK = 'https://developer.chrome.com/docs/devtools/network';
+const CHROME_READ_ON = '2026-12-09';
+
+/**
+ * What else it does, each from the README. An item with a `page` becomes a
+ * link to it once that page is live.
+ */
+interface OtherJob {
+  text: string;
+  page?: PageId;
+}
+
+const otherJobs: OtherJob[] = [
+  { text: 'Merge PDFs into one, and reorder, rotate or delete their pages' },
+  { text: 'Split a PDF, or cut scanned two-page spreads in half' },
+  { text: 'Sign: draw, type or add a picture of your signature, and use it again in other PDFs' },
+  { text: 'Text recognition (OCR): make a scanned page searchable, in seven languages', page: 'clean-scan' },
+  { text: 'Protect a PDF with a password' },
+  { text: 'Add a text or picture watermark, on every page or on the pages you list' },
+  { text: 'Compare two PDFs word by word' },
+  { text: 'Save a table from a page as a CSV file' },
+  { text: 'Translate a PDF, shown beside the original, with Chrome’s own on-device translator (Chrome 138 and later)' },
+  { text: 'Read a PDF aloud with your computer’s own voices, in the side reader' },
+];
+const otherLinks = otherJobs.map((item) => ({
+  text: item.text,
+  href: item.page && isLive(item.page) ? getPage(item.page).path : undefined,
+}));
 
 const software = {
   '@context': 'https://schema.org',
@@ -29,26 +80,175 @@ const software = {
 
 <BaseLayout page={page}>
   <JsonLd slot="structured-data" data={software} />
-  <div class="container top">
-    <h1 class="measure">{page.headline}</h1>
-    <p class="lead measure">{definition}</p>
-  </div>
+
+  <section class="page-top home-top" data-block="top">
+    <div class="container top-grid">
+      <div class="top-text">
+        <h1>{page.headline}</h1>
+        <p class="lead measure">
+          {definition} Its code is on your computer, so it opens, edits and saves PDFs with the internet off.
+        </p>
+        <InstallButton campaign={page.campaign} position="top" />
+      </div>
+      <div class="top-figure">
+        <Screenshot
+          eager
+          src={editedLetter}
+          alt="Local PDF Studio’s Edit text bar, reading Original font: Georgia and Verified, above a lease renewal letter from Harbor Lane Property Co. to Jordan Ellis. Its rent paragraph reads $1,450, and every paragraph has a dashed outline."
+        >
+          A lease renewal letter in Local PDF Studio, right after an edit: the rent now reads $1,450, set in the
+          letter’s own font. The bar above it reads “Original font: Georgia” and “Verified”: nothing on the page
+          changed outside the edited text.
+        </Screenshot>
+      </div>
+    </div>
+  </section>
+
   {
     jobs.length > 0 && (
-      <section id="jobs" class="section" aria-labelledby="jobs-heading">
-        <div class="container">
+      <section id="jobs" class="section" data-block="jobs" aria-labelledby="jobs-heading">
+        <div class="container block">
           <h2 id="jobs-heading">Pick your job</h2>
-          <JobList pages={jobs} />
+          <ul class="job-rows">
+            {jobs.map((job) => (
+              <JobRow page={job} />
+            ))}
+          </ul>
         </div>
       </section>
     )
   }
+
+  <section class="section" data-block="why-it-stays" aria-labelledby="why-heading">
+    <div class="container block">
+      <h2 id="why-heading">Why it stays on your computer</h2>
+      <p class="measure">
+        By default Local PDF Studio makes no outbound network requests: it contains no code that contacts its
+        developer, an analytics service or any other server on its own. The only requests it can make are ones you start
+        yourself, to fetch a PDF link or a picture you chose, and none of them goes to the developer. Three checks you
+        can run:
+      </p>
+      <ol class="steps">
+        <Step number={1} heading="Turn off Wi-Fi, then open, edit and save a PDF.">
+          <p>
+            It keeps working, because its code is on your computer. Two features may need a download that Chrome
+            makes itself, once: a language pack the first time you translate into that language, and Chrome’s
+            built-in model the first time you use Ask this document. After that, both work offline too.
+          </p>
+        </Step>
+        <Step number={2} heading="Look for a sign-up or a sign-in: there is none.">
+          <p>There is no account system, no login, no usage tracking and no error reporting service.</p>
+        </Step>
+        <Step number={3} heading="Watch the Network panel while you save.">
+          <p>
+            Right-click the Local PDF Studio page, choose Inspect, then the Network tab, and save a PDF. The panel
+            lists requests only while it is open (<a href={CHROME_NETWORK}>Chrome’s guide to the Network panel</a>, read on <time
+              datetime={CHROME_READ_ON}>9 December 2026</time
+            >).
+          </p>
+          <p>
+            When the edited letter at the top of this page was saved, the tab made no request at all. When a redacted
+            letter was saved, it made one: the extension loading its own worker file, from an address that starts
+            with <code>chrome-extension://</code>. Nothing from that tab went to any other address.
+          </p>
+        </Step>
+      </ol>
+    </div>
+  </section>
+
+  {
+    /*
+     * "See it work" (the demo video, played on click) goes here, between "Why it
+     * stays on your computer" and "What else it does", once its film is cleared.
+     */
+  }
+
+  <section class="section" data-block="what-else" aria-labelledby="else-heading">
+    <div class="container block">
+      <h2 id="else-heading">What else it does</h2>
+      <ul class="two-columns" data-columns="2">
+        {otherLinks.map((item) => <li>{item.href ? <a href={item.href}>{item.text}</a> : item.text}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" data-block="what-it-does-not-do" aria-labelledby="not-heading">
+    <div class="container block">
+      <h2 id="not-heading">What it does not do</h2>
+      <LimitsList>
+        <li>
+          It does not turn a PDF into a Word document. It exports pages as PNG, JPEG or WebP pictures, or the text as
+          one file.
+        </li>
+        <li>There is no version for phones. It is a Chrome extension, made for Chrome on a computer.</li>
+        <li>
+          Its menus and messages are in English only. Text recognition reads English, Spanish, Portuguese, French,
+          German, Italian and Russian; text in other scripts, such as Chinese or Arabic, is not read.
+        </li>
+      </LimitsList>
+    </div>
+  </section>
+
+  <section class="section" data-block="who-makes-it" aria-labelledby="who-heading">
+    <div class="container block">
+      <h2 id="who-heading">Who makes it</h2>
+      <div class="prose measure">
+        <p>
+          Local PDF Studio is made by {site.maker.name}, who does not collect, receive or have access to any data from
+          the extension. Write to <a href={`mailto:${site.maker.email}`}>{site.maker.email}</a> with a question or a problem.
+        </p>
+        {
+          isLive('about') && (
+            <p>
+              <a href={about.path}>{about.headline}</a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-block="end" aria-labelledby="install-band-heading">
+    <div class="container">
+      <InstallBand campaign={page.campaign} />
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .top {
+  /* No breadcrumbs above the home page's top: more room from 48em. */
+  @media (min-width: 48em) {
+    .home-top {
+      padding-top: 4rem;
+    }
+  }
+
+  .job-rows {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A plain bulleted list in two columns from 48em, read down the first column, then the second. */
+  .two-columns {
     display: grid;
-    gap: 1.5rem;
-    padding-block: var(--section-space);
+    gap: 0.75rem;
+    padding-left: 1.25rem;
+  }
+
+  .two-columns li::marker {
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 48em) {
+    .two-columns {
+      display: block;
+      columns: 2;
+      column-gap: calc(2 * var(--gutter));
+    }
+
+    .two-columns li {
+      break-inside: avoid;
+      margin-bottom: 0.75rem;
+    }
   }
 </style>

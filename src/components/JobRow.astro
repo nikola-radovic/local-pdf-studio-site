@@ -1,0 +1,112 @@
+---
+/**
+ * One row of the home page's job list, read like a line in a table of contents:
+ * the job's name in the serif, linking to its page (the whole row takes the
+ * click); one sentence on the result; and the job's after sheet, small. No
+ * card, no icon.
+ *
+ * Everything comes from the page's registry entry: `label`, `path`,
+ * `jobRow.result`, `jobRow.sheetAlt` and the `previewSheet` picture, so a page
+ * that goes live shows here without the home page being edited. A live job
+ * page without its `jobRow` fails the build; one without `previewSheet` gets a
+ * row without a picture. Used inside a `<ul>`.
+ */
+import type { ImageMetadata } from 'astro';
+import type { PageEntry } from '../config/pages.ts';
+import DocumentSheet from './DocumentSheet.astro';
+
+interface JobRowProps {
+  page: PageEntry;
+}
+
+const { page } = Astro.props as JobRowProps;
+
+/**
+ * The after sheets, keyed by repository path, so a registry `previewSheet`
+ * finds its picture. Astro deletes an original only once it has drawn a
+ * picture from it, so the build also carries the untouched originals of the
+ * sheets no live row shows yet (no page requests them).
+ */
+const afterSheets = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/captures/*/after-sheet.{png,jpg,jpeg,webp}',
+  { eager: true },
+);
+
+const row = page.jobRow;
+if (!row) {
+  throw new Error(
+    `${page.id}: a live job page needs its jobRow in the registry (the home page's row sentence and sheet description).`,
+  );
+}
+const sheet = page.previewSheet ? afterSheets[`/${page.previewSheet}`]?.default : undefined;
+if (page.previewSheet && !sheet) {
+  throw new Error(`${page.id}: previewSheet ${page.previewSheet} is not an after sheet in src/assets/captures/.`);
+}
+---
+
+<li class:list={['job-row', { 'job-row-sheet': sheet }]} data-part="job-row">
+  <div class="job-text">
+    <h3 class="job-name"><a href={page.path}>{page.label}</a></h3>
+    <p>{row.result}</p>
+  </div>
+  {
+    sheet && (
+      <div class="job-sheet">
+        <DocumentSheet src={sheet} alt={row.sheetAlt} sizes="(min-width: 48em) 6rem, 4.5rem" />
+      </div>
+    )
+  }
+</li>
+
+<style>
+  .job-row {
+    position: relative;
+    display: grid;
+    gap: 0.5rem var(--gutter);
+    align-items: center;
+    padding-block: 1.25rem;
+    border-top: var(--hairline);
+  }
+
+  .job-row:last-child {
+    border-bottom: var(--hairline);
+  }
+
+  .job-row-sheet {
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+  }
+
+  @media (min-width: 48em) {
+    .job-row-sheet {
+      grid-template-columns: minmax(0, 1fr) 6rem;
+    }
+  }
+
+  .job-text {
+    display: grid;
+    gap: 0.375rem;
+    max-width: var(--measure);
+  }
+
+  .job-name {
+    font-family: var(--font-serif);
+    font-size: var(--text-job);
+    font-weight: var(--weight-serif);
+    line-height: var(--leading-job);
+  }
+
+  /*
+   * The name's link covers the row, so the sentence and the sheet take the
+   * click too. Above the sheet, which is positioned itself (for its bracket).
+   */
+  .job-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .job-row:hover .job-name a {
+    text-decoration-thickness: 2px;
+  }
+</style>

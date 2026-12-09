@@ -1,6 +1,9 @@
-import { defineConfig } from 'vitest/config';
+/// <reference types="vitest/config" />
+import { getViteConfig } from 'astro/config';
 
-export default defineConfig({
+// Through Astro's Vite config, so a test can render `.astro` pages with the
+// Container API (tests/home-jobs.test.ts); every other test reads the build.
+export default getViteConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',

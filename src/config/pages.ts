@@ -52,6 +52,19 @@ export interface PageEntry {
    * `datePublished`. Never changed once set.
    */
   published?: string;
+  /**
+   * A job page's row in the home page's job list, written when the page goes
+   * live (the build fails without it): one sentence on the result, and the
+   * description of the after sheet (`previewSheet`) the row shows small.
+   */
+  jobRow?: JobRow;
+}
+
+export interface JobRow {
+  /** One sentence on what the job gives, traced to the extension's README. */
+  result: string;
+  /** The after sheet's description (alt text), read on its own beside the job's name. */
+  sheetAlt: string;
 }
 
 export const pages: readonly PageEntry[] = [
@@ -67,6 +80,7 @@ export const pages: readonly PageEntry[] = [
     campaign: 'home',
     related: [],
     status: 'live',
+    previewSheet: 'src/assets/captures/home/after-sheet.png',
   },
   {
     id: 'fill-from-excel',
@@ -95,6 +109,11 @@ export const pages: readonly PageEntry[] = [
     status: 'live',
     previewSheet: 'src/assets/captures/redact/after-sheet.png',
     published: '2026-12-09',
+    jobRow: {
+      result: 'Draw a box over what must go and save: the words under it are removed from the file, not just covered.',
+      sheetAlt:
+        'A tenant reference after Save, with six black boxes where its three email addresses and three phone numbers were.',
+    },
   },
   {
     id: 'edit-text',

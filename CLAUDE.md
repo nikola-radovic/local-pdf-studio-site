@@ -63,9 +63,10 @@ src/
   layouts/JobPageLayout.astro  The job page template: section 5's blocks in
                        order, breadcrumbs and article structured data
   components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd,
-                       Logo, and the job page's parts (InstallButton, DocumentSheet,
-                       BeforeAfter, Screenshot, InShort, Step, LimitsList,
-                       Question, InstallBand, Breadcrumbs, InstallStateScript)
+                       Logo, the home page's JobRow, and the job page's parts
+                       (InstallButton, DocumentSheet, BeforeAfter, Screenshot,
+                       InShort, Step, LimitsList, Question, InstallBand,
+                       Breadcrumbs, InstallStateScript)
   pages/               index.astro, 404.astro, sitemap.xml.ts, robots.txt.ts
   styles/              tokens.css (DESIGN.md's values), base.css, fonts.css (generated)
   assets/captures/     Real pictures of the extension, one folder per campaign tag;
@@ -107,7 +108,10 @@ DECISIONS.md           One line per decision a run made
 4. Set its `status` to `'live'` in the same change. The header, footer, job
    lists, related links, 404 page and sitemap pick it up from there. A built
    page that is still `'planned'`, or a live page that is not built, fails the
-   suite.
+   suite. A job page also writes its `jobRow`, its row in the home page's job
+   list: one sentence on the result, traced like the page's own, and the
+   description of the after sheet the row shows small (its `previewSheet`).
+   The build fails on a live job page without one.
 5. Store buttons use `StoreLink` with the page's `campaign` and a `position`
    (`top`, `steps`, `end`); never write a store address by hand.
 6. Run `npm run previews -- <id>` and commit the picture in `public/og/`. When

@@ -157,6 +157,66 @@ a:hover {
   border-top: var(--hairline);
 }
 
+/*
+ * The top of a page: headline, lead and button, then the figure. From 60em it
+ * splits 5 columns of text, 7 of figure; below, the figure follows the button.
+ * The figure side may hold more than one figure: they stack.
+ */
+.page-top {
+  padding-block: 2rem var(--section-space);
+}
+
+.top-grid {
+  display: grid;
+  gap: 2.5rem var(--gutter);
+}
+
+.top-text {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+.top-figure {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+@media (min-width: 60em) {
+  .top-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .top-text {
+    grid-column: 1 / span 5;
+  }
+
+  .top-figure {
+    grid-column: 6 / span 7;
+  }
+}
+
+/* A section's heading and its content. */
+.block {
+  display: grid;
+  gap: 2rem;
+}
+
+/* Paragraphs of running text in a block. */
+.prose {
+  display: grid;
+  gap: 1rem;
+}
+
+/* An ordered list of numbered steps (`Step`). */
+.steps {
+  display: grid;
+  gap: 3rem;
+  padding: 0;
+  list-style: none;
+}
+
 /* Only figure bands use the desk colour. */
 .band {
   background: var(--desk);

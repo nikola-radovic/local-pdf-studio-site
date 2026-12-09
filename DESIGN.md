@@ -76,6 +76,7 @@ Two open-licence fonts, served from this domain. Nothing is fetched from Google.
 | Captions, notes | Atkinson | 14 px | 400 | 1.45 | `--text-caption`, `.caption` |
 | Labels ("Before", "After", "In short") | Atkinson | 13 px capitals, spaced | 700 | | `--text-label`, `.label` |
 | Step numbers | Newsreader | 40 px, deep coral | 500 | | `--text-step`, `.step-number` |
+| Job name in the home page's job row | Newsreader | 24 px | 500 | 1.2 | `--text-job` |
 
 Sizes are set in rem, relative to the reader's browser setting; the pixel
 figures are at the default 16 px. Fluid sizes grow from the 320 px width to the
@@ -172,4 +173,7 @@ before-and-after pair (`BeforeAfter`), the cropped screenshot (`Screenshot`),
 the "In short" box (`InShort`), the numbered step (`Step`), the limits list
 (`LimitsList`), the question list (`Question`), the final install band
 (`InstallBand`) and the breadcrumbs. `src/layouts/JobPageLayout.astro` puts
-them in the template's order. The job row arrives with the home page.
+them in the template's order. The job row (`JobRow`) came with the home page:
+the job's name in the serif as the link (the whole row takes the click), one
+sentence on the result, and the after sheet small at the row's end, between
+hairlines like a table of contents.
