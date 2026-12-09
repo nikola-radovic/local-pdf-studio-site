@@ -1,0 +1,140 @@
+/**
+ * Writes garden-proposal.pdf, a one-page proposal that carries what a reader of
+ * the page does not see, for the "Remove personal information from a PDF"
+ * captures: the author's name and other document properties, a sticky note, a
+ * filled form field, an attached file, a line of text under a black box drawn by
+ * the page itself, and an email address and phone number on the page. Everything
+ * in it is fictional; the email address ends in `.example` and the phone number
+ * is in the 555-01xx range.
+ *
+ *   node scripts/seeds/make-garden-proposal.ts
+ */
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PdfWriter, fileId, pdfText, ref, stream } from './pdf-writer.ts';
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+const pdf = new PdfWriter();
+const catalog = pdf.reserve();
+const pages = pdf.reserve();
+const page = pdf.reserve();
+const helvetica = pdf.add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+const helveticaBold = pdf.add(
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+);
+
+const ink = '0.1 0.12 0.15 rg';
+const soft = '0.38 0.4 0.43 rg';
+const green = '0.16 0.36 0.27 rg';
+const content: string[] = [];
+const text = (value: string, x: number, y: number, size: number, bold = false, colour = ink) =>
+  content.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${colour} ${x} ${y} Td ${pdfText(value)} Tj ET`);
+const lines = (values: string[], x: number, y: number, size = 11, leading = 16) =>
+  values.forEach((value, index) => text(value, x, y - index * leading, size));
+
+text('Lindqvist Design Studio', 72, 720, 20, true, green);
+text('Garden design and planting', 72, 702, 10, false, soft);
+content.push('0.16 0.36 0.27 RG 0.75 w 72 690 m 540 690 l S');
+
+text('Proposal for Harbor Lane Property Co.', 72, 656, 14, true);
+text('Courtyard planting for Building B, 4 December 2026', 72, 638, 10, false, soft);
+
+lines(
+  [
+    'We propose to replant the courtyard of Building B with low, evergreen beds along',
+    'both paths, four multi-stem trees by the benches, and a gravel strip that keeps',
+    'water away from the walls. The work takes eight working days in March.',
+  ],
+  72,
+  604,
+);
+
+text('Price', 72, 540, 12, true);
+lines(
+  [
+    'Plants, gravel and edging: $5,150',
+    'Planting and two visits in the first summer: $6,750',
+    'Total, fixed: $11,900',
+  ],
+  72,
+  520,
+);
+
+// A line of internal cost, then a black box the page paints over it: the kind of
+// "redaction" that hides the words on screen and leaves them in the file.
+const hiddenY = 456;
+text('Our cost on this job is $8,750, a margin of 26 percent.', 72, hiddenY, 11);
+content.push(`0 g 70 ${hiddenY - 4} 300 15 re f`);
+
+text('Questions', 72, 412, 12, true);
+lines(
+  ['Dana Whitfield, Lindqvist Design Studio', 'dana.whitfield@lindqvist-design.example', '(212) 555-0142'],
+  72,
+  392,
+);
+
+text('Approved by', 72, 318, 11);
+content.push('0.45 G 0.75 w 160 312 180 22 re S');
+
+const approver = 'Jordan Ellis';
+const fieldLook = pdf.add(
+  stream(
+    `/Type /XObject /Subtype /Form /BBox [0 0 180 22] /Resources << /Font << /Helv ${ref(helvetica)} >> >>`,
+    `/Tx BMC q BT /Helv 11 Tf 0 g 4 7 Td ${pdfText(approver)} Tj ET Q EMC`,
+  ),
+);
+const field = pdf.add(
+  `<< /Type /Annot /Subtype /Widget /FT /Tx /T (approved_by) /TU ${pdfText('Approved by')} ` +
+    `/V ${pdfText(approver)} /Rect [160 312 340 334] /F 4 /P ${ref(page)} /DA (/Helv 11 Tf 0 g) ` +
+    `/AP << /N ${ref(fieldLook)} >> >>`,
+);
+
+// A sticky note with its own icon drawn in, as PDF editors write one, so it shows on the page.
+const noteIcon = pdf.add(
+  stream(
+    '/Type /XObject /Subtype /Form /BBox [0 0 20 20]',
+    'q 1 0.82 0.2 rg 0.55 0.42 0.05 RG 1 w 0.5 0.5 19 19 re B ' +
+      '4 14.5 m 16 14.5 l 4 10.5 m 16 10.5 l 4 6.5 m 12 6.5 l S Q',
+  ),
+);
+const note = pdf.add(
+  `<< /Type /Annot /Subtype /Text /Rect [380 452 400 472] /F 28 /P ${ref(page)} /Name /Comment ` +
+    `/C [1 0.82 0.2] /T ${pdfText('Dana Whitfield')} ` +
+    `/Contents ${pdfText('Take the cost line out before this goes to the client.')} ` +
+    `/M (D:20261204093000Z) /Open false /AP << /N ${ref(noteIcon)} >> >>`,
+);
+
+const notes = 'Internal cost notes\nPlants and gravel: 3,900\nLabour: 4,850\nMargin: 26 percent\n';
+const attachment = pdf.add(
+  stream(`/Type /EmbeddedFile /Subtype /text#2Fplain /Params << /Size ${notes.length} >>`, notes),
+);
+const fileSpec = pdf.add(
+  `<< /Type /Filespec /F (cost-notes.txt) /UF (cost-notes.txt) /EF << /F ${ref(attachment)} >> ` +
+    `/Desc ${pdfText('Internal cost notes')} >>`,
+);
+
+const contents = pdf.add(stream('', content.join('\n')));
+pdf.set(
+  page,
+  `<< /Type /Page /Parent ${ref(pages)} /MediaBox [0 0 612 792] ` +
+    `/Resources << /Font << /F1 ${ref(helvetica)} /F2 ${ref(helveticaBold)} >> >> ` +
+    `/Contents ${ref(contents)} /Annots [${ref(note)} ${ref(field)}] >>`,
+);
+pdf.set(pages, `<< /Type /Pages /Kids [${ref(page)}] /Count 1 >>`);
+pdf.set(
+  catalog,
+  `<< /Type /Catalog /Pages ${ref(pages)} ` +
+    `/AcroForm << /Fields [${ref(field)}] /DR << /Font << /Helv ${ref(helvetica)} >> >> /DA (/Helv 0 Tf 0 g) >> ` +
+    `/Names << /EmbeddedFiles << /Names [(cost-notes.txt) ${ref(fileSpec)}] >> >> >>`,
+);
+const info = pdf.add(
+  `<< /Title ${pdfText('Courtyard planting proposal')} /Author ${pdfText('Dana Whitfield')} ` +
+    `/Subject ${pdfText('Courtyard planting, Building B')} ` +
+    `/Keywords ${pdfText('courtyard, planting, Building B')} ` +
+    `/Creator ${pdfText('Local PDF Studio website seed')} /CreationDate (D:20261204090000Z) >>`,
+);
+
+writeFileSync(join(here, 'garden-proposal.pdf'), pdf.toBytes(catalog, info, fileId('garden-proposal')));
+console.log('garden-proposal.pdf written');

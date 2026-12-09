@@ -62,11 +62,15 @@ src/
   components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd, Logo
   pages/               index.astro, 404.astro, sitemap.xml.ts, robots.txt.ts
   styles/              tokens.css (DESIGN.md's values), base.css, fonts.css (generated)
+  assets/captures/     Real pictures of the extension, one folder per campaign tag;
+                       MANIFEST.md records the seed, steps and figures of each
 public/
   fonts/               The two WOFF2 files and their OFL licences
   og/                  Link-preview pictures, one per live page (committed)
   favicon.svg, favicon.ico
 scripts/               make-previews.ts, subset-fonts.py
+  seeds/               Fictional seed documents for the captures, each with the
+                       script that makes it (`node scripts/seeds/<script>.ts`)
 tests/
   global-setup.ts      Builds the site before the suites run
   site.test.ts         Every rule against the real build

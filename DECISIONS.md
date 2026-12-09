@@ -36,6 +36,16 @@
 2026-12-09 | hosting | deploy.yml follows Astro's guide as it is (checkout v7, withastro/action v6, deploy-pages v5), with no test step | Asked for the workflow from the guide; the gates run before every commit | A checks job before the build
 2026-12-09 | dev | devToolbar disabled | The dev server then serves the page as it ships | Astro's default toolbar
 
+2026-12-09 | captures | Sheets are the extension's own viewer at 100 % zoom cut to the page canvas, at device scale factor 2 (a Letter page is 1224 x 1584 px) | The same renderer and zoom for every before and after, and the product itself draws them | Rendering the PDFs with a separate tool
+2026-12-09 | captures | Scan sheets are stored as JPEG at quality 90, encoded once from the lossless capture; text sheets and controls stay PNG | A grainy scan weighs 3 to 4 MB as PNG and about 0.7 MB as JPEG, with no visible difference at full size | PNG for every picture
+2026-12-09 | captures | Compress uses the diploma scan (scan.pdf, 5 MB) rather than the scanned letter (2.4 MB) | A diploma is a document a visa applicant uploads, and the seed was made for fit under 2 MB | scanned-letter.pdf
+2026-12-09 | captures | The new seeds are dependency-free TypeScript generators in scripts/seeds/ (a small PDF writer, and headless Chrome for the scan), with their output committed beside them | Anyone can rebuild a seed with Node 24 alone, and nothing is added to package.json | pdf-lib as a dev dependency; hand-made files with no source
+2026-12-09 | captures | Sheets of pages with form fields are read from the viewer's page canvas, not from a window screenshot | The viewer lays its typing layer over the fields and each filled value shows twice; the canvas is the same pdf.js drawing at the same scale without it (0.2 % of colour values differ, at glyph edges) | Screenshots showing the doubled values
+2026-12-09 | captures | The filled key receipts were obtained through the extension's no-picker ZIP route, and only their sheets are committed | Headless Chrome shows no folder picker and a script may not answer one on this computer; both routes hand the same bytes from the same fill | Leaving fill-from-excel without after sheets
+2026-12-09 | captures | The key receipt has five fields, not six, and no tooltips | The matching list scrolls and cuts its last row at six, and a tooltip replaces the field's name in that list | Six fields with tooltips
+2026-12-09 | captures | The garden proposal's note carries its own icon drawing, and its Subject was shortened to fit the Properties field | A note without one is invisible in the viewer and in the sheet; the longer Subject was cut off in the input | The note without an icon; the longer Subject
+2026-12-09 | captures | In the clean-copy run the note was ticked and the email and phone left unticked | The plan's step is "tick what should go"; the note asks for the cost line to go, and the email and phone are the contact the client needs | Ticking everything with Select all
+
 ## Suggested, not built
 
 - A checks job in deploy.yml (`npm ci`, `npm run typecheck`, `npm run lint`, `npx vitest run`) before the build, so a push that breaks a rule does not publish.
