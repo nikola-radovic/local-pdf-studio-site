@@ -1,0 +1,34 @@
+---
+/** The trail above a job page's headline: Home › the page. Its structured-data twin is built in JobPageLayout. */
+import type { PageEntry } from '../config/pages.ts';
+
+interface BreadcrumbsProps {
+  page: PageEntry;
+}
+
+const { page } = Astro.props as BreadcrumbsProps;
+---
+
+<nav class="breadcrumbs caption" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><span aria-current="page">{page.label}</span></li>
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: '›';
+    content: '›' / '';
+    margin-right: 0.5rem;
+    color: var(--ink-soft);
+  }
+</style>

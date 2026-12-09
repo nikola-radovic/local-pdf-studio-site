@@ -158,6 +158,18 @@ computer" (the phone's own share sheet, or copy the link), with the store link
 as plain text below. In Firefox or Safari the note reads "Needs Chrome, Edge or
 Brave on a computer."
 
-Built so far: the header (logo and name, "Jobs", "Is it private?", the small
-"Add to Chrome" button) and the footer (Jobs, About, Get it, and the last line).
-The other parts arrive with the pages that first need them.
+The install button's state is chosen before the page paints, from the
+browser's identification string (`src/lib/install-state.ts`): a phone first,
+then Firefox or Safari, and the store button for everything else. With scripts
+off the store button shows. In Firefox or Safari the button stays and only the
+note under it changes. The header's small button is a store link in every
+state: the phone label does not fit beside the logo at 320 px.
+
+Built so far: the header, the footer, and the job page's parts in
+`src/components/`: the install button (`InstallButton`, with "Send this page to
+my computer"), the document sheet with its coral bracket (`DocumentSheet`), the
+before-and-after pair (`BeforeAfter`), the cropped screenshot (`Screenshot`),
+the "In short" box (`InShort`), the numbered step (`Step`), the limits list
+(`LimitsList`), the question list (`Question`), the final install band
+(`InstallBand`) and the breadcrumbs. `src/layouts/JobPageLayout.astro` puts
+them in the template's order. The job row arrives with the home page.

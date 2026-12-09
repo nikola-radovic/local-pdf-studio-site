@@ -62,6 +62,16 @@ li {
   text-wrap: pretty;
 }
 
+/*
+ * A word longer than its line (an email address, a file name, a web address)
+ * breaks where it must instead of widening the page. `anywhere`, unlike
+ * `break-word`, also lowers the box's smallest width, so the grid or flex box
+ * around it can shrink to the window. Words still wrap at spaces first.
+ */
+main :where(h1, h2, h3, p, li, figcaption, code, kbd, samp) {
+  overflow-wrap: anywhere;
+}
+
 img,
 svg,
 video {

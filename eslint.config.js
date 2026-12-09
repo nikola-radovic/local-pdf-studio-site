@@ -10,12 +10,13 @@ export default defineConfig([
   ...astro.configs.recommended,
   {
     rules: {
-      // Structured data is the one place markup is set from a string, and JsonLd escapes it.
+      // Markup is set from a string in two places only: structured data, which JsonLd
+      // escapes, and the install-state script, which is the site's own tested function.
       'astro/no-set-html-directive': ['error'],
     },
   },
   {
-    files: ['src/components/JsonLd.astro'],
+    files: ['src/components/JsonLd.astro', 'src/components/InstallStateScript.astro'],
     rules: { 'astro/no-set-html-directive': 'off' },
   },
 ]);

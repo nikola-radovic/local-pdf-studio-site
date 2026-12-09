@@ -1,0 +1,20 @@
+---
+/** The limits list: when the job does not work, in plain words, one `<li>` each (the default slot). */
+---
+
+<ul class="limits">
+  <slot />
+</ul>
+
+<style>
+  .limits {
+    display: grid;
+    gap: 1rem;
+    max-width: var(--measure);
+    padding-left: 1.25rem;
+  }
+
+  .limits :global(li::marker) {
+    color: var(--ink-soft);
+  }
+</style>

@@ -1,0 +1,209 @@
+---
+/**
+ * Redact a PDF (plan section 6, "2. Redact a PDF"). Every sentence about the
+ * product is traced to the extension's README (version 1.6.1) or to the redact
+ * entry of src/assets/captures/MANIFEST.md, and every figure to the manifest.
+ * What it says about Adobe Acrobat was read on Adobe's own page on 9 December
+ * 2026, and is linked and dated where it is said.
+ */
+import afterSheet from '../../assets/captures/redact/after-sheet.png';
+import beforeSheet from '../../assets/captures/redact/before-sheet.png';
+import finderList from '../../assets/captures/redact/finder-list.png';
+import savedMessage from '../../assets/captures/redact/saved-message.png';
+import searchNoMatches from '../../assets/captures/redact/search-no-matches.png';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import InShort from '../../components/InShort.astro';
+import LimitsList from '../../components/LimitsList.astro';
+import Question from '../../components/Question.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import Step from '../../components/Step.astro';
+import { definition } from '../../config/site.ts';
+import JobPageLayout from '../../layouts/JobPageLayout.astro';
+import { getPage } from '../../lib/registry.ts';
+
+const page = getPage('redact');
+
+/** Adobe's plan comparison, read on this day (its FAQ lists redaction under Acrobat Pro, not Standard). */
+const ADOBE_PLANS = 'https://www.adobe.com/acrobat/pricing/compare-versions.html';
+const ADOBE_READ_ON = '2026-12-09';
+---
+
+<JobPageLayout
+  page={page}
+  stepsHeading="How to redact a PDF in Chrome"
+  whyNotHeading="Why not just cover the text with a black box?"
+>
+  <p slot="lead">
+    Draw a black box, save, and the words under it are removed from the file, not just covered. {
+      definition
+    }
+  </p>
+
+  <Fragment slot="figure">
+    <BeforeAfter
+      eager
+      before={{
+        src: beforeSheet,
+        alt: 'A one-page tenant reference from Harbor Lane Property Co. about Jordan Ellis, with three email addresses and three phone numbers in its text.',
+      }}
+      after={{
+        src: afterSheet,
+        alt: 'The same letter after Save: six black boxes where the three email addresses and three phone numbers were, and the rest of the letter as it was.',
+      }}
+      mark={{ from: 0.4, to: 0.68, label: '6 removed' }}
+    >
+      A tenant reference before and after. Find personal data boxed its three email addresses and three phone
+      numbers, and Save removed the text under the boxes.
+    </BeforeAfter>
+    <Screenshot
+      eager
+      src={searchNoMatches}
+      alt="The find bar on the saved letter: the search jordan.ellis@mail.example and the answer No matches."
+    >
+      The saved file, searched for <code>jordan.ellis@mail.example</code>: no matches.
+    </Screenshot>
+  </Fragment>
+
+  <InShort
+    slot="in-short"
+    steps={[
+      'Open the PDF in Local PDF Studio, a free Chrome extension.',
+      'Choose Redact and box what must go, or let Find personal data box the email addresses, phone numbers, IBANs and card numbers it finds.',
+      'Save: what lay under each box is removed from the file, not just covered.',
+      'Search the saved file for a removed word: no matches.',
+    ]}
+  />
+
+  <Fragment slot="steps">
+    <Step number={1} heading="Open the PDF in Local PDF Studio.">
+      <p>Choose it on Local PDF Studio’s home screen. Nothing is uploaded: the file stays on your computer.</p>
+    </Step>
+    <Step
+      number={2}
+      heading="Draw a box over what must go, or let it find personal data."
+      screenshot={{
+        src: finderList,
+        alt: 'The Find personal data list on the tenant reference: 6 found on 1 page, 6 selected. Three email addresses and three phone numbers, each ticked and on page 1, and the button Mark 6 for redaction.',
+      }}
+    >
+      <p>
+        Choose Redact (or press R) and drag a box over each thing to remove. Or click Find personal data… in its
+        options bar: it lists the email addresses, phone numbers, IBANs and card numbers it finds, all ticked, so
+        untick anything you want to keep and click Mark 6 for redaction (the number is how many are ticked).
+      </p>
+    </Step>
+    <Step
+      number={3}
+      heading="Save the PDF."
+      screenshot={{
+        src: savedMessage,
+        alt: 'The message after Save: Saved tenant-ref.pdf, 6 areas redacted; nothing under them can be copied or searched.',
+      }}
+    >
+      <p>
+        What lay under each box is removed from the file. The rest of the page stays as it was, with its text
+        still searchable.
+      </p>
+    </Step>
+    <Step number={4} heading="The saved file is read back and checked.">
+      <p>
+        After writing the file, Local PDF Studio reads it back and checks that no letter, picture detail, shape or
+        note is left under a box. A page that fails is saved again as a picture, and if the check still fails,
+        nothing is saved.
+      </p>
+    </Step>
+  </Fragment>
+
+  <Fragment slot="what-you-get">
+    <p>
+      In the tenant reference shown above, Find personal data found 6 items on 1 page: three email addresses and
+      three phone numbers. After Save, a search of the saved file finds each of the six 0 times, where the original
+      held each once.
+    </p>
+    <p>
+      The rest of the letter is still text, in its own fonts: “Jordan Ellis” is found twice in the saved file, as in
+      the original, because names are not looked for. The file went from 34,040 bytes to 29,176.
+    </p>
+    <p>
+      During Save, the browser tab made one request: the extension loading its own worker file. Nothing went to any
+      other address.
+    </p>
+  </Fragment>
+
+  <LimitsList slot="limits">
+    <li>
+      Find personal data looks for email addresses, phone numbers, IBANs and card numbers by their pattern, and does
+      not find every form of them. It does not look for names, postal addresses or ID numbers, so read the page
+      yourself and draw a box over anything else.
+    </li>
+    <li>
+      When a page cannot be cut exactly, it is saved as a picture instead, and the message after Save names it. A
+      file too large or unusual to clean in time is saved with every page as a picture, and the message says so.
+    </li>
+    <li>
+      The saved file still shows how wide each removed stretch of text was. Where that alone could give a name away,
+      save with Flatten set to Everything, which saves every page as a picture.
+    </li>
+    <li>Export as text or images, Page layout, Compare, Translate and text recognition do not apply redactions yet.</li>
+  </LimitsList>
+
+  <Fragment slot="why-not">
+    <p>
+      A black rectangle drawn as a comment or a shape only covers the words on screen. They are still in the file,
+      where a search finds them and a copy picks them up. Redaction removes them, which is what Save does under each
+      Redact box.
+    </p>
+    <p>
+      Adobe’s plan comparison lists “Redact sensitive information from PDFs” among the tools Acrobat Pro adds to
+      Acrobat Standard (<a href={ADOBE_PLANS}>Compare Adobe Acrobat plans</a>, read on <time datetime={ADOBE_READ_ON}
+        >9 December 2026</time
+      >).
+    </p>
+  </Fragment>
+
+  <Fragment slot="questions">
+    <Question question="Is a black box over the text enough?">
+      <p>
+        Not when the box is only drawn on top: the words stay in the file under it, and a search or a copy finds
+        them. A Redact box in Local PDF Studio is different, because Save removes what lies under it from the file.
+      </p>
+    </Question>
+    <Question question="How do I know it is really gone?">
+      <p>
+        After writing the file, Local PDF Studio reads it back and checks that no letter, picture detail, shape or
+        note is left under a box; a page that fails is saved again as a picture, and if it still fails, nothing is
+        saved. You can check too: open the saved file and search for a word you removed. In the tenant reference
+        above, a search for <code>jordan.ellis@mail.example</code> answered “No matches”.
+      </p>
+    </Question>
+    <Question question="Can I do it without sending the file anywhere?">
+      <p>
+        Yes. Local PDF Studio runs in Chrome on your own computer: the PDF is opened, not uploaded, and it works with
+        the internet off. During the Save in the pictures above, the only request was the extension loading its own
+        worker file.
+      </p>
+    </Question>
+    <Question question="Can it find every email and phone number?">
+      <p>
+        No. It finds them by their pattern and misses some forms, such as a phone number with a letter right before
+        it (Tel030…) or some numbers broken across two lines. It does not look for names at all: to remove a name
+        everywhere, search for it (Ctrl+F, or Cmd+F on a Mac) and choose Redact all matches, which boxes every match
+        on every page. Look at the boxes before you save.
+      </p>
+    </Question>
+    <Question question="Does it work on a scanned page?">
+      <p>
+        Yes, for boxes you draw: the pixels under each box are painted black in the scan itself. Find personal data
+        reads the page’s text, so a scan with no text layer has nothing to find until you run Recognize text (OCR)
+        on it.
+      </p>
+    </Question>
+    <Question question="Is the rest of the page still searchable?">
+      <p>
+        Yes, except on a page saved as a picture (see Limits). Only what lay under the boxes is removed, and the rest
+        of the page keeps its text, so it can still be searched. In the saved tenant reference, a search for “Jordan
+        Ellis” still finds it twice.
+      </p>
+    </Question>
+  </Fragment>
+</JobPageLayout>

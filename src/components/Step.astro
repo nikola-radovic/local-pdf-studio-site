@@ -1,0 +1,66 @@
+---
+/**
+ * A numbered step: the number in the serif, deep coral; one sentence as the
+ * heading; one or two sentences below (the default slot); and, when there is
+ * one, a cropped screenshot of the control. Used inside an `<ol>`.
+ */
+import type { ImageMetadata } from 'astro';
+import Screenshot from './Screenshot.astro';
+
+interface StepProps {
+  number: number;
+  heading: string;
+  screenshot?: { src: ImageMetadata; alt: string };
+}
+
+const { number, heading, screenshot } = Astro.props as StepProps;
+---
+
+<li class="step" data-part="step">
+  <p class="step-number" aria-hidden="true">{number}</p>
+  <div class="step-text">
+    <h3>{heading}</h3>
+    <div class="step-body" data-part="step-body"><slot /></div>
+  </div>
+  {
+    screenshot && (
+      <div class="step-picture">
+        <Screenshot src={screenshot.src} alt={screenshot.alt} />
+      </div>
+    )
+  }
+</li>
+
+<style>
+  .step {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem var(--gutter);
+    align-items: start;
+  }
+
+  .step-text {
+    display: grid;
+    gap: 0.5rem;
+    max-width: var(--measure);
+  }
+
+  .step-body {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .step-picture {
+    grid-column: 2;
+  }
+
+  @media (min-width: 60em) {
+    .step {
+      grid-template-columns: 2.5rem minmax(0, 5fr) minmax(0, 6fr);
+    }
+
+    .step-picture {
+      grid-column: 3;
+    }
+  }
+</style>

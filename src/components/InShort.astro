@@ -1,0 +1,62 @@
+---
+/**
+ * The "In short" answer box: the whole job in three to five numbered steps and
+ * 60 words at most, the part an assistant or a search snippet quotes. The build
+ * fails past either limit.
+ */
+interface InShortProps {
+  steps: string[];
+}
+
+const { steps } = Astro.props as InShortProps;
+
+const MAX_WORDS = 60;
+const words = steps.join(' ').split(/\s+/).filter((word) => word !== '').length;
+if (steps.length < 3 || steps.length > 5) {
+  throw new Error(`InShort: three to five steps, not ${steps.length}.`);
+}
+if (words > MAX_WORDS) {
+  throw new Error(`InShort: ${words} words, over ${MAX_WORDS}.`);
+}
+---
+
+<div class="in-short">
+  <h2 class="label in-short-label">In short</h2>
+  <ol>
+    {steps.map((step) => <li>{step}</li>)}
+  </ol>
+</div>
+
+<style>
+  .in-short {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: var(--hairline);
+    border-radius: var(--radius-ui);
+  }
+
+  .in-short-label {
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    line-height: var(--leading-caption);
+  }
+
+  ol {
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding-left: 1.75rem;
+  }
+
+  @media (min-width: 60em) {
+    ol {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+  }
+
+  li::marker {
+    color: var(--step-number);
+    font-family: var(--font-serif);
+    font-weight: var(--weight-serif);
+  }
+</style>

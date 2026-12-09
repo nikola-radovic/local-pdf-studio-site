@@ -1,0 +1,353 @@
+/**
+ * The job page template, proved by its first page: "Redact a PDF". Global
+ * setup has built dist/; these checks read the built HTML, which is also what
+ * a visitor with scripts off gets.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
+import { describe, expect, it } from 'vitest';
+import { site, taggedStoreUrl } from '../src/config/site.ts';
+import { formatDay } from '../src/lib/dates.ts';
+import { installState } from '../src/lib/install-state.ts';
+import { absoluteUrl, getPage, previewImagePath, relatedLivePages } from '../src/lib/registry.ts';
+import { USER_AGENTS } from './fixtures/user-agents.ts';
+import { parseHtml } from './lib/html.ts';
+import { DIST, ROOT } from './lib/paths.ts';
+
+const PAGE = getPage('redact');
+const FILE = join(DIST, PAGE.path, 'index.html');
+const built = existsSync(FILE) ? parseHtml(readFileSync(FILE, 'utf8')) : null;
+
+/** Section 5's blocks, in order. Related shows only while a related job is live. */
+const BLOCKS = ['top', 'in-short', 'steps', 'what-you-get', 'limits', 'why-not', 'questions', 'related', 'end'];
+const POSITIONS = ['top', 'steps', 'end'] as const;
+/** Adobe's plan comparison, read on this day through WebFetch (automated browsers are refused there). */
+const ADOBE_PAGE = 'https://www.adobe.com/acrobat/pricing/compare-versions.html';
+const ADOBE_READ_ON = '2026-12-09';
+
+function page(): Document {
+  expect(built, `the Redact page must be built at ${PAGE.path} (dist${PAGE.path}index.html)`).not.toBeNull();
+  return built as Document;
+}
+
+function block(doc: Document, name: string): Element {
+  const element = doc.querySelector(`main [data-block="${name}"]`);
+  expect(element, `the "${name}" block must be on the page`).not.toBeNull();
+  return element as Element;
+}
+
+const text = (element: Element | null | undefined): string => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
+const sentences = (value: string): number => (value.trim().match(/[.!?](?=["”’)]?(?:\s|$))/g) ?? []).length;
+const words = (value: string): number => value.split(/\s+/).filter((word) => word !== '').length;
+
+function pngSize(path: string): { width: number; height: number } | null {
+  const bytes = readFileSync(path);
+  if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+/** Every object in the page's JSON-LD, nested ones and `@graph` members included. */
+function structuredData(doc: Document): Record<string, unknown>[] {
+  const found: Record<string, unknown>[] = [];
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(visit);
+    else if (value !== null && typeof value === 'object') {
+      found.push(value as Record<string, unknown>);
+      Object.values(value).forEach(visit);
+    }
+  };
+  for (const script of Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))) {
+    visit(JSON.parse(script.textContent ?? ''));
+  }
+  return found;
+}
+
+function manifestEntry(): string {
+  const manifest = readFileSync(join(ROOT, 'src/assets/captures/MANIFEST.md'), 'utf8');
+  const start = manifest.indexOf('\n## redact\n');
+  const end = manifest.indexOf('\n## ', start + 1);
+  expect(start, 'the captures manifest has a redact entry').toBeGreaterThan(-1);
+  return manifest.slice(start, end);
+}
+
+describe('the Redact page in the registry', () => {
+  it('is live, with its after sheet for the link preview and the day it went live', () => {
+    expect(PAGE.status, 'the page goes live in the registry in the same change').toBe('live');
+    expect(PAGE.previewSheet, 'the link preview shows the redacted after sheet').toBe(
+      'src/assets/captures/redact/after-sheet.png',
+    );
+    expect(existsSync(join(ROOT, PAGE.previewSheet ?? '-'))).toBe(true);
+    expect(PAGE.published ?? '', 'the article entry needs the day the page went live').toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(() => formatDay(PAGE.published ?? '')).not.toThrow();
+  });
+
+  it('has its 1200 x 630 link-preview picture', () => {
+    const file = join(ROOT, 'public', previewImagePath(PAGE.id));
+    expect(existsSync(file), `npm run previews -- redact makes ${file}`).toBe(true);
+    expect(pngSize(file)).toEqual({ width: 1200, height: 630 });
+  });
+});
+
+describe('the built Redact page', () => {
+  it("carries the registry's title, description and headline", () => {
+    const doc = page();
+    expect(doc.title).toBe(PAGE.title);
+    expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(PAGE.description);
+    const h1s = Array.from(doc.querySelectorAll('h1'));
+    expect(h1s.map((h1) => text(h1)), 'one H1: the registry headline').toEqual([PAGE.headline]);
+  });
+
+  it("stands section 5's blocks in its order", () => {
+    const doc = page();
+    const wanted = BLOCKS.filter((name) => name !== 'related' || relatedLivePages(PAGE).length > 0);
+    const blocks = Array.from(doc.querySelectorAll('main [data-block]')).map((element) => element.getAttribute('data-block'));
+    expect(blocks, 'top, in short, steps, what you get, limits, why not just, questions, related, end').toEqual(wanted);
+  });
+
+  it('opens with the headline, two sentences, the install button and the before and after sheets', () => {
+    const top = block(page(), 'top');
+    expect(text(top.querySelector('h1'))).toBe(PAGE.headline);
+    const lead = top.querySelector('.lead');
+    expect(sentences(text(lead)), 'two sentences: the result, then the privacy line').toBe(2);
+    expect(top.querySelector('[data-install-button="top"]'), 'the install button sits in the top block').not.toBeNull();
+    const pair = top.querySelector('[data-part="before-after"]');
+    expect(pair, 'the before-and-after pair sits in the top block').not.toBeNull();
+    expect(pair?.querySelectorAll('[data-part="sheet"] img').length, 'two sheets: before and after').toBe(2);
+    expect(text(pair), 'the pair names which sheet is which').toMatch(/Before.*After/i);
+    expect(pair?.querySelector('[data-part="mark"]'), 'a bracket marks what changed on the after sheet').not.toBeNull();
+  });
+
+  it('answers "in short" in three to five steps and 60 words at most', () => {
+    const inShort = block(page(), 'in-short');
+    expect(text(inShort)).toMatch(/In short/i);
+    const steps = Array.from(inShort.querySelectorAll('ol > li')).map((item) => text(item));
+    expect(steps.length, 'three to five numbered steps').toBeGreaterThanOrEqual(3);
+    expect(steps.length).toBeLessThanOrEqual(5);
+    expect(words(steps.join(' ')), 'the whole answer in 60 words at most').toBeLessThanOrEqual(60);
+  });
+
+  it('gives each step a number, a one-sentence heading and one or two sentences, then an install button', () => {
+    const steps = block(page(), 'steps');
+    const items = Array.from(steps.querySelectorAll('[data-part="step"]'));
+    expect(items.length, 'the steps of section 6: open, box, save, checked').toBe(4);
+    items.forEach((item, index) => {
+      expect(text(item.querySelector('.step-number'))).toBe(String(index + 1));
+      expect(sentences(text(item.querySelector('h3'))), `step ${index + 1}: one sentence as the heading`).toBe(1);
+      const body = sentences(text(item.querySelector('[data-part="step-body"]')));
+      expect(body, `step ${index + 1}: one or two sentences below`).toBeGreaterThanOrEqual(1);
+      expect(body).toBeLessThanOrEqual(2);
+    });
+    expect(steps.querySelector('[data-install-button="steps"]'), 'an install button after the steps').not.toBeNull();
+  });
+
+  it('states every limit section 6 lists, and the README’s Page layout', () => {
+    const limits = text(block(page(), 'limits'));
+    const wanted: [string, RegExp][] = [
+      ['the finder works by pattern', /pattern/i],
+      ['it looks for email addresses', /email addresses/i],
+      ['phone numbers', /phone numbers/i],
+      ['IBANs', /IBANs/],
+      ['card numbers', /card numbers/i],
+      ['not names', /\bnames\b/i],
+      ['not postal addresses', /postal addresses/i],
+      ['not ID numbers', /ID numbers/],
+      ['so read the page yourself', /yourself/i],
+      ['some pages are saved as pictures', /saved as a picture/i],
+      ['and the message names them', /message (after Save )?names/i],
+      ['the file still shows how wide each removed stretch was', /how wide/i],
+      ['Export as text or images', /Export as text or images/i],
+      ['Page layout (README)', /Page layout/],
+      ['Compare', /Compare/],
+      ['Translate', /Translate/],
+      ['text recognition', /text recognition/i],
+      ['do not apply redactions yet', /do not apply redactions yet/i],
+    ];
+    const missing = wanted.filter(([, pattern]) => !pattern.test(limits)).map(([name]) => name);
+    expect(missing, 'every limit is stated in plain words').toEqual([]);
+  });
+
+  it('asks the six questions of section 6, each answered in two to four sentences', () => {
+    const questions = Array.from(block(page(), 'questions').querySelectorAll('[data-part="question"]'));
+    expect(questions.map((question) => text(question.querySelector('h3')))).toEqual([
+      'Is a black box over the text enough?',
+      'How do I know it is really gone?',
+      'Can I do it without sending the file anywhere?',
+      'Can it find every email and phone number?',
+      'Does it work on a scanned page?',
+      'Is the rest of the page still searchable?',
+    ]);
+    for (const question of questions) {
+      const answer = sentences(text(question.querySelector('[data-part="answer"]')));
+      expect(answer, `"${text(question.querySelector('h3'))}": two to four sentences`).toBeGreaterThanOrEqual(2);
+      expect(answer).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("links and dates every sentence about Adobe Acrobat to Adobe's own page", () => {
+    const doc = page();
+    const whyNot = block(doc, 'why-not');
+    expect(whyNot.querySelector(`a[href="${ADOBE_PAGE}"]`), "the usual route's catch links Adobe's page").not.toBeNull();
+    const claims = Array.from(doc.querySelectorAll('main p, main li, main figcaption')).filter((element) =>
+      /Adobe|Acrobat/.test(text(element)),
+    );
+    expect(claims.length, 'the why-not block says what Adobe offers').toBeGreaterThan(0);
+    for (const claim of claims) {
+      expect(claim.querySelector('a[href^="https://www.adobe.com/"]'), `linked: "${text(claim)}"`).not.toBeNull();
+      expect(claim.querySelector(`time[datetime="${ADOBE_READ_ON}"]`), `dated: "${text(claim)}"`).not.toBeNull();
+    }
+  });
+
+  it('gives what you get with figures from the captures manifest only', () => {
+    const got = text(block(page(), 'what-you-get'));
+    const figures = got.match(/\d[\d,]*\d/g) ?? [];
+    expect(figures.length, 'the result is given with figures from the real run').toBeGreaterThan(0);
+    const entry = manifestEntry();
+    expect(figures.filter((figure) => !entry.includes(figure)), 'every figure is read from the manifest').toEqual([]);
+  });
+
+  it('shows the related jobs only while they are live', () => {
+    const doc = page();
+    const live = relatedLivePages(PAGE);
+    const links = Array.from(doc.querySelectorAll('main [data-block="related"] a')).map((link) => link.getAttribute('href'));
+    expect(links).toEqual(live.map((entry) => entry.path));
+  });
+
+  it('ends with the install button and the version and day it was checked against', () => {
+    const end = block(page(), 'end');
+    expect(end.querySelector('[data-install-button="end"]')).not.toBeNull();
+    expect(text(end)).toContain(
+      `Checked against version ${site.extension.version} on ${formatDay(site.extension.checkedOn)}`,
+    );
+  });
+
+  it('shows the breadcrumbs Home › Redact a PDF', () => {
+    const nav = page().querySelector('main nav[aria-label="Breadcrumb"]');
+    expect(nav, 'a breadcrumb trail above the headline').not.toBeNull();
+    expect(nav?.querySelector('a[href="/"]')?.textContent?.trim()).toBe('Home');
+    expect(text(nav?.querySelector('[aria-current="page"]'))).toBe(PAGE.label);
+  });
+
+  it('describes itself with breadcrumbs and an article entry, author and date included', () => {
+    const data = structuredData(page());
+    const crumbs = data.find((entry) => entry['@type'] === 'BreadcrumbList');
+    expect(crumbs, 'a BreadcrumbList').toBeDefined();
+    expect(crumbs?.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: PAGE.label, item: absoluteUrl(PAGE.path) },
+    ]);
+    const article = data.find((entry) => entry['@type'] === 'Article');
+    expect(article, 'an Article').toBeDefined();
+    expect(article?.headline).toBe(PAGE.headline);
+    expect(article?.author).toEqual({ '@type': 'Person', name: site.maker.name });
+    expect(article?.datePublished).toBe(PAGE.published);
+    expect(String(article?.dateModified ?? '')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(String(article?.dateModified) >= String(article?.datePublished), 'modified on or after publishing').toBe(true);
+    expect(article?.mainEntityOfPage).toBe(absoluteUrl(PAGE.path));
+    expect(article?.image).toBe(absoluteUrl(previewImagePath(PAGE.id)));
+  });
+});
+
+describe("the Redact page's install button", () => {
+  for (const position of POSITIONS) {
+    it(`holds all three states at ${position}, each click counted with the page and the position`, () => {
+      const doc = page();
+      const buttons = doc.querySelectorAll(`[data-install-button="${position}"]`);
+      expect(buttons.length, `one install button at ${position}`).toBe(1);
+      const install = buttons[0] as Element;
+      const counted = { 'data-umami-event-page': PAGE.campaign, 'data-umami-event-position': position };
+      const attributes = (element: Element | null): Record<string, string | null> =>
+        Object.fromEntries(Object.keys(counted).map((name) => [name, element?.getAttribute(name) ?? null]));
+
+      const store = install.querySelector('[data-state="computer"] a.button');
+      expect(text(store), 'computer, Chrome, Edge or Brave: the store button').toBe('Add to Chrome, free');
+      expect(store?.getAttribute('href')).toBe(taggedStoreUrl(PAGE.campaign));
+      expect(store?.getAttribute('data-umami-event')).toBe('store-click');
+      expect(attributes(store)).toEqual(counted);
+      expect(text(install), 'the note under the button').toContain('Chrome on a computer. No account.');
+      expect(text(install.querySelector('[data-note="other-browser"]')), 'Firefox or Safari').toBe(
+        'Needs Chrome, Edge or Brave on a computer.',
+      );
+
+      const send = install.querySelector('[data-state="phone"] button[type="button"]');
+      expect(text(send), 'a phone: send the page to a computer').toBe('Send this page to my computer');
+      expect(send?.getAttribute('data-umami-event')).toBe('send-page-click');
+      expect(attributes(send)).toEqual(counted);
+      expect(install.querySelector('[data-state="phone"] [role="status"]'), 'where "Link copied" is said').not.toBeNull();
+      const plain = install.querySelector('[data-state="phone"] a:not(.button)');
+      expect(plain?.getAttribute('href'), 'the store link as text below').toBe(taggedStoreUrl(PAGE.campaign));
+      expect(plain?.getAttribute('data-umami-event')).toBe('store-click');
+      expect(attributes(plain)).toEqual(counted);
+    });
+  }
+
+  it("counts the header's store button as header", () => {
+    const header = page().querySelector('header a[data-umami-event="store-click"]');
+    expect(header?.getAttribute('data-umami-event-position')).toBe('header');
+    expect(header?.getAttribute('data-umami-event-page')).toBe(PAGE.campaign);
+  });
+
+  it('chooses the state in the head, before the page paints, by the tested rule', () => {
+    const doc = page();
+    const script = doc.head.querySelector('script#install-state');
+    expect(script, 'an inline script in the head sets the state').not.toBeNull();
+    expect(script?.getAttribute('src'), 'inline, so it runs before the body').toBeNull();
+    const code = script?.textContent ?? '';
+    const wrong: string[] = [];
+    for (const entry of USER_AGENTS) {
+      const dataset: Record<string, string> = {};
+      const navigator = { userAgent: entry.ua, userAgentData: entry.mobile === undefined ? undefined : { mobile: entry.mobile } };
+      runInNewContext(code, { navigator, document: { documentElement: { dataset } } });
+      const rule = installState({ ua: entry.ua, mobile: entry.mobile });
+      if (dataset.install !== entry.state || rule !== entry.state) {
+        wrong.push(`${entry.name}: head script ${dataset.install}, rule ${rule}, wants ${entry.state}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('the words on the Redact page', () => {
+  it('never says "free forever", names OCR once at most, and never calls opening a file uploading', () => {
+    const doc = page();
+    const body = text(doc.body);
+    expect(body).not.toMatch(/free forever/i);
+    expect((body.match(/\bOCR\b/g) ?? []).length, '"OCR" once, in brackets, where people search for it').toBeLessThanOrEqual(1);
+    const uploads = body.split(/(?<=[.!?])\s+/).filter((sentence) => /upload/i.test(sentence));
+    const said = uploads.filter((sentence) => !/\b(no|not|never|nothing)\b/i.test(sentence));
+    expect(said, 'a sentence with "upload" says it does not happen').toEqual([]);
+  });
+});
+
+describe('the pictures on the Redact page', () => {
+  it('loads the top pictures at once and every other one late, each in AVIF and WebP with a fallback', () => {
+    const doc = page();
+    const images = Array.from(doc.querySelectorAll('main img'));
+    expect(images.length).toBeGreaterThan(0);
+    const wrong: string[] = [];
+    for (const image of images) {
+      const name = image.getAttribute('alt') ?? image.getAttribute('src') ?? '(no alt)';
+      const inTop = image.closest('[data-block="top"]') !== null;
+      if (inTop && image.getAttribute('loading') === 'lazy') wrong.push(`top picture loads late: ${name}`);
+      if (!inTop && image.getAttribute('loading') !== 'lazy') wrong.push(`picture below the first screen loads at once: ${name}`);
+      const picture = image.closest('picture');
+      for (const type of ['image/avif', 'image/webp']) {
+        if (!picture?.querySelector(`source[type="${type}"]`)) wrong.push(`${name} has no ${type} source`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('the way to the Redact page', () => {
+  it("is the footer's Jobs column on the home page, the 404 page and the page itself", () => {
+    const missing: string[] = [];
+    for (const file of ['index.html', '404.html', join(PAGE.path.slice(1), 'index.html')]) {
+      const path = join(DIST, file);
+      const doc = existsSync(path) ? parseHtml(readFileSync(path, 'utf8')) : null;
+      const link = doc?.querySelector(`footer [aria-labelledby="footer-jobs"] a[href="${PAGE.path}"]`);
+      if (text(link) !== PAGE.label) missing.push(file);
+    }
+    expect(missing, `a "${PAGE.label}" link in the footer's Jobs column`).toEqual([]);
+  });
+});

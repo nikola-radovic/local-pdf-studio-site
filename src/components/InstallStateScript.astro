@@ -1,0 +1,14 @@
+---
+/**
+ * Sets `html[data-install]` to the install button's state before the body
+ * paints, by running the tested rule's own source (lib/install-state.ts). With
+ * scripts off the attribute is never set, and the store button shows.
+ */
+import { installState } from '../lib/install-state.ts';
+
+const code =
+  `document.documentElement.dataset.install=(${installState.toString()})` +
+  '({ua:navigator.userAgent||"",mobile:navigator.userAgentData?navigator.userAgentData.mobile:undefined});';
+---
+
+<script is:inline id="install-state" set:html={code} />

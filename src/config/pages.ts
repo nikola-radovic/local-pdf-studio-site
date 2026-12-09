@@ -47,6 +47,11 @@ export interface PageEntry {
    * the headline. Until a page has one, its preview shows the headline alone.
    */
   previewSheet?: string;
+  /**
+   * The day a job page went live (YYYY-MM-DD): its article entry's
+   * `datePublished`. Never changed once set.
+   */
+  published?: string;
 }
 
 export const pages: readonly PageEntry[] = [
@@ -87,7 +92,9 @@ export const pages: readonly PageEntry[] = [
     headline: 'Redact a PDF without Acrobat Pro, so the text is really gone.',
     campaign: 'redact',
     related: ['remove-personal-info', 'edit-text'],
-    status: 'planned',
+    status: 'live',
+    previewSheet: 'src/assets/captures/redact/after-sheet.png',
+    published: '2026-12-09',
   },
   {
     id: 'edit-text',

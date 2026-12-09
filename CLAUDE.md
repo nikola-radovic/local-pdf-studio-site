@@ -58,8 +58,14 @@ src/
   config/pages.ts      The page registry: every page, planned or live
   lib/                 Registry helpers, the counter, date formatting
   layouts/BaseLayout.astro   Head (title, description, canonical, link-preview
-                       tags, `structured-data` slot, counter), header, footer
-  components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd, Logo
+                       tags, `structured-data` slot, install state, counter),
+                       header, footer
+  layouts/JobPageLayout.astro  The job page template: section 5's blocks in
+                       order, breadcrumbs and article structured data
+  components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd,
+                       Logo, and the job page's parts (InstallButton, DocumentSheet,
+                       BeforeAfter, Screenshot, InShort, Step, LimitsList,
+                       Question, InstallBand, Breadcrumbs, InstallStateScript)
   pages/               index.astro, 404.astro, sitemap.xml.ts, robots.txt.ts
   styles/              tokens.css (DESIGN.md's values), base.css, fonts.css (generated)
   assets/captures/     Real pictures of the extension, one folder per campaign tag;
@@ -93,7 +99,11 @@ DECISIONS.md           One line per decision a run made
 3. Write the page at `src/pages/<address>/index.astro` (for `/about/`:
    `src/pages/about/index.astro`). Render it in `BaseLayout` with
    `getPage('<id>')`. One H1: the registry's headline. Structured data goes
-   through `<JsonLd slot="structured-data" data={...} />`.
+   through `<JsonLd slot="structured-data" data={...} />`. A job page renders
+   in `JobPageLayout` instead, filling its named slots
+   (`src/pages/redact-pdf-without-adobe/index.astro` is the example); it writes
+   the H1, the install buttons, the breadcrumbs and the structured data itself,
+   and needs the page's `published` day in the registry.
 4. Set its `status` to `'live'` in the same change. The header, footer, job
    lists, related links, 404 page and sitemap pick it up from there. A built
    page that is still `'planned'`, or a live page that is not built, fails the

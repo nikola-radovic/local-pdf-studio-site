@@ -1,0 +1,33 @@
+---
+/** The final install band: the offer, the install button again, and the version and day the page was checked against. */
+import { site } from '../config/site.ts';
+import { formatDay } from '../lib/dates.ts';
+import InstallButton from './InstallButton.astro';
+
+interface InstallBandProps {
+  campaign: string;
+}
+
+const { campaign } = Astro.props as InstallBandProps;
+---
+
+<div class="install-band">
+  <h2 id="install-band-heading">Add it to Chrome. Free, no account.</h2>
+  <InstallButton campaign={campaign} position="end" />
+  <p class="caption">
+    Checked against version {site.extension.version} on{' '}
+    <time datetime={site.extension.checkedOn}>{formatDay(site.extension.checkedOn)}</time>.
+  </p>
+</div>
+
+<style>
+  .install-band {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  time {
+    white-space: nowrap;
+  }
+</style>

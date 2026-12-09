@@ -8,6 +8,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pages } from '../../src/config/pages.ts';
 import { site, taggedStoreUrl } from '../../src/config/site.ts';
 import { parseHtml, serializeHtml } from '../lib/html.ts';
 import type { RuleId, SiteRules } from '../lib/site-rules.ts';
@@ -32,6 +33,10 @@ export interface BrokenPage extends FixtureCase {
 
 const HOME = 'index.html';
 const NOT_FOUND = '404.html';
+/** An address no page will ever take, so the fixtures below keep breaking as pages go live. */
+const NO_SUCH_PAGE = '/no-such-page/';
+/** A page the registry still plans, or the address above once every page is live. */
+const PLANNED = pages.find((page) => page.status === 'planned')?.path ?? NO_SUCH_PAGE;
 
 export function createFixtureSite(dir: string): FixtureSite {
   return {
@@ -206,12 +211,12 @@ export const brokenPages: BrokenPage[] = [
   {
     rule: 'internal-link',
     name: 'a link to a page that is not built',
-    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<a href="/redact-pdf-without-adobe/">Redact</a>')),
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, `<a href="${NO_SUCH_PAGE}">Nowhere</a>`)),
   },
   {
     rule: 'internal-link',
     name: 'a link to an element that does not exist',
-    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<a href="/#jobs">Jobs</a>')),
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<a href="/#no-such-section">Nowhere</a>')),
   },
   {
     rule: 'internal-link',
@@ -337,7 +342,7 @@ export const brokenPages: BrokenPage[] = [
     apply: (s) =>
       s.writeFile(
         'sitemap.xml',
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${site.url}/</loc></url>\n<url><loc>${site.url}/redact-pdf-without-adobe/</loc></url>\n</urlset>\n`,
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${site.url}/</loc></url>\n<url><loc>${site.url}${PLANNED}</loc></url>\n</urlset>\n`,
       ),
   },
   {

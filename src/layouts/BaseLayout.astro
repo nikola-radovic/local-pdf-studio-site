@@ -11,6 +11,7 @@ import '../styles/base.css';
 
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import InstallStateScript from '../components/InstallStateScript.astro';
 import type { PageEntry, notFoundPage } from '../config/pages.ts';
 import { site } from '../config/site.ts';
 import { counterScript } from '../lib/counter.ts';
@@ -38,6 +39,7 @@ const counter = counterScript();
     <meta name="description" content={page.description} />
     {canonical && <link rel="canonical" href={canonical} />}
     {!indexed && <meta name="robots" content="noindex" />}
+    <InstallStateScript />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />

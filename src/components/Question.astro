@@ -1,0 +1,30 @@
+---
+/**
+ * One entry of the question list: the question as people ask it on forums, as
+ * a heading, and its answer in two to four sentences (the default slot). Plain
+ * headings and paragraphs: no FAQ markup.
+ */
+interface QuestionProps {
+  question: string;
+}
+
+const { question } = Astro.props as QuestionProps;
+---
+
+<div class="question" data-part="question">
+  <h3>{question}</h3>
+  <div class="answer" data-part="answer"><slot /></div>
+</div>
+
+<style>
+  .question {
+    display: grid;
+    gap: 0.5rem;
+    max-width: var(--measure);
+  }
+
+  .answer {
+    display: grid;
+    gap: 0.75rem;
+  }
+</style>

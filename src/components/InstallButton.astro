@@ -1,0 +1,119 @@
+---
+/**
+ * The install button, in its three states (DESIGN.md, "The install button").
+ * The head's install-state script sets `html[data-install]`, and CSS shows one:
+ * - unset (scripts off, an unknown browser) or `computer`: the store button and
+ *   "Chrome on a computer. No account.";
+ * - `other-browser` (Firefox, Safari): the same button, with the note that names
+ *   the browsers it needs;
+ * - `phone`: "Send this page to my computer" (the share sheet, or a copied link),
+ *   with the store link as plain text below.
+ * Every click is counted with the page's campaign tag and the button's position.
+ */
+import { sendPageClickAttributes, type InstallPosition } from '../lib/counter.ts';
+import StoreLink from './StoreLink.astro';
+
+interface InstallButtonProps {
+  campaign: string;
+  position: InstallPosition;
+}
+
+const { campaign, position } = Astro.props as InstallButtonProps;
+---
+
+<div class="install" data-install-button={position}>
+  <div class="install-state install-computer" data-state="computer">
+    <StoreLink campaign={campaign} position={position} class="button">Add to Chrome, free</StoreLink>
+    <p class="caption install-note" data-note="computer">Chrome on a computer. No account.</p>
+    <p class="caption install-note" data-note="other-browser">Needs Chrome, Edge or Brave on a computer.</p>
+  </div>
+  <div class="install-state install-phone" data-state="phone">
+    <button type="button" class="button" data-send-page {...sendPageClickAttributes(campaign, position)}
+      >Send this page to my computer</button
+    >
+    <p class="caption send-status" role="status" data-send-status></p>
+    <p class="caption">Chrome on a computer. No account.</p>
+    <p class="caption">
+      Store listing: <StoreLink campaign={campaign} position={position}
+        >Local PDF Studio in the Chrome Web Store</StoreLink
+      >
+    </p>
+  </div>
+</div>
+
+<script>
+  import { pageAddress, sendPage, type SharePayload } from '../lib/send-page.ts';
+
+  const COPIED = 'Link copied. Send it to yourself and open it in Chrome on your computer.';
+  const SHOW_ADDRESS = 'Copy this address and open it in Chrome on your computer: ';
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-send-page]')) {
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-send-status]');
+    button.addEventListener('click', async () => {
+      const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
+      const url = pageAddress(canonical, window.location.href);
+      const share =
+        typeof navigator.share === 'function' ? (data: SharePayload) => navigator.share(data) : undefined;
+      const writeText = navigator.clipboard
+        ? (text: string) => navigator.clipboard.writeText(text)
+        : undefined;
+      const result = await sendPage({ url, title: document.title, share, writeText });
+      if (!status) return;
+      if (result === 'copied') status.textContent = COPIED;
+      else if (result === 'show-address') status.textContent = SHOW_ADDRESS + url;
+      else status.textContent = '';
+    });
+  }
+</script>
+
+<style>
+  .install,
+  .install-state {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+  }
+
+  .install :global(.button) {
+    max-width: 100%;
+  }
+
+  /* No state set: the store button. Scripts off land here. */
+  .install-phone,
+  .install-note[data-note='other-browser'] {
+    display: none;
+  }
+
+  :global(html[data-install='phone']) .install-computer {
+    display: none;
+  }
+
+  :global(html[data-install='phone']) .install-phone {
+    display: grid;
+  }
+
+  :global(html[data-install='other-browser']) .install-note[data-note='computer'] {
+    display: none;
+  }
+
+  :global(html[data-install='other-browser']) .install-note[data-note='other-browser'] {
+    display: block;
+  }
+
+  /* Empty, the status takes no room, but stays in place so screen readers hear what is written into it. */
+  .send-status:empty {
+    position: absolute;
+  }
+
+  .send-status,
+  .install-phone p {
+    overflow-wrap: anywhere;
+  }
+
+  button.button {
+    border: 0;
+    font: inherit;
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+  }
+</style>
