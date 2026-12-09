@@ -1,0 +1,191 @@
+# Local PDF Studio: website
+
+The marketing website of Local PDF Studio, a free Chrome extension that edits
+PDFs on the user's own computer. Static pages on GitHub Pages at
+https://localpdfstudio.com. This repository is public: nothing private goes in
+it, and no file here names a path outside it.
+
+## Branching
+
+Every run branches from `main`. If what it depends on is not on `main`, stop
+and say so.
+
+## Stack and versions
+
+| Part | Version | Notes |
+|---|---|---|
+| Node | 24 (at least 22.23.4) | Runs `scripts/*.ts` directly by stripping types |
+| Astro | 7.4.14 | Static output, `trailingSlash: 'always'`, `build.format: 'directory'` |
+| TypeScript | 6.0.3 | Strict (`astro/tsconfigs/strict`), erasable syntax only; kept below 6.1 for typescript-eslint |
+| @astrojs/check | 0.9.12 | Type-checks `.astro` files |
+| Vitest | 5.1.2 | The test runner |
+| happy-dom | 21.0.4 | Parses the built HTML in the tests; nothing else |
+| ESLint | 10.16.0 | With typescript-eslint 8.75.0 and eslint-plugin-astro 3.2.3 |
+| CSS | plain | Design tokens as custom properties. No Tailwind, no React, no UI library |
+| Hosting | GitHub Pages | `.github/workflows/deploy.yml`, from Astro's guide (withastro/action v6) |
+| Page counter | Umami Cloud | Off until `counter.websiteId` is set in `src/config/site.ts` |
+
+Adding a runtime dependency, a font, an image-rendering package in the build,
+or a request to any host besides this site and the counter is a decision for
+the user, not for a run.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install |
+| `npm run dev` | Dev server at **http://localhost:4321/**. Started without a terminal (by an agent), Astro 7 runs it in the background: `npx astro dev status`, `npx astro dev logs`, `npx astro dev stop` |
+| `npm run build` | Build into `dist/` |
+| `npm run preview` | Serve `dist/` at http://localhost:4321/ |
+| `npm run typecheck` | `astro check` and `tsc --noEmit` |
+| `npm run lint` | ESLint over every `.ts`, `.js` and `.astro` file |
+| `npx vitest run` (or `npm test`) | Builds the site in a global setup, then runs every check |
+| `npm run previews` | Makes the 1200 x 630 link-preview picture of each live page into `public/og/` (needs Chrome) |
+| `npm run previews -- <id> ...` | Only the named pages, live or planned |
+
+The commit hook runs `typecheck` and `lint` by those names; the /feature and
+/fix gates run `npx vitest run`. All three must pass before a commit.
+
+`scripts/subset-fonts.py` re-cuts the fonts (Python with fonttools; its header
+says how). It is not part of the build; its output is committed.
+
+## Folder layout
+
+```
+src/
+  config/site.ts       The values that change: domain, store address and its tag,
+                       extension version and checked date, maker, Umami website ID
+  config/pages.ts      The page registry: every page, planned or live
+  lib/                 Registry helpers, the counter, date formatting
+  layouts/BaseLayout.astro   Head (title, description, canonical, link-preview
+                       tags, `structured-data` slot, counter), header, footer
+  components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd, Logo
+  pages/               index.astro, 404.astro, sitemap.xml.ts, robots.txt.ts
+  styles/              tokens.css (DESIGN.md's values), base.css, fonts.css (generated)
+public/
+  fonts/               The two WOFF2 files and their OFL licences
+  og/                  Link-preview pictures, one per live page (committed)
+  favicon.svg, favicon.ico
+scripts/               make-previews.ts, subset-fonts.py
+tests/
+  global-setup.ts      Builds the site before the suites run
+  site.test.ts         Every rule against the real build
+  rules-bite.test.ts   Every rule against fixture pages that break it
+  fixtures/broken-pages.ts   The fixture pages: the build, broken one way each
+  registry.test.ts, config.test.ts
+  lib/site-rules.ts    The rules; lib/expectations.ts builds them from the registry
+DESIGN.md              The look, and what the site will not have
+DEPLOY.md              The owner's publishing checklist
+DECISIONS.md           One line per decision a run made
+```
+
+## How to add a page
+
+1. Branch from `main`.
+2. Find the page in `src/config/pages.ts`. Its address, title, description,
+   headline, campaign tag and related pages are already there; change them only
+   by hand-written intent (title at most 60 characters, description at most
+   155, the address never once live).
+3. Write the page at `src/pages/<address>/index.astro` (for `/about/`:
+   `src/pages/about/index.astro`). Render it in `BaseLayout` with
+   `getPage('<id>')`. One H1: the registry's headline. Structured data goes
+   through `<JsonLd slot="structured-data" data={...} />`.
+4. Set its `status` to `'live'` in the same change. The header, footer, job
+   lists, related links, 404 page and sitemap pick it up from there. A built
+   page that is still `'planned'`, or a live page that is not built, fails the
+   suite.
+5. Store buttons use `StoreLink` with the page's `campaign` and a `position`
+   (`top`, `steps`, `end`); never write a store address by hand.
+6. Run `npm run previews -- <id>` and commit the picture in `public/og/`. When
+   the page's after-sheet picture exists, set `previewSheet` and run it again.
+7. The About page must carry an element with `id="how-to-check"`: the footer
+   links to it.
+8. Run `npm run typecheck`, `npm run lint` and `npx vitest run`, then check
+   the page at the supported widths.
+
+## Rules for the words
+
+- **Every sentence about the product is checked against the extension's README
+  or a real run.** A page promises nothing the extension does not do.
+- **Other products are named only where the search names them** (Adobe Acrobat,
+  Excel, IRCC). Anything said about another product is read on its own page
+  that day and dated, or left out. On 30 November sixteen "obvious" claims
+  about other vendors turned out false, changed or unconfirmable.
+- **Opening a file is never called "upload".** It is "open" or "choose".
+- **"Free", never "free forever".** The Pro question is still open.
+- **Plain words.** "OCR" appears once, in brackets, where people search for it.
+- **One sentence defines the product the same way everywhere:** "Local PDF
+  Studio is a free Chrome extension that edits, fills, signs, redacts and
+  compresses PDFs on your own computer, with no upload and no account." It is
+  `definition` in `src/config/site.ts`; use that, never a copy.
+- No "seamless", "effortless", "powerful" or "unlock" (DESIGN.md). Sentences
+  say what happens and give the figure.
+
+## Search rules for every page
+
+- One job and one main search per page. Title up to 60 characters and
+  description up to 155 (the usual lengths before Google cuts them), each
+  written by hand. One H1.
+- The page is finished HTML: readable with scripts off.
+- Each page names its own address as the canonical one. `www` redirects to the
+  bare domain. HTTPS only.
+- `sitemap.xml` and a `robots.txt` that allows every crawler, OpenAI's search
+  crawler included: OpenAI names crawl access as the one thing a site owner
+  controls.
+- Structured data: the home page describes the software (name, free, runs in
+  Chrome). Job pages carry breadcrumbs and an article entry with author and
+  date. No rating markup until the store shows a meaningful number, and then
+  only with the same figure visible on the page.
+- **No FAQ or how-to markup.** Google stopped showing how-to results in 2023
+  and FAQ results on 7 May 2026. The questions stay as plain headings and
+  paragraphs.
+- Before a page is written, look at the live Google results for its search in
+  a logged-out window.
+
+## Tracking on every page
+
+- Every button to the store carries
+  `?utm_source=website&utm_medium=site&utm_campaign=PAGE`, where `PAGE` is the
+  page's campaign tag in the registry. `StoreLink` writes it.
+- Every click on a store button is counted by the page counter, with the page
+  and the position (top, steps, end, header). `StoreLink` adds Umami's
+  `data-umami-event="store-click"` attributes; the footer's link counts as
+  `footer`.
+- The footer has one plain store link with no tag. The store's `robots.txt`
+  blocks tagged addresses for crawlers, so this is the one link a search engine
+  can follow to the listing.
+
+## Supported widths
+
+Every width from 320 to 1440 px, and Chrome's Large font size (a 20 px root).
+Sweep the widths, do not sample them, and measure text built from data at its
+longest value. "Phones" is below 48em.
+
+## What the test suite checks
+
+`npx vitest run` builds the site, then fails when a page (every live page, and
+the 404 page where the rule applies) breaks one of these. Each rule has fixture
+pages in `tests/fixtures/broken-pages.ts` that prove it fails.
+
+| Rule | Fails when |
+|---|---|
+| `one-h1` | more or fewer than one H1 |
+| `title` | not exactly one title, over 60 characters, or differing from the registry |
+| `description` | not exactly one, over 155 characters, or differing from the registry |
+| `canonical` | the canonical address is not the page's own (the 404 page: has one, or is not noindex) |
+| `store-link` | a store link lacks the page's campaign tag; the footer's one plain link is the exception, and must be there |
+| `internal-link` | a link or file reference on this site leads to nothing built, to a missing `#id`, or to an address without its trailing slash |
+| `picture` | an `img` lacks a description (alt) or a fixed width and height |
+| `structured-data` | JSON-LD does not parse, or declares FAQ, how-to or rating types |
+| `external-request` | the page requests any host besides this site and the counter (`cloud.umami.is`, `gateway.umami.is`): scripts, styles, fonts, pictures, frames, forms, CSS `url()` |
+| `sitemap` | `sitemap.xml` differs from the list of live pages |
+| `robots` | `robots.txt` disallows anything or does not name the sitemap |
+| `built-pages` | a built page is not live in the registry, or a live page is not built |
+| `script-budget` | over 10 KB of script on a page, gzip-compressed (the counter counts at its measured 4.2 KB) |
+| `banned-word` | a banned word in the text, title, descriptions or picture descriptions |
+| `link-preview` | link-preview tags differ from the page, or its picture is not a 1200 x 630 PNG |
+| `font-budget` | the font files total over 110 KB |
+| `font-coverage` | the text uses a character the fonts do not carry |
+
+Requests a script makes while running are not seen by the static check; the
+counter's own call to `gateway.umami.is` is the one known.

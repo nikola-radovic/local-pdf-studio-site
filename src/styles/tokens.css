@@ -1,0 +1,95 @@
+/*
+ * Design tokens. DESIGN.md is the reference for every value here; change both together.
+ * Contrast ratios are WCAG figures measured against the background named.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour, light */
+  --paper: #fbfaf7; /* page background */
+  --desk: #f3f1ec; /* bands behind document figures */
+  --sheet: #ffffff; /* document sheets and screenshots, white in both modes */
+  --ink: #0b1220; /* headings and body text: 17.9 on paper */
+  --ink-soft: #4a5265; /* secondary text, captions: 7.5 on paper, 6.9 on desk */
+  --rule: #e3dfd6; /* hairlines, decoration only */
+  --rule-strong: #8a8577; /* borders that carry meaning: 3.5 on paper */
+  --coral: #ff385c; /* marks only (figure bracket, focus ring, logo): 3.4 on paper, never text */
+  --coral-deep: #c8093a; /* button fill under white (5.9) and links (5.7 on paper) */
+
+  /* Roles */
+  --link: var(--coral-deep);
+  --button-fill: var(--coral-deep);
+  --button-fill-hover: #a3072f; /* 8.0 under white */
+  --button-label: #ffffff;
+  --focus-ring: var(--coral);
+  --step-number: var(--coral-deep);
+  --sheet-ink: #0b1220; /* text drawn on a sheet stays dark in both modes */
+
+  /* Type families */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Type scale: rem, so sizes follow the reader's browser setting.
+     Fluid sizes run from the 320 px width to the 1440 px width. */
+  --text-h1: clamp(2.25rem, 1.8929rem + 1.7857vw, 3.5rem); /* 36 to 56 px */
+  --leading-h1: 1.08;
+  --text-h2: clamp(1.625rem, 1.4821rem + 0.7143vw, 2.125rem); /* 26 to 34 px */
+  --leading-h2: 1.15;
+  --text-h3: 1.1875rem; /* 19 px */
+  --leading-h3: 1.3;
+  --text-lead: 1.25rem; /* 20 px */
+  --leading-lead: 1.5;
+  --text-body: 1.0625rem; /* 17 px */
+  --leading-body: 1.6;
+  --text-caption: 0.875rem; /* 14 px */
+  --leading-caption: 1.45;
+  --text-label: 0.8125rem; /* 13 px capitals */
+  --tracking-label: 0.08em;
+  --text-step: 2.5rem; /* 40 px */
+  --weight-serif: 500;
+  --weight-regular: 400;
+  --weight-bold: 700;
+
+  /* Layout */
+  --page-max: 72rem; /* 1152 px */
+  --columns: 12;
+  --gutter: 1rem; /* 16 px on phones, 24 px from 48em */
+  --measure: 40rem; /* text columns stop at 640 px */
+  --section-space: 4.5rem; /* 72 px on phones, 112 px from 48em */
+
+  /* Shape and motion */
+  --radius-sheet: 2px;
+  --radius-ui: 8px; /* screenshots and buttons */
+  --shadow-sheet: 0 1px 2px rgb(11 18 32 / 0.08), 0 6px 20px rgb(11 18 32 / 0.08); /* the one shadow: sheets only */
+  --button-height: 3rem; /* 48 px */
+  --button-height-small: 2.5rem; /* 40 px, the header button */
+  --hairline: 1px solid var(--rule);
+  --transition-colour: 150ms ease;
+}
+
+@media (min-width: 48em) {
+  :root {
+    --gutter: 1.5rem;
+    --section-space: 7rem;
+  }
+}
+
+/* Dark mode follows the system setting; there is no switch. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b1220;
+    --desk: #141b2b;
+    --ink: #eef0f4; /* 16.4 on paper */
+    --ink-soft: #a5adbd; /* 8.3 on paper, 7.6 on desk */
+    --rule: #283246; /* hairlines, decoration only */
+    --rule-strong: #7a8396; /* 4.9 on paper, 4.5 on desk */
+    --link: #ff6b86; /* 6.9 on paper */
+    --button-fill: var(--coral);
+    --button-fill-hover: #ff6b86; /* 6.9 under navy */
+    --button-label: #0b1220; /* 5.3 on coral */
+    --step-number: #ff6b86; /* deep coral is 3.2 on navy */
+    --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.35);
+  }
+}

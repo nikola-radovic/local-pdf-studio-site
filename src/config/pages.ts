@@ -1,0 +1,184 @@
+/**
+ * The page registry: every page of the site, live or planned. The header,
+ * footer, home job list, related links, 404 page, sitemap and the test suite
+ * read it, and they link live pages only.
+ *
+ * A page run adds its page under `src/pages/` and sets its `status` to 'live'
+ * in the same change. The suite fails if a built page is not live here, or a
+ * live page is not built.
+ */
+
+export type PageId =
+  | 'home'
+  | 'fill-from-excel'
+  | 'redact'
+  | 'edit-text'
+  | 'compress-visa-canada'
+  | 'clean-scan'
+  | 'remove-personal-info'
+  | 'about'
+  | 'privacy';
+
+export type PageStatus = 'planned' | 'live';
+
+/** `job` pages use the job page template and appear in every job list. */
+export type PageKind = 'home' | 'job' | 'info';
+
+export interface PageEntry {
+  id: PageId;
+  kind: PageKind;
+  /** Address with a trailing slash. Never changes once live. */
+  path: string;
+  /** Short name used in the footer, job lists and related links. */
+  label: string;
+  /** `<title>`, at most 60 characters. */
+  title: string;
+  /** Meta description, at most 155 characters. */
+  description: string;
+  /** The H1. */
+  headline: string;
+  /** `utm_campaign` value on this page's store buttons. */
+  campaign: string;
+  /** Two or three other pages this page links to (job pages). */
+  related: readonly PageId[];
+  status: PageStatus;
+  /**
+   * Repository path of the after-sheet picture the link preview shows beside
+   * the headline. Until a page has one, its preview shows the headline alone.
+   */
+  previewSheet?: string;
+}
+
+export const pages: readonly PageEntry[] = [
+  {
+    id: 'home',
+    kind: 'home',
+    path: '/',
+    label: 'Home',
+    title: 'Local PDF Studio: Offline PDF Editor for Chrome, No Upload',
+    description:
+      'Edit PDF text, fill and sign forms, redact, compress and clean up scans in Chrome. Files stay on your computer: no upload, no account. Free.',
+    headline: 'An offline PDF editor, inside Chrome.',
+    campaign: 'home',
+    related: [],
+    status: 'live',
+  },
+  {
+    id: 'fill-from-excel',
+    kind: 'job',
+    path: '/fill-pdf-forms-from-excel/',
+    label: 'Fill forms from a spreadsheet',
+    title: 'Fill PDF Forms from an Excel List (CSV): One PDF per Row',
+    description:
+      'Turn an Excel or Google Sheets list into filled PDF forms. Save it as CSV, match columns to fields, and every row becomes its own PDF. Free, offline.',
+    headline: 'Fill a PDF form from a spreadsheet: one filled PDF for every row.',
+    campaign: 'fill-from-excel',
+    related: ['edit-text', 'remove-personal-info'],
+    status: 'planned',
+  },
+  {
+    id: 'redact',
+    kind: 'job',
+    path: '/redact-pdf-without-adobe/',
+    label: 'Redact a PDF',
+    title: 'Redact a PDF Without Adobe Acrobat Pro: Free, Offline',
+    description:
+      'Draw a black box, save, and the words under it are removed from the file, not just covered. It runs offline in Chrome, so the PDF stays with you.',
+    headline: 'Redact a PDF without Acrobat Pro, so the text is really gone.',
+    campaign: 'redact',
+    related: ['remove-personal-info', 'edit-text'],
+    status: 'planned',
+  },
+  {
+    id: 'edit-text',
+    kind: 'job',
+    path: '/edit-pdf-text-same-font/',
+    label: 'Edit text in the same font',
+    title: 'Edit PDF Text in the Same Font: Free, No Sign-Up',
+    description:
+      "Click a paragraph and retype it. New words use the document's own font when the file holds the letters, and you are told before you type if not.",
+    headline: 'Edit the text in a PDF and keep its font.',
+    campaign: 'edit-text',
+    related: ['fill-from-excel', 'redact'],
+    status: 'planned',
+  },
+  {
+    id: 'compress-visa-canada',
+    kind: 'job',
+    path: '/compress-pdf-for-canada-visa/',
+    label: 'Compress for a Canada visa upload',
+    title: 'Compress a PDF for a Canada Visa (IRCC) Upload, Offline',
+    description:
+      'Too large for the IRCC portal? Pick a size, see the result before you save, and get a PDF that fits. Your passport scan never leaves your computer.',
+    headline: 'Compress a PDF to fit the Canada visa (IRCC) upload limit.',
+    campaign: 'compress-visa-canada',
+    related: ['clean-scan', 'remove-personal-info'],
+    status: 'planned',
+  },
+  {
+    id: 'clean-scan',
+    kind: 'job',
+    path: '/clean-up-scanned-pdf/',
+    label: 'Clean up a scan',
+    title: 'Clean Up a Scanned PDF: Straighten Pages, Whiten Paper',
+    description:
+      'Fix a crooked, grey or yellowed scan in Chrome: straighten the page, whiten the paper and make the text searchable. Free, offline, no account.',
+    headline: 'Clean up a scanned PDF: straighten the page and whiten the paper.',
+    campaign: 'clean-scan',
+    related: ['compress-visa-canada', 'edit-text'],
+    status: 'planned',
+  },
+  {
+    id: 'remove-personal-info',
+    kind: 'job',
+    path: '/remove-personal-information-from-pdf/',
+    label: 'Remove personal information',
+    title: 'Remove Personal Information from a PDF Before Sharing',
+    description:
+      'See what a PDF carries besides the page: author, properties, comments, attachments, text under a painted box. Then save a clean copy, offline.',
+    headline: 'Remove personal information from a PDF before you share it.',
+    campaign: 'remove-personal-info',
+    related: ['redact', 'compress-visa-canada'],
+    status: 'planned',
+  },
+  {
+    id: 'about',
+    kind: 'info',
+    path: '/about/',
+    label: 'Who makes it',
+    title: 'Is Local PDF Studio Private? Who Makes It, How to Check',
+    description:
+      'Who makes Local PDF Studio and three ways to check for yourself that your PDFs are never uploaded: go offline, watch the network, read the permissions.',
+    headline: 'Who makes Local PDF Studio, and how to check that nothing is uploaded.',
+    campaign: 'about',
+    related: [],
+    status: 'planned',
+  },
+  {
+    id: 'privacy',
+    kind: 'info',
+    path: '/privacy/',
+    label: 'Privacy policy',
+    // Section 6 gives this page no title or description; these are drafts for its page run to rewrite.
+    title: 'Privacy Policy: Local PDF Studio Extension and Website',
+    description:
+      'The privacy policy for the Local PDF Studio Chrome extension, and a section on this website: what its page counter records. It sets no cookies.',
+    headline: 'Privacy policy',
+    campaign: 'privacy',
+    related: [],
+    status: 'planned',
+  },
+];
+
+/**
+ * The not-found page. It is served for any missing address, so it is not in
+ * the sitemap, carries no canonical address and asks not to be indexed.
+ */
+export const notFoundPage = {
+  path: '/404.html',
+  title: 'Page Not Found: Local PDF Studio',
+  description:
+    'This address does not lead to a page on this site. Here are the jobs Local PDF Studio does, and the way back to the home page.',
+  headline: 'This page is not here.',
+  campaign: 'not-found',
+} as const;

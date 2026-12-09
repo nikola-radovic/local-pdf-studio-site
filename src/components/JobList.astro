@@ -1,0 +1,38 @@
+---
+/** The live job pages, in registry order. Renders nothing while no job page is live. */
+import type { PageEntry } from '../config/pages.ts';
+import { liveJobPages } from '../lib/registry.ts';
+
+interface Props {
+  pages?: PageEntry[];
+}
+
+const { pages = liveJobPages() } = Astro.props;
+---
+
+{
+  pages.length > 0 && (
+    <ul class="job-list">
+      {pages.map((page) => (
+        <li>
+          <a href={page.path}>{page.label}</a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .job-list {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .job-list a {
+    font-family: var(--font-serif);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-serif);
+  }
+</style>

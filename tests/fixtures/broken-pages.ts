@@ -1,0 +1,450 @@
+/**
+ * Fixture pages: copies of the real build, each broken in one way. The
+ * rules-bite suite expects every one to fail its own rule and no other, and
+ * every page under `passing` to fail nothing.
+ *
+ * They change the copied build rather than hold whole HTML files, so they stay
+ * true to the site's real markup as the layout changes.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { site, taggedStoreUrl } from '../../src/config/site.ts';
+import { parseHtml, serializeHtml } from '../lib/html.ts';
+import type { RuleId, SiteRules } from '../lib/site-rules.ts';
+
+export interface FixtureSite {
+  dir: string;
+  /** Parse a built page, change it, write it back. */
+  editPage(file: string, edit: (doc: Document) => void): void;
+  writeFile(file: string, content: string | Buffer): void;
+}
+
+export interface FixtureCase {
+  name: string;
+  apply: (site: FixtureSite) => void;
+  /** For breaks the registry would already hold, e.g. an over-long title. */
+  rules?: (rules: SiteRules) => SiteRules;
+}
+
+export interface BrokenPage extends FixtureCase {
+  rule: RuleId;
+}
+
+const HOME = 'index.html';
+const NOT_FOUND = '404.html';
+
+export function createFixtureSite(dir: string): FixtureSite {
+  return {
+    dir,
+    editPage(file, edit) {
+      const path = join(dir, file);
+      const doc = parseHtml(readFileSync(path, 'utf8'));
+      edit(doc);
+      writeFileSync(path, serializeHtml(doc));
+    },
+    writeFile(file, content) {
+      writeFileSync(join(dir, file), content);
+    },
+  };
+}
+
+function append(doc: Document, html: string, where: 'main' | 'head' = 'main'): void {
+  const target = where === 'head' ? doc.head : doc.querySelector('main')!;
+  target.insertAdjacentHTML('beforeend', html);
+}
+
+function setMeta(doc: Document, selector: string, content: string): void {
+  doc.querySelector(selector)!.setAttribute('content', content);
+}
+
+function withHome(rules: SiteRules, change: Partial<SiteRules['pages'][number]>): SiteRules {
+  return {
+    ...rules,
+    pages: rules.pages.map((page) => (page.path === '/' ? { ...page, ...change } : page)),
+  };
+}
+
+function jsonLd(data: unknown): string {
+  return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+}
+
+/** Deterministic text that gzip cannot shrink much. */
+function incompressible(bytes: number): string {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let seed = 20261209;
+  let text = '';
+  for (let i = 0; i < bytes; i += 1) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    text += alphabet[seed % alphabet.length];
+  }
+  return text;
+}
+
+/** The 24 bytes of a PNG that say its size, which is all the preview rule reads. */
+function pngHeader(width: number, height: number): Buffer {
+  const bytes = Buffer.alloc(33);
+  Buffer.from('89504e470d0a1a0a', 'hex').copy(bytes, 0);
+  bytes.writeUInt32BE(13, 8);
+  bytes.write('IHDR', 12, 'ascii');
+  bytes.writeUInt32BE(width, 16);
+  bytes.writeUInt32BE(height, 20);
+  return bytes;
+}
+
+const LONG_TITLE = 'Local PDF Studio: Offline PDF Editor for Chrome, No Upload Ever'; // 63 characters
+const LONG_DESCRIPTION =
+  'Edit PDF text, fill and sign forms, redact, compress and clean up scans in Chrome. Files stay on your computer: no upload, no account. Free, today and later.'; // 157 characters
+
+export const brokenPages: BrokenPage[] = [
+  {
+    rule: 'one-h1',
+    name: 'a page with no H1',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => {
+        const h1 = doc.querySelector('h1')!;
+        const p = doc.createElement('p');
+        p.textContent = h1.textContent;
+        h1.replaceWith(p);
+      }),
+  },
+  {
+    rule: 'one-h1',
+    name: 'a page with two H1s',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<h1>A second headline</h1>')),
+  },
+  {
+    rule: 'title',
+    name: 'a title over 60 characters, even when the registry holds it',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => {
+        doc.title = LONG_TITLE;
+        setMeta(doc, 'meta[property="og:title"]', LONG_TITLE);
+      }),
+    rules: (rules) => withHome(rules, { title: LONG_TITLE }),
+  },
+  {
+    rule: 'title',
+    name: "a title that differs from the registry's",
+    apply: (s) => s.editPage(HOME, (doc) => (doc.title = 'Local PDF Studio')),
+  },
+  {
+    rule: 'title',
+    name: 'a page with two <title> elements',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<title>Second title</title>', 'head')),
+  },
+  {
+    rule: 'description',
+    name: 'a description over 155 characters, even when the registry holds it',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => {
+        setMeta(doc, 'meta[name="description"]', LONG_DESCRIPTION);
+        setMeta(doc, 'meta[property="og:description"]', LONG_DESCRIPTION);
+      }),
+    rules: (rules) => withHome(rules, { description: LONG_DESCRIPTION }),
+  },
+  {
+    rule: 'description',
+    name: "a description that differs from the registry's",
+    apply: (s) => s.editPage(HOME, (doc) => setMeta(doc, 'meta[name="description"]', 'A PDF editor.')),
+  },
+  {
+    rule: 'description',
+    name: 'a page with no description',
+    apply: (s) => s.editPage(HOME, (doc) => doc.querySelector('meta[name="description"]')!.remove()),
+  },
+  {
+    rule: 'canonical',
+    name: "a canonical address that is another page's",
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        doc.querySelector('link[rel="canonical"]')!.setAttribute('href', `${site.url}/404.html`),
+      ),
+  },
+  {
+    rule: 'canonical',
+    name: 'a canonical address on the www host',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        doc.querySelector('link[rel="canonical"]')!.setAttribute('href', `https://www.${site.domain}/`),
+      ),
+  },
+  {
+    rule: 'canonical',
+    name: 'a page with no canonical address',
+    apply: (s) => s.editPage(HOME, (doc) => doc.querySelector('link[rel="canonical"]')!.remove()),
+  },
+  {
+    rule: 'canonical',
+    name: 'a not-found page that names a canonical address',
+    apply: (s) => s.editPage(NOT_FOUND, (doc) => append(doc, `<link rel="canonical" href="${site.url}/">`, 'head')),
+  },
+  {
+    rule: 'store-link',
+    name: 'a header button with no campaign tag',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => doc.querySelector('header a[href*="chromewebstore"]')!.setAttribute('href', site.store.url)),
+  },
+  {
+    rule: 'store-link',
+    name: "a store button with another page's campaign tag",
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, `<a class="button" href="${taggedStoreUrl('redact')}">Add to Chrome, free</a>`)),
+  },
+  {
+    rule: 'store-link',
+    name: 'a store button without utm_source',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(doc, `<a href="${site.store.url}?utm_medium=site&amp;utm_campaign=home">Add to Chrome, free</a>`),
+      ),
+  },
+  {
+    rule: 'store-link',
+    name: 'a footer whose store link is tagged, so no plain link is left',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => doc.querySelector('footer a[href*="chromewebstore"]')!.setAttribute('href', taggedStoreUrl('home'))),
+  },
+  {
+    rule: 'internal-link',
+    name: 'a link to a page that is not built',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<a href="/redact-pdf-without-adobe/">Redact</a>')),
+  },
+  {
+    rule: 'internal-link',
+    name: 'a link to an element that does not exist',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<a href="/#jobs">Jobs</a>')),
+  },
+  {
+    rule: 'internal-link',
+    name: 'a link without its trailing slash',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<a href="/about">About</a>')),
+  },
+  {
+    rule: 'internal-link',
+    name: 'a link to "#"',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<a href="#">Top</a>')),
+  },
+  {
+    rule: 'internal-link',
+    name: 'a preloaded file that is not built',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(doc, '<link rel="preload" href="/fonts/missing.woff2" as="font" type="font/woff2" crossorigin>', 'head'),
+      ),
+  },
+  {
+    rule: 'picture',
+    name: 'a picture without a description',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<img src="/og/home.png" width="1200" height="630">')),
+  },
+  {
+    rule: 'picture',
+    name: 'a picture with an empty description',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<img src="/og/home.png" alt=" " width="1200" height="630">')),
+  },
+  {
+    rule: 'picture',
+    name: 'a picture without fixed dimensions',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<img src="/og/home.png" alt="The link preview">')),
+  },
+  {
+    rule: 'structured-data',
+    name: 'structured data that does not parse',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => append(doc, '<script type="application/ld+json">{"@context": "https://schema.org",</script>', 'head')),
+  },
+  {
+    rule: 'structured-data',
+    name: 'FAQ markup',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(
+          doc,
+          jsonLd({
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [{ '@type': 'Question', name: 'Is it free?', acceptedAnswer: { '@type': 'Answer', text: 'Yes.' } }],
+          }),
+          'head',
+        ),
+      ),
+  },
+  {
+    rule: 'structured-data',
+    name: 'how-to markup',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(doc, jsonLd({ '@context': 'https://schema.org', '@type': 'HowTo', name: 'Redact a PDF', step: [] }), 'head'),
+      ),
+  },
+  {
+    rule: 'structured-data',
+    name: 'rating markup inside the software entry',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(
+          doc,
+          jsonLd({
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: site.name,
+            aggregateRating: { '@type': 'AggregateRating', ratingValue: '5', ratingCount: '2' },
+          }),
+          'head',
+        ),
+      ),
+  },
+  {
+    rule: 'external-request',
+    name: 'a stylesheet from Google Fonts',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(doc, '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">', 'head'),
+      ),
+  },
+  {
+    rule: 'external-request',
+    name: 'a picture from another host',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => append(doc, '<img src="https://example.com/a.png" alt="A picture" width="10" height="10">')),
+  },
+  {
+    rule: 'external-request',
+    name: 'a background picture from another host in a style element',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<style>body { background: url(https://example.com/bg.png); }</style>', 'head')),
+  },
+  {
+    rule: 'external-request',
+    name: 'a script from another host',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<script defer src="https://www.googletagmanager.com/gtag/js"></script>', 'head')),
+  },
+  {
+    rule: 'external-request',
+    name: 'a preconnect to another host',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<link rel="preconnect" href="https://fonts.gstatic.com">', 'head')),
+  },
+  {
+    rule: 'sitemap',
+    name: 'a sitemap without the live home page',
+    apply: (s) =>
+      s.writeFile(
+        'sitemap.xml',
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n',
+      ),
+  },
+  {
+    rule: 'sitemap',
+    name: 'a sitemap that lists a planned page',
+    apply: (s) =>
+      s.writeFile(
+        'sitemap.xml',
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${site.url}/</loc></url>\n<url><loc>${site.url}/redact-pdf-without-adobe/</loc></url>\n</urlset>\n`,
+      ),
+  },
+  {
+    rule: 'robots',
+    name: 'a robots.txt that disallows a crawler',
+    apply: (s) =>
+      s.writeFile('robots.txt', `User-agent: *\nAllow: /\n\nUser-agent: OAI-SearchBot\nDisallow: /\n\nSitemap: ${site.url}/sitemap.xml\n`),
+  },
+  {
+    rule: 'built-pages',
+    name: 'a page built while the registry still has it planned',
+    apply: (s) => {
+      s.writeFile('stray.html', '<!DOCTYPE html><html lang="en"><head><title>Stray</title></head><body><h1>Stray</h1></body></html>');
+    },
+  },
+  {
+    rule: 'script-budget',
+    name: 'more than 10 KB of script',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, `<script>window.x = "${incompressible(16_000)}";</script>`)),
+  },
+  ...['seamless', 'Effortless', 'powerful', 'unlock'].map(
+    (word): BrokenPage => ({
+      rule: 'banned-word',
+      name: `the word "${word}"`,
+      apply: (s) => s.editPage(HOME, (doc) => append(doc, `<p>${word}</p>`)),
+    }),
+  ),
+  {
+    rule: 'banned-word',
+    name: 'a banned word in a picture description',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => append(doc, '<img src="/og/home.png" alt="It unlocks every PDF" width="1200" height="630">')),
+  },
+  {
+    rule: 'link-preview',
+    name: 'a link-preview picture that is not 1200 x 630',
+    apply: (s) => s.writeFile('og/home.png', pngHeader(600, 315)),
+  },
+  {
+    rule: 'link-preview',
+    name: "an og:title that differs from the page's title",
+    apply: (s) => s.editPage(HOME, (doc) => setMeta(doc, 'meta[property="og:title"]', 'Local PDF Studio')),
+  },
+  {
+    rule: 'link-preview',
+    name: 'no link-preview picture description',
+    apply: (s) => s.editPage(HOME, (doc) => doc.querySelector('meta[property="og:image:alt"]')!.remove()),
+  },
+  {
+    rule: 'font-coverage',
+    name: 'a character the fonts do not carry (an arrow)',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, `<p>Open ${String.fromCodePoint(0x2192)} Save</p>`)),
+  },
+  {
+    rule: 'font-budget',
+    name: 'font files over 110 KB',
+    apply: (s) => s.writeFile('fonts/newsreader-500-latin.woff2', Buffer.alloc(100_000, 1)),
+  },
+];
+
+/** Changes that keep every rule: the checks must not fail them. */
+export const passingPages: FixtureCase[] = [
+  { name: 'the build, copied unchanged', apply: () => {} },
+  { name: 'every page parsed and written back', apply: (s) => [HOME, NOT_FOUND].forEach((file) => s.editPage(file, () => {})) },
+  {
+    name: 'the counter script on every page',
+    apply: (s) =>
+      [HOME, NOT_FOUND].forEach((file) =>
+        s.editPage(file, (doc) =>
+          append(doc, `<script defer src="${site.counter.scriptUrl}" data-website-id="00000000-0000-0000-0000-000000000000" data-domains="${site.domain}"></script>`, 'head'),
+        ),
+      ),
+  },
+  {
+    name: "a second store button with the page's campaign tag",
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, `<a class="button" href="${taggedStoreUrl('home')}">Add to Chrome, free</a>`)),
+  },
+  {
+    name: 'a described picture with fixed dimensions',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<img src="/og/home.png" alt="The link preview" width="1200" height="630" loading="lazy">')),
+  },
+  {
+    name: 'breadcrumb and article structured data',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(
+          doc,
+          jsonLd({
+            '@context': 'https://schema.org',
+            '@graph': [
+              { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` }] },
+              { '@type': 'Article', headline: 'A headline', author: { '@type': 'Person', name: site.maker.name } },
+            ],
+          }),
+          'head',
+        ),
+      ),
+  },
+  {
+    name: 'a link to an element that exists, a mail link and a link to another site',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(doc, `<p><a href="/#main">Top</a> <a href="mailto:${site.maker.email}">Mail</a> <a href="https://www.canada.ca/">IRCC</a></p>`),
+      ),
+  },
+  {
+    name: 'words close to the banned ones ("power", "lock", "less")',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Power users lock files with less effort.</p>')),
+  },
+];

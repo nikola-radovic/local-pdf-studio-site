@@ -1,0 +1,43 @@
+---
+/** Not found: served for any missing address. Lists the live jobs. */
+import JobList from '../components/JobList.astro';
+import { notFoundPage } from '../config/pages.ts';
+import { site } from '../config/site.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { liveJobPages } from '../lib/registry.ts';
+
+const jobs = liveJobPages();
+---
+
+<BaseLayout page={notFoundPage}>
+  <div class="container not-found">
+    <h1 class="measure">{notFoundPage.headline}</h1>
+    <p class="lead measure">
+      This address does not lead to a page on this site. It may be mistyped. <a href="/"
+        >Go to the home page</a
+      >.
+    </p>
+    {
+      jobs.length > 0 && (
+        <section aria-labelledby="jobs-heading">
+          <h2 id="jobs-heading">What {site.name} does</h2>
+          <JobList pages={jobs} />
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: var(--section-space);
+  }
+
+  .not-found section {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+</style>

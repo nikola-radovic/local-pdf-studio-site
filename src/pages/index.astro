@@ -1,0 +1,54 @@
+---
+/**
+ * Home: a placeholder until the home page run. It already passes every check:
+ * one H1, the registry's title and description, its own canonical address, and
+ * the software described in structured data (name, free, runs in Chrome).
+ */
+import JobList from '../components/JobList.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { definition, site } from '../config/site.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { absoluteUrl, getPage, liveJobPages } from '../lib/registry.ts';
+
+const page = getPage('home');
+const jobs = liveJobPages();
+
+const software = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: site.name,
+  description: definition,
+  url: absoluteUrl(page.path),
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Chrome',
+  softwareVersion: site.extension.version,
+  installUrl: site.store.url,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<BaseLayout page={page}>
+  <JsonLd slot="structured-data" data={software} />
+  <div class="container top">
+    <h1 class="measure">{page.headline}</h1>
+    <p class="lead measure">{definition}</p>
+  </div>
+  {
+    jobs.length > 0 && (
+      <section id="jobs" class="section" aria-labelledby="jobs-heading">
+        <div class="container">
+          <h2 id="jobs-heading">Pick your job</h2>
+          <JobList pages={jobs} />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .top {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: var(--section-space);
+  }
+</style>

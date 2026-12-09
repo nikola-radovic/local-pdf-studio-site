@@ -1,0 +1,23 @@
+---
+/**
+ * A link to the Chrome Web Store listing.
+ *
+ * Every store button carries the page's campaign tag. The one exception is the
+ * footer's plain link (`plain`), which a search engine can follow: the store's
+ * robots.txt blocks tagged addresses.
+ */
+import { site, taggedStoreUrl } from '../config/site.ts';
+import { storeClickAttributes, type StoreLinkPosition } from '../lib/counter.ts';
+
+interface Props {
+  campaign: string;
+  position: StoreLinkPosition;
+  plain?: boolean;
+  class?: string;
+}
+
+const { campaign, position, plain = false, class: className } = Astro.props;
+const href = plain ? site.store.url : taggedStoreUrl(campaign);
+---
+
+<a href={href} class={className} {...storeClickAttributes(campaign, position)}><slot /></a>

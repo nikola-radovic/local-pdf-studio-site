@@ -1,0 +1,37 @@
+---
+/** A job page's related jobs that are live. Renders nothing while none is live. */
+import type { PageEntry } from '../config/pages.ts';
+import { relatedLivePages } from '../lib/registry.ts';
+
+interface Props {
+  page: PageEntry;
+}
+
+const { page } = Astro.props;
+const related = relatedLivePages(page);
+---
+
+{
+  related.length > 0 && (
+    <nav class="related" aria-labelledby="related-heading">
+      <h2 id="related-heading">Related</h2>
+      <ul>
+        {related.map((entry) => (
+          <li>
+            <a href={entry.path}>{entry.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .related ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+</style>

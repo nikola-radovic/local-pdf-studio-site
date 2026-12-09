@@ -1,0 +1,123 @@
+---
+/**
+ * Three columns: Jobs (every live job page), About (who makes it, how to
+ * check, privacy policy, contact) and Get it (the one untagged store link, the
+ * version and its date). Last line: who made it, and that the site sets no
+ * cookies. A link appears only once the page it leads to is live.
+ */
+import { site } from '../config/site.ts';
+import { formatDay } from '../lib/dates.ts';
+import { isLive, liveJobPages } from '../lib/registry.ts';
+import StoreLink from './StoreLink.astro';
+
+interface Props {
+  campaign: string;
+}
+
+const { campaign } = Astro.props;
+
+const jobs = liveJobPages();
+const aboutLinks = [
+  ...(isLive('about')
+    ? [
+        { href: '/about/', label: 'Who makes it' },
+        { href: '/about/#how-to-check', label: 'How to check nothing is uploaded' },
+      ]
+    : []),
+  ...(isLive('privacy') ? [{ href: '/privacy/', label: 'Privacy policy' }] : []),
+];
+---
+
+<footer class="site-footer">
+  <div class="container footer-columns">
+    {
+      jobs.length > 0 && (
+        <section aria-labelledby="footer-jobs">
+          <h2 id="footer-jobs" class="label">Jobs</h2>
+          <ul>
+            {jobs.map((page) => (
+              <li>
+                <a href={page.path}>{page.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <section aria-labelledby="footer-about">
+      <h2 id="footer-about" class="label">About</h2>
+      <ul>
+        {
+          aboutLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+        <li>Contact: <a href={`mailto:${site.maker.email}`}>{site.maker.email}</a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="footer-get-it">
+      <h2 id="footer-get-it" class="label">Get it</h2>
+      <ul>
+        <li>
+          <StoreLink campaign={campaign} position="footer" plain
+            >{site.name} in the Chrome Web Store</StoreLink
+          >
+        </li>
+        <li class="caption">
+          Version {site.extension.version}, pages checked on{' '}
+          <time datetime={site.extension.checkedOn}>{formatDay(site.extension.checkedOn)}</time>.
+        </li>
+      </ul>
+    </section>
+  </div>
+  <div class="container">
+    <p class="footer-last caption">
+      Made by {site.maker.name}. This site sets no cookies.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section-space);
+    padding-block: 3rem 2rem;
+    border-top: var(--hairline);
+  }
+
+  .footer-columns {
+    display: grid;
+    gap: 2rem var(--gutter);
+  }
+
+  @media (min-width: 48em) {
+    .footer-columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .footer-columns h2 {
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+  }
+
+  .footer-columns ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+
+  time {
+    white-space: nowrap;
+  }
+
+  .footer-last {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: var(--hairline);
+  }
+</style>

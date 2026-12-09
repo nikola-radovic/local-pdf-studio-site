@@ -1,0 +1,14 @@
+---
+/** Structured data for the head's `structured-data` slot. FAQ, how-to and rating types are not allowed. */
+interface Props {
+  data: Record<string, unknown>;
+}
+
+const { data } = Astro.props;
+
+// Escape "<" so no string in the data can close the script element.
+const LESS_THAN_ESCAPE = String.fromCharCode(92) + 'u003c';
+const json = JSON.stringify(data).replaceAll('<', LESS_THAN_ESCAPE);
+---
+
+<script is:inline type="application/ld+json" set:html={json} />
