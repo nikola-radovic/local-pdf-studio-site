@@ -1,0 +1,163 @@
+---
+/**
+ * Clean up a scanned PDF (plan section 6, "5. Clean up a scanned PDF"). Every
+ * sentence about the product is traced to the extension's README (version
+ * 1.6.1, its "Recognize text (OCR)" entry) or to the clean-scan entry of
+ * src/assets/captures/MANIFEST.md, and every figure to the manifest. No other
+ * product is named. "OCR" appears once, in the lead, after its plain words.
+ */
+import afterSheet from '../../assets/captures/clean-scan/after-sheet.jpg';
+import beforeSheet from '../../assets/captures/clean-scan/before-sheet.jpg';
+import cleanUpTicksPhone from '../../assets/captures/clean-scan/clean-up-ticks-phone.png';
+import cleanUpTicks from '../../assets/captures/clean-scan/clean-up-ticks.png';
+import resultCleaned from '../../assets/captures/clean-scan/result-cleaned.png';
+import searchHitPhone from '../../assets/captures/clean-scan/search-hit-phone.png';
+import searchHit from '../../assets/captures/clean-scan/search-hit.png';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import Control from '../../components/Control.astro';
+import InShort from '../../components/InShort.astro';
+import LimitsList from '../../components/LimitsList.astro';
+import ProductName from '../../components/ProductName.astro';
+import Question from '../../components/Question.astro';
+import Step from '../../components/Step.astro';
+import JobPageLayout from '../../layouts/JobPageLayout.astro';
+import { getPage } from '../../lib/registry.ts';
+
+const page = getPage('clean-scan');
+
+/** A figure and its unit never part (CLAUDE.md, "Figures"), in strings as in markup. */
+const NBSP = String.fromCharCode(160);
+
+/**
+ * The bracket runs down the notice's text, from its letterhead to its signature
+ * (ink at y 172 to 973 of 1584 px); the label falls in the blank page below.
+ * "Cleaned" is the extension's own word ("Cleaned 1 scanned page").
+ */
+const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
+---
+
+<JobPageLayout
+  page={page}
+  stepsHeading="How to clean up a scanned PDF in Chrome"
+  whyNotHeading="Why not just fix the scan in a photo editor?"
+>
+  <p slot="lead">
+    A crooked, grey scan comes out straight on white paper, and text recognition (OCR) makes its words searchable.
+  </p>
+
+  <Fragment slot="figure">
+    <BeforeAfter
+      eager
+      before={{
+        src: beforeSheet,
+        alt: `A one-page notice from Harbor Lane Property Co. to the residents of Building B about a boiler service, scanned on grey paper turned 2${NBSP}degrees, with a shadow along its left edge.`,
+      }}
+      after={{
+        src: afterSheet,
+        alt: 'The same notice after Recognize text with Straighten and Whiten paper ticked: level, on white paper, with a faint grey band left along its left edge.',
+      }}
+      mark={CLEANED_MARK}
+    >
+      A scanned notice on grey paper, turned 2&nbsp;degrees, before and after <Control>Recognize text</Control> with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked. Its 136&nbsp;words can now be searched and copied.
+    </BeforeAfter>
+  </Fragment>
+
+  <InShort
+    slot="in-short"
+    steps={[
+      'Open the scan in Local PDF Studio, a free Chrome extension.',
+      'In Document tools, choose Recognize text.',
+      'Tick **Straighten** and Whiten paper (or **Greyscale**), pick the language, and run it.',
+      'Search the cleaned page, then click Save PDF to keep it.',
+    ]}
+  />
+
+  <Fragment slot="steps">
+    <Step number={1} heading="Open the scan in Local PDF Studio.">
+      <p>Choose the PDF on <ProductName />’s home screen. It is opened on your computer, not uploaded.</p>
+    </Step>
+    <Step number={2} heading="In Document tools, choose Recognize text.">
+      <p>The dialog counts the pages with no text, the ones it will read: for the notice, “1&nbsp;page has no text and will be recognized.” Then pick the language the page is written in.</p>
+    </Step>
+    <Step
+      number={3}
+      heading="Tick **Straighten**, Whiten paper or **Greyscale**."
+      screenshot={{
+        src: cleanUpTicks,
+        alt: 'The Clean up row of the dialog: Straighten and Whiten paper ticked, Greyscale not. Under them: Ticked, a plain colour or grey scan is redrawn as one cleaned picture; a page with notes or marks is not straightened. Restore original undoes it.',
+        phone: {
+          src: cleanUpTicksPhone,
+          alt: 'The Clean up row of the dialog: Straighten and Whiten paper ticked, Greyscale not.',
+        },
+      }}
+    >
+      <p><Control>Straighten</Control> turns a crooked page level, <Control>Whiten paper</Control> turns grey or yellowed paper white, and <Control>Greyscale</Control> takes out the colour. Each box is off until you tick it, and is remembered for the next run.</p>
+    </Step>
+    <Step
+      number={4}
+      heading="Click the Recognize text button, and give each page a few seconds."
+      screenshot={{
+        src: resultCleaned,
+        alt: `The dialog after the run: Recognized text on 1${NBSP}page, 136${NBSP}words. Search, select and copy it now. Save to keep the text layer in the file. Cleaned 1 scanned page.`,
+      }}
+    >
+      <p>The button names how many pages it will read, and the notice took about 3&nbsp;seconds. Then the dialog read “Recognized text on 1&nbsp;page · 136&nbsp;words” and “Cleaned 1&nbsp;scanned page”.</p>
+    </Step>
+    <Step
+      number={5}
+      heading="Search the cleaned page, then save it."
+      screenshot={{
+        src: searchHit,
+        alt: `The cleaned notice, zoomed in and searched for boiler: the first of three hits, in Boiler service on Thursday 12${NBSP}November, in orange, and the other two in yellow.`,
+        phone: {
+          src: searchHitPhone,
+          alt: 'The top of the cleaned notice, searched for boiler: the hit in Boiler service in orange, and the one in the first line in yellow.',
+        },
+      }}
+    >
+      <p><Control>Find in document</Control> searches the new text at once: on the notice, <code>boiler</code> was found three times. <Control>Save PDF</Control> keeps the cleaned page and its text in the file, and <Control>Restore original</Control> in the dialog undoes the run instead.</p>
+    </Step>
+  </Fragment>
+
+  <Fragment slot="what-you-get">
+    <p>The notice in the pictures above is a one-page scan at 200&nbsp;dots&nbsp;per&nbsp;inch, on grey paper turned 2&nbsp;degrees, with a scanner’s shadow along its left edge. With <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked, the run took about 3&nbsp;seconds.</p>
+    <p>The page came out level on white paper, and the shadow stayed as a faint grey band along the left edge, now slanted. Text recognition found 136&nbsp;words, the same words in the same order as the notice’s own text.</p>
+    <p>Saved with its new text layer, the file went from 241,781&nbsp;bytes to 184,071&nbsp;bytes. While it saved, the browser tab made no request.</p>
+  </Fragment>
+
+  <LimitsList slot="limits">
+    <li><Control>Clean up</Control> works on a plain colour or grey scan: one scanned picture that covers at least half the page, with no other picture over it and nothing drawn beside it. Any other page with no text, or a scan stored in a way it cannot redraw, is still recognized but left as it was; the message after the run counts them.</li>
+    <li>A black-and-white scan, such as a fax, is left as it is: it is never redrawn, so it is not straightened or whitened. Its text is still recognized.</li>
+    <li>A page scanned at under 100&nbsp;dots&nbsp;per&nbsp;inch, across or down the page, is left as it was. A fax sent at standard resolution is 98&nbsp;dots&nbsp;per&nbsp;inch down the page.</li>
+    <li>A page that carries notes, marks, a crop or form fields is cleaned but not straightened, so they stay on what they mark. With only <Control>Straighten</Control> ticked, such a page is left as it was.</li>
+    <li><Control>Whiten paper</Control> also lightens a photo on the page. Anything else drawn on a cleaned page, such as a highlight saved into it, becomes part of the cleaned picture.</li>
+    <li><Control>Straighten</Control> turns a page tilted by up to 15&nbsp;degrees. A page tilted by less than 0.1&nbsp;degrees, or with no clear lines of text, is not turned.</li>
+    <li>A page that already has text is skipped: it is not cleaned, and its text is not recognized again.</li>
+    <li>Text is recognized in seven languages: English, Spanish, Portuguese, French, German, Italian and Russian. Languages in other scripts, such as Chinese or Arabic, are not built in.</li>
+    <li>A sideways page reads best turned upright first, and <ProductName /> can rotate pages before you run it.</li>
+    <li>Until you save, the open copy still holds the original scan. <Control>Save PDF</Control> rebuilds the file with the cleaned page in its place.</li>
+  </LimitsList>
+
+  <Fragment slot="why-not">
+    <p>That route takes each page’s scan out of the PDF, straightens and lightens it by hand, and makes the PDF again. A PDF made again from pictures has no text to search until text recognition runs on it.</p>
+    <p>Here, cleaning and text recognition are one run on the PDF you already have, and <Control>Restore original</Control> undoes it.</p>
+  </Fragment>
+
+  <Fragment slot="questions">
+    <Question question="How do I straighten a crooked scan?">
+      <p>Tick <Control>Straighten</Control> in the <Control>Recognize text</Control> dialog and run it (steps 2&nbsp;to&nbsp;4). It measures the slope of the lines of text and turns the page back by it, up to 15&nbsp;degrees. A page with notes on it is not straightened (see Limits).</p>
+    </Question>
+    <Question question="Can I remove the grey background?">
+      <p>Yes: tick <Control>Whiten paper</Control>. It finds the paper’s colour across the page and turns everything close to it white, so grey or yellowed paper comes out white while a large stamp keeps its colour. A photo on the page is lightened too (see Limits).</p>
+    </Question>
+    <Question question="Does it make the scan searchable?">
+      <p>Yes. Text recognition adds an invisible text layer over the scan that you can search, select and copy, and <Control>Save PDF</Control> keeps that layer in the file. It reads the seven languages listed under Limits.</p>
+    </Question>
+    <Question question="Does it work on photos from a phone?">
+      <p>Yes, once the photo is a page of a PDF: a photo on a white page, as <Control>Photos to PDF</Control> makes it, counts as a scan. Only the photo’s own rectangle is cleaned, so its white margins stay, and it is turned within its own frame. Turn a sideways photo upright first, since it reads best that way.</p>
+    </Question>
+    <Question question="Will the file get smaller?">
+      <p>For the notice above, it got smaller: from 241,781&nbsp;bytes to 184,071&nbsp;bytes, with the text layer and its font added. The cleaned scan is stored in 160,978&nbsp;bytes, where the original took 240,847&nbsp;bytes. Without a <Control>Clean up</Control> tick the scan stays as it was, and the text layer and its font are added to the file.</p>
+    </Question>
+  </Fragment>
+</JobPageLayout>

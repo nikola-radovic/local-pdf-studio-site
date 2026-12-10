@@ -15,7 +15,8 @@ export const PRODUCT_NAME = site.name;
  * names of another product a page quotes for a step the reader takes there
  * (Excel's and Google Sheets' names for a CSV file). A name that is also an
  * ordinary word or verb (Redact, Save, Compare, Translate, Flatten,
- * Everything, Verified, File, Download, Comma, Fit under, Choose a PDF) is
+ * Everything, Verified, File, Download, Comma, Fit under, Choose a PDF,
+ * Straighten, Greyscale, Clean up) is
  * not listed, so a sentence that uses the word is not held; where it names
  * the control, bold it by hand.
  */
@@ -31,6 +32,10 @@ export const CONTROL_NAMES: readonly RegExp[] = [
   /Mark \d+ for redaction/,
   /Redact all matches/,
   /Recognize text/,
+  /Document tools/,
+  /Whiten paper/,
+  /Find in document/,
+  /Photos to PDF/,
   /Ask this document/,
   /Edit text/,
   /Original font: [A-Z][\w -]*[\w]/,

@@ -83,10 +83,11 @@ describe('the home job list, driven by the registry', () => {
   });
 
   it('leaves planned job pages out', async () => {
-    const doc = await renderHome(turnLive());
+    // Nothing turned live: every job page the registry has planned, the one the other tests turn live included.
+    const doc = await renderHome({});
     const { planned } = await registryJobs();
-    expect(planned.length, 'the registry still has planned job pages to leave out').toBeGreaterThan(0);
-    for (const { path } of planned) {
+    const all = [PLANNED_JOB, ...planned];
+    for (const { path } of all) {
       expect(doc.querySelector(`#jobs a[href="${path}"]`), `${path} is planned: no row`).toBeNull();
     }
   });
@@ -115,7 +116,8 @@ describe('the home job list, driven by the registry', () => {
   });
 
   it('links an item of What else it does once its page is live', async () => {
-    const planned = await renderHome({});
+    // The test sets the page's status both ways, so it holds whatever the real registry says.
+    const planned = await renderHome({ 'clean-scan': { status: 'planned' } });
     expect(planned.querySelector('main [data-block="what-else"] a[href="/clean-up-scanned-pdf/"]')).toBeNull();
     const live = await renderHome({
       'clean-scan': {

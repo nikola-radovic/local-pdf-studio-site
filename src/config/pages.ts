@@ -176,7 +176,15 @@ export const pages: readonly PageEntry[] = [
     headline: 'Clean up a scanned PDF: straighten the page and whiten the paper.',
     campaign: 'clean-scan',
     related: ['compress-visa-canada', 'edit-text'],
-    status: 'planned',
+    status: 'live',
+    previewSheet: 'src/assets/captures/clean-scan/after-sheet.jpg',
+    published: '2026-12-10',
+    jobRow: {
+      result:
+        'A crooked grey scan comes out level on white paper, with a text layer you can search, select and copy.',
+      sheetAlt:
+        'A notice from Harbor Lane Property Co. about a boiler service, after Straighten and Whiten paper: level, on white paper.',
+    },
   },
   {
     id: 'remove-personal-info',

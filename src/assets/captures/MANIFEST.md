@@ -232,6 +232,16 @@ about 3 s (result message); **Find in document**, search `boiler`, zoom 150 %
 | `search-hit.png` | 1488 x 512 | The cleaned page at 150 % with the three hits for `boiler` (the first, in "Boiler service", orange; the others yellow) |
 | `after-sheet.jpg` | 1224 x 1584 | The saved file's page: straight and white; the scanner's shadow stays as a faint grey band at the left edge, now slanted |
 
+Cut from the pictures above with `sharp` (Astro's own image package, in
+`node_modules`) on 10 December 2026 for the page's steps, each edge read pixel
+by pixel before the cut:
+
+| Picture | Size (px) | Cut from | What it shows |
+|---|---|---|---|
+| `clean-up-ticks-phone.png` | 730 x 54 | `clean-up-ticks.png` at x 0 to 730 and y 8 to 62 | The Clean up row alone: its ink runs x 19 to 710 and y 22 to 48, and the line under it starts at y 66. Its outer 3 rows and columns are pure white. Shown below 48em in place of the whole capture (552 px at 1x, so about 63 % at 390 px); at 390 px it is drawn at 96 % or more at both root sizes |
+| `result-cleaned.png` | 852 x 230 | `result-message.png` at x 150 to 1002 and y 172 to 402 | Inside the dialog's grey result box (its interior #f7f7f7 runs x 44 to 1107 and y 151 to 422, with corners about 13 px round): the tick, "Recognized text on 1 page · 136 words", "Search, select and copy it now. Save to keep the text layer in the file." and "Cleaned 1 scanned page". Its outer 3 rows and columns are all #f7f7f7, so the site's frame is its only edge. One cut for every width: at 390 px it is drawn at 82 % (20 px root) and 84 % (16 px root) |
+| `search-hit-phone.png` | 768 x 240 | `search-hit.png` at x 0 to 768 and y 0 to 240 | The heading, "Boiler service on Thursday 12 November" with its orange hit, and the first body line as far as the word gap after "heats" (x 762 to 774), with the yellow `boiler`; the next line starts at y 248. Its edges are the cleaned page's paper (no channel under 241). Shown below 48em in place of the whole capture (744 px at 1x, about 47 % at 390 px); at 390 px it is drawn at 91 % or more |
+
 Figures read:
 
 - Dialog before the run: "Recognize text (OCR)", "Runs on this device.
