@@ -1,0 +1,114 @@
+---
+/**
+ * Privacy (plan section 6, "Privacy"): the extension's privacy policy, word for
+ * word, from src/policy/PRIVACY.md (src/policy/source.ts records the extension
+ * commit it was copied from), then one section of the site's own, "This
+ * website". The policy's own title is the page's H1; src/lib/policy.ts sets the
+ * old published page's anchors and names this page's address where the policy
+ * says where it is published.
+ *
+ * "This website" is traced to Umami's documentation, read on 10 December 2026:
+ * the FAQ ("Umami's web tracker does not use cookies"; what it collects) and
+ * Metric definitions (each field the counter records; the anonymous visitor
+ * code made from the IP address, the User-Agent and a salt that rotates
+ * monthly, the IP address "not stored as a field" in the records, and operational
+ * logs that may record it; Web Vitals collected only with `data-performance`,
+ * which BaseLayout's script tag does not set). The clicks' page and position
+ * are what `src/lib/counter.ts` sends with each store and send-page click.
+ */
+import PolicyText from '../../components/PolicyText.astro';
+import Words from '../../components/Words.astro';
+import { site } from '../../config/site.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { counterScript } from '../../lib/counter.ts';
+import { formatDay } from '../../lib/dates.ts';
+import { getPage } from '../../lib/registry.ts';
+
+const page = getPage('privacy');
+
+const counterOn = counterScript() !== null;
+const [scriptHost, countHost] = site.counter.hosts;
+
+/** Umami's documentation, and the day it was read. */
+const UMAMI = {
+  faq: 'https://docs.umami.is/docs/faq',
+  metrics: 'https://docs.umami.is/docs/metric-definitions',
+  visitors: 'https://docs.umami.is/docs/metric-definitions#visitor-identification',
+  events: 'https://docs.umami.is/docs/track-events',
+  configuration: 'https://docs.umami.is/docs/tracker-configuration',
+  readOn: '2026-12-10',
+} as const;
+---
+
+<BaseLayout page={page}>
+  <section class="page-top" data-block="top">
+    <div class="container policy-top">
+      <h1 class="measure"><Words text={page.headline} /></h1>
+      <PolicyText />
+    </div>
+  </section>
+
+  <section class="section" data-block="this-website" aria-labelledby="this-website">
+    <div class="container block">
+      <h2 id="this-website">This website</h2>
+      <div class="prose measure">
+        {
+          counterOn ? (
+            <p>
+              This website counts its visits with Umami Cloud, a page counter. Each page loads the counter’s script
+              from <code class="nowrap">{scriptHost}</code>, and the script sends each count to{' '}
+              <code class="nowrap">{countHost}</code>.
+            </p>
+          ) : (
+            <p>
+              This website is set up to count its visits with Umami Cloud, a page counter, but the counter is not
+              switched on yet: no page of this website loads it. Once it is on, each page loads the counter’s script
+              from Umami’s servers, and the script sends each count back to them.
+            </p>
+          )
+        }
+        <p>
+          For each page view, the counter records the address of the page, its title and the page you came from. It
+          also records your browser, operating system, kind of device, screen size and language, and an approximate
+          location: country, region and city. Umami’s <a href={UMAMI.metrics}>Metric definitions</a> list each of
+          these; that page and the others linked here were read on <time datetime={UMAMI.readOn}
+            >{formatDay(UMAMI.readOn)}</time
+          >.
+        </p>
+        <p>
+          That list also names speed measurements (Web Vitals), which the counter collects only when a website turns
+          them on (<a href={UMAMI.configuration}>Tracker configuration</a>). This website does not.
+        </p>
+        <p>
+          It counts each click on a link or button to the Chrome Web Store, and on “Send this page to my computer”.
+          With each click, it records the page the link or button is on and where on the page it sits (<a
+            href={UMAMI.events}>Track events</a
+          >).
+        </p>
+        <p>
+          The counter sets no cookie (<a href={UMAMI.faq}>Umami’s answers to common questions</a>). To tell visitors
+          apart without one, Umami makes an anonymous code from your internet address, the identification string your
+          browser sends and a value that changes every month (<a href={UMAMI.visitors}>Visitor identification</a>).
+          Umami adds that this code is not a guarantee of absolute anonymity. It says it uses your internet address for
+          that code and for the approximate location, and does not store it with the counts. It may still appear in
+          the logs that Umami and its providers keep to run and secure the service.
+        </p>
+        <p>
+          The two fonts are served from this website, as is every other file its pages load. Apart from the counter,
+          no page asks another website for anything.
+        </p>
+        <p>
+          Nothing on this website changes what the extension does: the policy above holds as written, and the counter
+          counts visits to these pages only.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .policy-top {
+    display: grid;
+    gap: 2rem;
+  }
+</style>

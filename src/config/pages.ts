@@ -225,14 +225,14 @@ export const pages: readonly PageEntry[] = [
     kind: 'info',
     path: '/privacy/',
     label: 'Privacy policy',
-    // Section 6 gives this page no title or description; these are drafts for its page run to rewrite.
-    title: 'Privacy Policy: Local PDF Studio Extension and Website',
+    // Written by hand in the page's run. The headline is the policy's own title (PRIVACY.md's first line).
+    title: 'Local PDF Studio Privacy Policy: Extension and Website',
     description:
-      'The privacy policy for the Local PDF Studio Chrome extension, and a section on this website: what its page counter records. It sets no cookies.',
-    headline: 'Privacy policy',
+      'The privacy policy of the Local PDF Studio Chrome extension, word for word, and what this website’s page counter records. The site sets no cookies.',
+    headline: 'Privacy Policy for Local PDF Studio',
     campaign: 'privacy',
     related: [],
-    status: 'planned',
+    status: 'live',
   },
 ];
 

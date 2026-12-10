@@ -1,0 +1,80 @@
+---
+/**
+ * The extension's privacy policy, word for word, from src/policy/PRIVACY.md,
+ * with the markup src/lib/policy.ts gives it (the old page's anchors, this
+ * site's address, the menu paths in `kbd`, the table's scroll box). It is
+ * marked `data-verbatim`, so the site's word rules leave the copied text alone.
+ *
+ * It sets markup from a string, as only JsonLd and InstallStateScript otherwise
+ * do (eslint.config.js): the string is never an argument, only this
+ * repository's own Markdown, compiled at build time.
+ */
+import { policyHtml } from '../lib/policy.ts';
+import { absoluteUrl, getPage } from '../lib/registry.ts';
+import { compiledContent } from '../policy/PRIVACY.md';
+import { policySource } from '../policy/source.ts';
+
+const page = getPage('privacy');
+const html = policyHtml(await compiledContent(), {
+  title: page.headline,
+  oldAddress: policySource.publishedAt,
+  address: absoluteUrl(page.path),
+});
+---
+
+<div class="policy" data-verbatim set:html={html} />
+
+<style>
+  /* The copy's own markup comes from a string, so its elements are reached through :global(). */
+  .policy {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .policy > :global(*) {
+    max-width: var(--measure);
+  }
+
+  /* The table takes the container's width; on narrow screens its box scrolls. */
+  .policy > :global(.table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* The dates and the contact block keep the copy's line breaks. */
+  .policy :global(p) {
+    white-space: pre-line;
+  }
+
+  .policy > :global(h2) {
+    margin-top: 2rem;
+  }
+
+  .policy > :global(h3) {
+    margin-top: 1rem;
+  }
+
+  .policy :global(ul) {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.25rem;
+  }
+
+  .policy :global(table) {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+  }
+
+  .policy :global(th),
+  .policy :global(td) {
+    padding: 0.75rem 1rem 0.75rem 0;
+    border-top: var(--hairline);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .policy :global(th) {
+    font-weight: var(--weight-bold);
+  }
+</style>
