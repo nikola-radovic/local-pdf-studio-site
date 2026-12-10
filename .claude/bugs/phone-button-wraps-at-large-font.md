@@ -33,3 +33,12 @@ shorter label changes DESIGN.md's).
 `src/components/InstallButton.astro` (the label) and `.button` in
 `src/styles/base.css` (its side padding narrows below 22.5em). DESIGN.md, "The
 install button", sets the label; a change to it is the owner's decision.
+
+## Reproduced on 10 December 2026 (pre-launch audit)
+
+Still there. With the Android Chrome user agent and the 20 px root, on
+/redact-pdf-without-adobe/ every visible "Send this page to my computer"
+button (top, steps, end) is 88 px tall from 320 to 391 px and 60 px from
+392 px. The width sweep found the same two-line label at every position on
+all six job pages and on About's end band, and one line at the 16 px root at
+every width.

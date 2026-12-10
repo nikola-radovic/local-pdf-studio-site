@@ -43,3 +43,11 @@ The About page names the address by its first 16 characters,
   the room; `src/styles/base.css` sets code at 0.94em.
 - Options: name the address as About does; or let the step's number sit above
   its text below 22.5em, which widens every step's column on phones.
+
+## Reproduced on 10 December 2026 (pre-launch audit)
+
+Still there. At 320 px with the 20 px root, the `<code>` is 228.4 px wide
+against a 210 px `.step-text`, and ends 18.4 px past it; the page's
+`scrollWidth` stays 320. The step's heading and body boxes widen with it (both
+measured past the column at 320 px only). No other width in the sweep (38
+widths at the 20 px root, 40 at the 16 px root) showed it.

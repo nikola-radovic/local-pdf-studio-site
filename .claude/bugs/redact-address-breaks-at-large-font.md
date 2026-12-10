@@ -40,3 +40,11 @@ fill-from-excel).
   choice: drop the address from the answer (the top figure's caption already
   quotes it), or allow this one token to break and record the exception in
   CLAUDE.md's measure list.
+
+## Reproduced on 10 December 2026 (pre-launch audit)
+
+Still there, with a different break: at 320 px with the 20 px root, the
+answer's `jordan.ellis@mail.example` is drawn as "jordan.ellis@mail.examp" and
+"le", against a 280 px paragraph. The top figure's caption keeps it on one line
+(247.6 px). Neither breaks at 390 or 1440 px at either root, nor at 320 px at
+the 16 px root.
