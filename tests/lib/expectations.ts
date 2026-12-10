@@ -83,7 +83,7 @@ export function siteRules(registry: readonly PageEntry[] = pages): SiteRules {
     controlNames: CONTROL_NAMES,
     repeatedRun: 10,
     maxSentenceWords: 35,
-    units: ['bytes', 'KB', 'MB', 'GB', 'pages', 'page', 'px', '%', 'seconds', 'second', 'minutes', 'minute'],
+    units: ['bytes', 'KB', 'MB', 'GB', 'pages', 'page', 'px', 'pixels', 'million', '%', 'seconds', 'second', 'minutes', 'minute'],
     maxLeadWords: 30,
   };
 }

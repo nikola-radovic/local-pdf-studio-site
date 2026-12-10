@@ -1,0 +1,153 @@
+---
+/**
+ * Compress a PDF for a Canada visa upload (plan section 6, "4. Compress a PDF
+ * for a Canada visa upload"), the first page of a series of upload-limit pages.
+ * Every sentence about the product is traced to the extension's README (version
+ * 1.6.1) or to the compress-visa-canada entry of src/assets/captures/MANIFEST.md,
+ * and every figure about it to the manifest. No other product or tool is named.
+ *
+ * The upload limit is IRCC's fact, not the extension's: three answers of IRCC's
+ * help centre were read on 10 December 2026, and the page quotes, links and
+ * dates them, no firmer than they are (no single figure). The series rule: every
+ * paragraph outside the steps that names IRCC links one of its answers or gives
+ * its figures as it states them, so another country's name would not fit it; the
+ * product's own limits and the diploma run name no country.
+ *
+ * The headline holds "(IRCC)" before the name is spelled out, so IRCC is not in
+ * the suite's acronym list; the lead spells it out as canada.ca writes it.
+ */
+import afterSheet from '../../assets/captures/compress-visa-canada/after-sheet.jpg';
+import beforeSheet from '../../assets/captures/compress-visa-canada/before-sheet.jpg';
+import saveMenuFitUnder from '../../assets/captures/compress-visa-canada/save-menu-fit-under.png';
+import savedToast from '../../assets/captures/compress-visa-canada/saved-toast.png';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import Control from '../../components/Control.astro';
+import InShort from '../../components/InShort.astro';
+import LimitsList from '../../components/LimitsList.astro';
+import ProductName from '../../components/ProductName.astro';
+import Question from '../../components/Question.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import Step from '../../components/Step.astro';
+import JobPageLayout from '../../layouts/JobPageLayout.astro';
+import { formatDay } from '../../lib/dates.ts';
+import { getPage } from '../../lib/registry.ts';
+
+const page = getPage('compress-visa-canada');
+
+/** A figure and its unit never part (CLAUDE.md, "Figures"), in strings as in markup. */
+const NBSP = String.fromCharCode(160);
+
+/** IRCC's help centre answers, read on this day; each says "Date modified: 2026-11-30". */
+const IRCC_LIMITS = 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1123';
+const IRCC_REDUCE = 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1213';
+const IRCC_SEVERAL_FILES = 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1160';
+const IRCC_READ_ON = '2026-12-10';
+const IRCC_CHANGED_ON = '2026-11-30';
+
+/** The bracket runs down the diploma's text, from its heading to its date; the label falls in the blank above the signatures. */
+const SAVED_MARK = { from: 0.1, to: 0.72, label: `1.4${NBSP}MB` };
+---
+
+<JobPageLayout
+  page={page}
+  stepsHeading="How to compress a PDF for a Canada visa upload in Chrome"
+  whyNotHeading="Why not just lower the resolution in a photo editor?"
+>
+  <p slot="lead">
+    Fit your PDF under 2&nbsp;MB, the lowest upload limit Immigration, Refugees and Citizenship Canada (IRCC) gives, and see the size before you save.
+  </p>
+
+  <Fragment slot="figure">
+    <BeforeAfter
+      eager
+      before={{
+        src: beforeSheet,
+        alt: 'A scanned diploma from the Harbor Lane Institute of Design, awarded to Jordan Ellis, as opened: 4,972,735 bytes.',
+      }}
+      after={{
+        src: afterSheet,
+        alt: 'The same diploma after Save with Fit under set to 2 MB: the same page, now 1,496,134 bytes.',
+      }}
+      mark={SAVED_MARK}
+    >
+      A scanned diploma before and after Save, with <Control>Fit under</Control> set to 2&nbsp;MB: from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes.
+    </BeforeAfter>
+    <Screenshot eager src={savedToast} alt="The message after Save PDF: Saved scan.pdf, 5 MB to 1.4 MB, under 2 MB." />
+  </Fragment>
+
+  <InShort
+    slot="in-short"
+    steps={[
+      'Open the PDF in Local PDF Studio, a free Chrome extension.',
+      'Open the Save menu and tick Compress images.',
+      `Under **Fit under**, choose 2${NBSP}MB, the lowest limit in IRCC’s help pages.`,
+      `Read the estimate, then click Save PDF; if 2${NBSP}MB is out of reach, the menu says so, and why.`,
+    ]}
+  />
+
+  <Fragment slot="steps">
+    <Step number={1} heading="Open the scan in Local PDF Studio.">
+      <p>Choose the PDF on <ProductName />’s home screen. It is opened on your computer, not uploaded.</p>
+    </Step>
+    <Step number={2} heading="Open the Save menu and tick Compress images.">
+      <p>The arrow beside <Control>Save PDF</Control> opens the Save menu, and <Control>Compress images</Control> is the first choice in it.</p>
+    </Step>
+    <Step
+      number={3}
+      heading={`Under **Fit under**, choose 2${NBSP}MB.`}
+      screenshot={{
+        src: saveMenuFitUnder,
+        alt: 'The top of the Save menu: Compress images ticked, Fit under set to 2 MB, Greyscale photos not ticked, and the estimate About 1.4 MB, under 2 MB (now 5 MB).',
+      }}
+    >
+      <p>The sizes are 300&nbsp;KB, 2&nbsp;MB and 10&nbsp;MB. 2&nbsp;MB is the one for IRCC: it matches the lowest limit in IRCC’s help on file sizes (see Questions).</p>
+    </Step>
+    <Step number={4} heading="Read the estimate, then click Save PDF.">
+      <p>Before you save, the menu estimates the new size: for the diploma above, “About 1.4&nbsp;MB, under 2&nbsp;MB (now 5&nbsp;MB)”. After Save, a message gives the size before and after.</p>
+    </Step>
+    <Step number={5} heading="Or start from the upload page: right-click the page itself.">
+      <p>Choose <Control>Fit a PDF for an upload on this page</Control>: a <ProductName /> tab opens beside it and lists the upload fields that take a PDF, each with the size it states. Click <Control>Choose a PDF</Control>, and once it fits, <Control>Put it in the upload field</Control> puts it there; this route was not tried on IRCC’s portal, which needs an account.</p>
+    </Step>
+  </Fragment>
+
+  <Fragment slot="what-you-get">
+    <p>The diploma in the pictures above is a one-page scan. With <Control>Fit under</Control> set to 2&nbsp;MB, the Save menu estimated “About 1.4&nbsp;MB, under 2&nbsp;MB (now 5&nbsp;MB)”, and Save took the file from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes.</p>
+    <p>That is under the 2,000,000&nbsp;bytes the 2&nbsp;MB choice counts to, so the file is under every figure IRCC’s help gives, from 2&nbsp;MB to 5&nbsp;MB, however its online accounts count a megabyte.</p>
+    <p>The diploma’s photo is still 3168&nbsp;by&nbsp;2448&nbsp;pixels: only the way it is stored changed, and the photo’s own data went from 4,971,592&nbsp;bytes to 1,494,774&nbsp;bytes. For the other two sizes, the menu estimated about 237.9&nbsp;KB under 300&nbsp;KB, and found the scan already under 10&nbsp;MB.</p>
+    <p>While it saved, the browser tab made one request, for one of the extension’s own files, and sent nothing to any other address.</p>
+  </Fragment>
+
+  <LimitsList slot="limits">
+    <li>The Save menu offers three sizes to fit under: 300&nbsp;KB, 2&nbsp;MB and 10&nbsp;MB. Each is counted in thousands of bytes, so a file that fits also fits a portal that counts <span class="nowrap">1,024-byte</span> kilobytes. For IRCC, 10&nbsp;MB is too large: its help gives figures from 2&nbsp;MB to 5&nbsp;MB.</li>
+    <li>Only photos shrink: text, fonts, drawings and pictures it cannot shrink, such as some black-and-white scans, stay as they are and count against the size. So a PDF of typed text barely changes. A photo of more than 100&nbsp;million&nbsp;pixels is left as it is.</li>
+    <li>When the size you picked is out of reach, the menu tells you before you save, and which part of the file is why.</li>
+    <li>The estimate does not see what Save adds to the pages (notes, signatures, inserted pictures, a watermark, a redacted page saved as a picture), so the saved size can differ from it. With <Control>Flatten</Control> set to <Control>Everything</Control>, the size is worked out only at save. Read the size in the message after Save before you upload the file.</li>
+    <li>Look at the result before you send it: small print in a passport scan must stay readable, so zoom in on the saved file first (see Questions).</li>
+    <li>The right-click route reads a size only from text the page ties to the upload field. A size printed beside the field but not tied to it is not read: the screen says “The page states no size”, and you type it.</li>
+    <li>It cannot reach some fields, such as one inside a frame from another site, or a drop area with no file field behind it. A file it cannot bring under the size is not put in. What the site does with the file afterwards is up to the site, and some check only files picked by hand, so look at what the page shows once the file is in.</li>
+    <li>The right-click route puts its file in a field in place of what was chosen there, even where the field takes several. IRCC’s fields keep one file anyway: <span data-verbatim>“If you try to upload multiple files in the same field, only 1 (the last one you upload) will be saved.”</span> (<a href={IRCC_SEVERAL_FILES}>IRCC’s help on one file per field</a>, read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>).</li>
+  </LimitsList>
+
+  <Fragment slot="why-not">
+    <p>For a PDF, IRCC’s <a href={IRCC_REDUCE}>answer on reducing file size</a> (read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>) suggests it, if you have photo-editing software: <span data-verbatim>“Saving your images at a lower resolution, such as 96&nbsp;DPI (dots per inch) or 150&nbsp;DPI, can greatly reduce image file size.”</span></p>
+    <p>That means finding the images the PDF was made from, editing each one, and making the PDF again. <Control>Fit under</Control> lowers the photos’ quality or size inside the PDF you already have, and shows the new size before you save, as it did for the diploma above.</p>
+  </Fragment>
+
+  <Fragment slot="questions">
+    <Question question="What is IRCC’s size limit?">
+      <p>IRCC’s help pages give no single figure. Its <a href={IRCC_LIMITS}>answer on file size limits</a> lists 4&nbsp;MB or 5&nbsp;MB per file, by the online account you use: 4&nbsp;MB for the IRCC secure account, 5&nbsp;MB for the IRCC Portal. Its <a href={IRCC_REDUCE}>answer on reducing file size</a> adds: <span data-verbatim>“Depending on what you’re applying for, the limit can be as low as 2&nbsp;MB.”</span> Both were read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>, and both were last changed on <time datetime={IRCC_CHANGED_ON}>{formatDay(IRCC_CHANGED_ON)}</time>.</p>
+    </Question>
+    <Question question="Will my scan still be readable?">
+      <p>For the diploma above, the 2&nbsp;MB choice kept all 3168&nbsp;by&nbsp;2448&nbsp;pixels and stored the photo more tightly. A larger scan, or a smaller size, may be stored at lower quality or scaled down, to a fifth of its full size at the smallest step. So open the saved file and zoom in on its smallest print before you upload it.</p>
+    </Question>
+    <Question question="Can I put several documents into one PDF?">
+      <p>Yes, and IRCC asks for it where a field takes one file. Its <a href={IRCC_SEVERAL_FILES}>answer on adding several files</a> (read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>) says <span data-verbatim>“You can only upload 1 file per field.”</span> <ProductName /> can merge PDFs into one, and reorder, rotate or delete their pages. Then fit the merged file under 2&nbsp;MB as in steps 2 to 4, and the estimate shows whether it fits.</p>
+    </Question>
+    <Question question="Is it safe to compress a passport scan with an online tool?">
+      <p><ProductName /> does not send your scan anywhere: it runs in Chrome on your own computer, where the PDF is opened, not uploaded, and it works with the internet off. During the Save described above, the browser tab asked only for one of the extension’s own files.</p>
+    </Question>
+    <Question question="What if my PDF is still too large for IRCC?">
+      <p>The Save menu says so before you save, and names the part of the file that keeps it over (see Limits). On the right-click route, a file that does not fit stays out of the upload field. IRCC’s help, read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>, also suggests saving the PDF again with the lowest file size option of the program that made it (<a href={IRCC_REDUCE}>its answer on reducing file size</a>).</p>
+    </Question>
+  </Fragment>
+</JobPageLayout>

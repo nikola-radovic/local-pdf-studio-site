@@ -176,6 +176,8 @@ sheet).
 | `before-sheet.jpg` | 1584 x 1224 | The seed's page. JPEG, see below |
 | `save-menu-estimate.png` | 608 x 1086 | The Save menu over the Save PDF button: "Compress images" ticked, "Fit under" with 2 MB chosen, "About 1.4 MB, under 2 MB (now 5 MB)" |
 | `saved-message.png` | 728 x 74 | The toast: "Saved scan.pdf (5 MB → 1.4 MB, under 2 MB)" |
+| `save-menu-fit-under.png` | 560 x 466 | The top of the same menu, cut from `save-menu-estimate.png` at x 24 to 584 and y 30 to 496 with `sips` on 10 December 2026, so the site's frame is the only edge: inside the menu panel's own 2 px border (x 16 to 17 and 590 to 591, y 16 to 17) and clear of its rounded corners. From "EXPORT OPTIONS" to the estimate line "About 1.4 MB, under 2 MB (now 5 MB)"; Flatten, Export as and the Save PDF button are left out. At 390 px it is drawn at its full 280 px |
+| `saved-toast.png` | 710 x 62 | The same toast, cut from `saved-message.png` at x 6 to 716 and y 6 to 68 with `sips` on 10 December 2026: inside its 2 px border on the left, top and bottom (x 0 to 1, y 0 to 1 and 72 to 73) and clear of its rounded right end, which reaches into the capture at x 717 to 727 in rows 2 to 12 and 61 to 71. The text and the close button are whole |
 | `after-sheet.jpg` | 1584 x 1224 | The saved file's page |
 
 The two sheets are stored as JPEG at quality 90 (one encode with `sips` from

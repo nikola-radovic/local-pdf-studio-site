@@ -2,7 +2,8 @@
 /**
  * A document sheet: a page drawn by the extension, on white paper in both
  * colour schemes, with 2 px corners and the site's one shadow. AVIF and WebP
- * with a PNG fallback, at fixed dimensions. An optional coral bracket marks
+ * with a fallback in the picture's own format (PNG, or JPEG for a JPEG sheet),
+ * at fixed dimensions. An optional coral bracket marks
  * what changed, with a short label under it (`Mark`).
  */
 import type { ImageMetadata } from 'astro';
@@ -24,6 +25,12 @@ interface DocumentSheetProps {
 const { src, alt, sizes, eager = false, mark } = Astro.props as DocumentSheetProps;
 
 const widths = [...new Set([320, 640, 960, src.width])].filter((width) => width <= src.width);
+/*
+ * Browsers without AVIF or WebP get the sheet in its own format: a scanned
+ * sheet is kept as JPEG because as PNG it weighs several times more
+ * (MANIFEST.md, compress-visa-canada).
+ */
+const fallbackFormat = src.format === 'jpg' || src.format === 'jpeg' ? 'jpg' : 'png';
 ---
 
 <div class="sheet" data-part="sheet">
@@ -33,7 +40,7 @@ const widths = [...new Set([320, 640, 960, src.width])].filter((width) => width 
     widths={widths}
     sizes={sizes}
     formats={['avif', 'webp']}
-    fallbackFormat="png"
+    fallbackFormat={fallbackFormat}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
     fetchpriority={eager ? 'high' : 'auto'}

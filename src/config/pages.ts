@@ -154,8 +154,16 @@ export const pages: readonly PageEntry[] = [
       'Too large for the IRCC portal? Pick a size, see the result before you save, and get a PDF that fits. Your passport scan never leaves your computer.',
     headline: 'Compress a PDF to fit the Canada visa (IRCC) upload limit.',
     campaign: 'compress-visa-canada',
-    related: ['clean-scan', 'remove-personal-info'],
-    status: 'planned',
+    related: ['clean-scan', 'remove-personal-info', 'redact'],
+    status: 'live',
+    previewSheet: 'src/assets/captures/compress-visa-canada/after-sheet.jpg',
+    published: '2026-12-10',
+    jobRow: {
+      result:
+        'Pick a size to fit under and read the estimate before you save: the PDF’s photos are stored more tightly, and the menu says when that is not enough.',
+      sheetAlt:
+        'A scanned diploma from the Harbor Lane Institute of Design, awarded to Jordan Ellis, after Save with Fit under set to 2 MB.',
+    },
   },
   {
     id: 'clean-scan',
