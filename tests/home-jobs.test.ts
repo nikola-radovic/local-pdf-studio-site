@@ -112,7 +112,7 @@ describe('the home job list, driven by the registry', () => {
   });
 
   it('links Who makes it to About once About is live, and not before', async () => {
-    const planned = await renderHome({});
+    const planned = await renderHome({ about: { status: 'planned' } });
     expect(planned.querySelector('main [data-block="who-makes-it"] a[href="/about/"]')).toBeNull();
     const live = await renderHome({ about: { status: 'live' } });
     expect(

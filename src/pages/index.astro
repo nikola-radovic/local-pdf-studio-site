@@ -207,7 +207,9 @@ const software = {
         {
           isLive('about') && (
             <p>
-              <a href={about.path}>{about.headline}</a>
+              <a href={about.path}>
+                <Words text={about.headline} />
+              </a>
             </p>
           )
         }

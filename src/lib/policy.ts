@@ -165,3 +165,25 @@ export function policyHtml(compiled: string, options: PolicyOptions): string {
   const marked = markMenuPaths(moved);
   return keepUnits(scrollTables(marked));
 }
+
+/**
+ * One section's body, for a page that quotes it: the HTML after the heading with
+ * this id, up to the next heading of the same or a higher level. The heading
+ * itself is left out, so the quoting page carries no second copy of its anchor.
+ */
+export function policySection(html: string, id: string): string {
+  const heading = new RegExp(`<h([1-6])[^>]*\\bid="${escapeRegExp(id)}"[^>]*>[\\s\\S]*?</h\\1>`, 'u').exec(html);
+  if (!heading) throw new Error(`policySection: no heading with the id "${id}".`);
+  const rest = html.slice(heading.index + heading[0].length);
+  const next = new RegExp(`<h[1-${heading[1]}][\\s>]`, 'u').exec(rest);
+  const body = (next ? rest.slice(0, next.index) : rest).trim();
+  if (body === '') throw new Error(`policySection: the section "${id}" has no body.`);
+  return body;
+}
+
+/** The opening paragraph of one section, for a page that quotes only that: the first element of its body. */
+export function policyOpening(html: string, id: string): string {
+  const first = /^<p\b[^>]*>[\s\S]*?<\/p>/u.exec(policySection(html, id));
+  if (!first) throw new Error(`policyOpening: the section "${id}" does not open with a paragraph.`);
+  return first[0];
+}

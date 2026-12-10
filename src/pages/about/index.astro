@@ -1,0 +1,180 @@
+---
+/**
+ * About (/about/): who makes the extension and how to reach them, three checks
+ * a visitor can run themselves, what the extension can contact, and whether
+ * that could change. It states facts and asks for nothing: no install button at
+ * the top, only the shared end band.
+ *
+ * Where each sentence comes from:
+ * - The maker's name and address: `site.maker` (src/config/site.ts).
+ * - The developer receives no data; no account, login, usage tracking or error
+ *   reporting: the privacy policy's section 1 (src/policy/PRIVACY.md).
+ * - Works with the internet off, its code on the computer: the extension's
+ *   README, line 126 (version 1.6.1). A new version only through the Chrome Web
+ *   Store, the version static until then: README, line 132.
+ * - The Network panel: Chrome's guides, read on 10 December 2026: "Open Chrome
+ *   DevTools" ("right-click an element on a page and select Inspect") and
+ *   "Inspect network activity" ("DevTools only logs network activity while
+ *   it's open").
+ * - The six saves: src/assets/captures/MANIFEST.md, the request log of the
+ *   PDF's tab during each job page's save (none, one, one, none, two, one),
+ *   each the extension's own file, nothing to any other host; the log covers
+ *   that tab only. The address is named by its first 16 characters,
+ *   `chrome-extension`: the whole `chrome-extension://` is 228 px at the 20 px
+ *   root, wider than the step's 210 px column at 320 px, and a code address
+ *   never breaks (DESIGN.md).
+ * - The permissions: the policy's section 6, quoted word for word from the
+ *   same processed HTML the privacy page shows (`PolicyText section`).
+ * - What it can contact: the opening paragraph of the policy's section 3,
+ *   quoted word for word (`PolicyText section opening`), as the owner chose
+ *   after three review rounds each found a plain-words restatement that had
+ *   dropped one of the policy's qualifiers.
+ * - Could this change: the answer the site plan's section 6 gives (the store,
+ *   and the policy as the promise), each fact from README line 132 and the
+ *   policy's section 9.
+ * - Every sentence that restates the policy, the README or the captures
+ *   manifest keeps their qualifiers (the request: nothing added, nothing
+ *   softened).
+ */
+import InstallBand from '../../components/InstallBand.astro';
+import PolicyText from '../../components/PolicyText.astro';
+import ProductName from '../../components/ProductName.astro';
+import Step from '../../components/Step.astro';
+import Words from '../../components/Words.astro';
+import { site } from '../../config/site.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDay } from '../../lib/dates.ts';
+import { getPage } from '../../lib/registry.ts';
+import { policySource } from '../../policy/source.ts';
+
+const page = getPage('about');
+
+/** Chrome's guides to opening its developer tools and to the Network panel, and the day they were read. */
+const CHROME = {
+  open: 'https://developer.chrome.com/docs/devtools/open',
+  network: 'https://developer.chrome.com/docs/devtools/network',
+  readOn: '2026-12-10',
+} as const;
+---
+
+<BaseLayout page={page}>
+  <section class="page-top" data-block="top">
+    <div class="container about-top">
+      <h1 class="measure"><Words text={page.headline} /></h1>
+      <p class="lead measure">
+        <ProductName /> is made by {site.maker.name}. This page gives three checks you can run yourself, then what
+        the extension can contact, from its privacy policy, and whether that could change.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" data-block="who-makes-it" aria-labelledby="who-makes-it">
+    <div class="container block">
+      <h2 id="who-makes-it">Who makes it</h2>
+      <div class="prose measure">
+        <p>
+          <ProductName /> is made by {site.maker.name}. Write to <a href={`mailto:${site.maker.email}`}
+            >{site.maker.email}</a
+          > with a question, a problem or a doubt about anything on this page.
+        </p>
+        <p>
+          The developer does not collect, receive or have access to any of your data, of any kind. There is no
+          account system, no login, no usage tracking and no error reporting service (<a href="/privacy/#collection"
+            >privacy policy, section 1</a
+          >).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-block="how-to-check" aria-labelledby="how-to-check">
+    <div class="container block">
+      <h2 id="how-to-check">How to check that nothing is uploaded</h2>
+      <p class="measure">Three checks you can run yourself, on your own computer:</p>
+      <ol class="steps">
+        <Step number={1} heading="Turn off Wi-Fi, then open, edit and save a PDF.">
+          <p>
+            It keeps working, because the extension’s code is on your computer. The features that can use the
+            internet are listed under <a href="#what-it-contacts">What the extension can contact</a>, below.
+          </p>
+        </Step>
+        <Step number={2} heading="Watch the Network panel while you save.">
+          <p>
+            In the tab where the PDF is open, right-click the page and choose <strong>Inspect</strong>, then open
+            the <strong>Network</strong> tab and save the PDF. The panel lists only the requests made while it is open
+            (Chrome’s guides to <a href={CHROME.open}>opening its developer tools</a> and to <a href={CHROME.network}
+              >the Network panel</a
+            >, read on <time datetime={CHROME.readOn}>{formatDay(CHROME.readOn)}</time>).
+          </p>
+          <p>
+            When this site’s pictures were taken, the browser logged the requests of the PDF’s tab during six saves,
+            one for each job page: five requests in all. Two saves made none, three made one and the spreadsheet
+            fill made two. Each was the extension loading one of its own files, from an address that starts with <code
+              class="nowrap">chrome-extension</code
+            >. None went to any other address. The log covered that tab only.
+          </p>
+        </Step>
+        <Step number={3} heading="Read what each permission is for.">
+          <p>
+            Section 6 of the <a href="/privacy/#permissions">privacy policy</a> says what each of the extension’s
+            permissions is for. Here it is, word for word:
+          </p>
+          <PolicyText section="permissions" />
+        </Step>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" data-block="what-it-contacts" aria-labelledby="what-it-contacts">
+    <div class="container block">
+      <h2 id="what-it-contacts">What the extension can contact</h2>
+      <div class="prose">
+        <p class="measure">
+          Section 3 of the <a href="/privacy/#network">privacy policy</a> opens with this paragraph. Here it is, word
+          for word:
+        </p>
+        <PolicyText section="network" opening />
+        <p class="measure">
+          Each case it names is described in full in <a href="/privacy/#all-pdfs">sections 3.1 to 3.5</a> of the
+          policy.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-block="could-this-change" aria-labelledby="could-this-change">
+    <div class="container block">
+      <h2 id="could-this-change">Could this change?</h2>
+      <div class="prose measure">
+        <p>
+          Yes, through an update. A new version reaches your Chrome only through the Chrome Web Store, and until then
+          the version you have stays as it is. The footer of every page gives the version these pages were checked
+          against.
+        </p>
+        <p>
+          The privacy policy is the promise. If it changes in any material way, the new version is published at the
+          same address, this site’s <a href="/privacy/">privacy page</a>, with a new “Last updated” date. Using the
+          extension after an update means accepting the revised policy (<a href="/privacy/#changes"
+            >privacy policy, section 9</a
+          >). The policy now in force was last updated on <time datetime={policySource.lastUpdated}
+            >{formatDay(policySource.lastUpdated)}</time
+          >.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-block="end" aria-labelledby="install-band-heading">
+    <div class="container">
+      <InstallBand campaign={page.campaign} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-top {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+</style>

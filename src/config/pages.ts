@@ -218,7 +218,7 @@ export const pages: readonly PageEntry[] = [
     headline: 'Who makes Local PDF Studio, and how to check that nothing is uploaded.',
     campaign: 'about',
     related: [],
-    status: 'planned',
+    status: 'live',
   },
   {
     id: 'privacy',

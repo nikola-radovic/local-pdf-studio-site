@@ -5,21 +5,37 @@
  * site's address, the menu paths in `kbd`, the table's scroll box). It is
  * marked `data-verbatim`, so the site's word rules leave the copied text alone.
  *
+ * With `section`, it shows only that section's body (About quotes section 6),
+ * and with `opening` too, only the section's first paragraph (About quotes
+ * section 3's), from the same processed HTML, so the quote and the policy
+ * cannot drift apart.
+ *
  * It sets markup from a string, as only JsonLd and InstallStateScript otherwise
  * do (eslint.config.js): the string is never an argument, only this
  * repository's own Markdown, compiled at build time.
  */
-import { policyHtml } from '../lib/policy.ts';
+import { policyHtml, policyOpening, policySection } from '../lib/policy.ts';
 import { absoluteUrl, getPage } from '../lib/registry.ts';
 import { compiledContent } from '../policy/PRIVACY.md';
 import { policySource } from '../policy/source.ts';
 
+interface PolicyTextProps {
+  /** An anchor id of the policy (`POLICY_ANCHORS`): show only that section's body. */
+  section?: string;
+  /** With `section`: show only the section's opening paragraph. */
+  opening?: boolean;
+}
+
+const { section, opening = false } = Astro.props as PolicyTextProps;
+
 const page = getPage('privacy');
-const html = policyHtml(await compiledContent(), {
+const whole = policyHtml(await compiledContent(), {
   title: page.headline,
   oldAddress: policySource.publishedAt,
   address: absoluteUrl(page.path),
 });
+const html =
+  section === undefined ? whole : opening ? policyOpening(whole, section) : policySection(whole, section);
 ---
 
 <div class="policy" data-verbatim set:html={html} />
