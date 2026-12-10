@@ -197,7 +197,15 @@ export const pages: readonly PageEntry[] = [
     headline: 'Remove personal information from a PDF before you share it.',
     campaign: 'remove-personal-info',
     related: ['redact', 'compress-visa-canada'],
-    status: 'planned',
+    status: 'live',
+    previewSheet: 'src/assets/captures/remove-personal-info/after-sheet.png',
+    published: '2026-12-10',
+    jobRow: {
+      result:
+        'See what a PDF carries besides its page, such as the author’s name or text under a black box, and save a clean copy without it.',
+      sheetAlt:
+        'The clean copy of a garden proposal from Lindqvist Design Studio: the black box still drawn, the note beside it gone.',
+    },
   },
   {
     id: 'about',

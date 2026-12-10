@@ -1,0 +1,307 @@
+---
+/**
+ * Remove personal information from a PDF (plan section 6, "6. Remove personal
+ * information from a PDF"). Every sentence about the product is traced to the
+ * extension's README (version 1.6.1: "Check before sharing", "Check before
+ * sharing limits" and "Find personal data") or to the remove-personal-info entry
+ * of src/assets/captures/MANIFEST.md, and every figure to the manifest. No other
+ * product is named.
+ */
+import beforeSheet from '../../assets/captures/remove-personal-info/before-sheet.png';
+import checkListHead from '../../assets/captures/remove-personal-info/check-list-head.png';
+import checkListRows from '../../assets/captures/remove-personal-info/check-list-rows.png';
+import authorAfter from '../../assets/captures/remove-personal-info/properties-author-after.png';
+import authorBefore from '../../assets/captures/remove-personal-info/properties-author-before.png';
+import savedMessage from '../../assets/captures/remove-personal-info/saved-message-cut.png';
+import Control from '../../components/Control.astro';
+import DocumentSheet from '../../components/DocumentSheet.astro';
+import InShort from '../../components/InShort.astro';
+import LimitsList from '../../components/LimitsList.astro';
+import ProductName from '../../components/ProductName.astro';
+import Question from '../../components/Question.astro';
+import Screenshot from '../../components/Screenshot.astro';
+import Step from '../../components/Step.astro';
+import JobPageLayout from '../../layouts/JobPageLayout.astro';
+import { getPage } from '../../lib/registry.ts';
+
+const page = getPage('remove-personal-info');
+const redact = getPage('redact');
+
+/**
+ * The bracket runs down the clean copy's Author box and most of its hint (y 41 to
+ * 128 of the cut's 178 px). It ends there so that the label, whose height follows
+ * the root font, stays inside the picture at Chrome's Large size (20 px root) on
+ * the narrowest picture, 262 px wide at 320 px. The label hangs under the hint's
+ * last word, just below its baseline, on its scrap of white: at the 20 px root its
+ * top touches the tail of the y in "by".
+ */
+const REMOVED_MARK = { from: 0.23, to: 0.72, label: 'Removed' };
+
+/** The sheet beside the list: at most 16rem from 48em, 12rem below. */
+const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
+---
+
+<JobPageLayout
+  page={page}
+  stepsHeading="How to remove personal information from a PDF in Chrome"
+  whyNotHeading="Why not just delete the author’s name from the properties?"
+>
+  <p slot="lead">
+    Save a clean copy of the PDF without its properties, such as the author’s name, or the text hidden under a black
+    box. Nothing is uploaded.
+  </p>
+
+  <figure slot="figure" class="check-and-clean" data-part="check-and-clean">
+    <div class="check-beside-sheet">
+      <Screenshot
+        eager
+        src={checkListHead}
+        alt="The top of the Check before sharing list on a garden proposal: Under a box, with the hidden line on the job’s cost, then the properties Title and Author, Dana Whitfield, each ticked to leave out."
+      />
+      <div class="check-sheet">
+        <DocumentSheet
+          eager
+          src={beforeSheet}
+          sizes={SHEET_SIZES}
+          alt="The proposal’s page as opened: a letter from Lindqvist Design Studio with a black box over one line and a yellow note beside it, contact lines with an email address and a phone number, and a filled Approved by field."
+        />
+      </div>
+    </div>
+    <div class="properties-pair" data-part="properties-pair">
+      <div class="side">
+        <p class="label side-label">Before</p>
+        <Screenshot eager src={authorBefore} alt="The Author property of the proposal: Dana Whitfield." />
+      </div>
+      <div class="side">
+        <p class="label side-label">After</p>
+        <Screenshot eager src={authorAfter} alt="The same property in the clean copy: Not set." mark={REMOVED_MARK} />
+      </div>
+    </div>
+    <figcaption class="caption">
+      <Control>Check before sharing</Control> on a garden proposal, beside its page: 11 found, 8 to leave out. The line under the black box and six properties, Author among them, arrived ticked, and the note was ticked by hand. Below, Author before and in the clean copy, which has no properties at all.
+    </figcaption>
+  </figure>
+
+  <InShort
+    slot="in-short"
+    steps={[
+      'Open the PDF in Local PDF Studio, a free Chrome extension.',
+      'In Document tools, choose Check before sharing.',
+      'Read the list, then read the page yourself: the check finds email addresses, phone numbers, card numbers and IBANs (international bank account numbers) by pattern, not names or postal addresses.',
+      'Tick what should go and click Save clean copy.',
+    ]}
+  />
+
+  <Fragment slot="steps">
+    <Step number={1} heading="Open the PDF in Local PDF Studio.">
+      <p>Choose it on <ProductName />’s home screen. It is opened on your computer, not uploaded.</p>
+    </Step>
+    <Step number={2} heading="In Document tools, choose Check before sharing.">
+      <p>
+        The menu shows a count beside it: 7 on the proposal, none on its clean copy. Under its title the list says “Read on
+        this page — nothing is uploaded”.
+      </p>
+    </Step>
+    <Step number={3} heading="Read the list.">
+      <p>
+        Each row names what was found and its page, or “Whole file”, as for a property. What a reader never sees arrives
+        ticked, such as text under a box and the properties; what is on the page, such as a note, a form field or personal
+        data, arrives unticked.
+      </p>
+    </Step>
+    <Step
+      number={4}
+      heading="Tick what should go, and untick what should stay."
+      screenshot={{
+        src: checkListRows,
+        alt: 'The rest of the list: the note by Dana Whitfield, ticked by hand; the form field approved_by, Jordan Ellis, the email address and the phone number, unticked.',
+      }}
+    >
+      <p>
+        The list says “Untick anything you want to keep.” Ticked personal data is covered with a black box in the copy,
+        and the text under it removed.
+      </p>
+    </Step>
+    <Step
+      number={5}
+      heading="Click Save clean copy."
+      screenshot={{
+        src: savedMessage,
+        alt: 'The message after Save clean copy: Saved garden-proposal-clean.pdf, 8 chosen items left out, 1 area redacted; nothing under them can be copied or searched.',
+      }}
+    >
+      <p>
+        It saves a new file, <code class="nowrap">&lt;name&gt;-clean.pdf</code>, and the open document stays as it is. The
+        message after it names the file and counts the chosen items left out.
+      </p>
+    </Step>
+  </Fragment>
+
+  <Fragment slot="what-you-get">
+    <p>
+      In the garden proposal shown above, <Control>Check before sharing</Control> found 11 items: the line under its black box,
+      six properties, a note, a filled form field, an email address and a phone number. With the note ticked as well, 8
+      were left out.
+    </p>
+    <p>
+      The clean copy has no properties at all, no note and no attached file. The line under the box is gone from its text,
+      and the box is still drawn. The form field, the email address and the phone number are still there, because their
+      rows were not ticked: run on the clean copy, the check finds those 3 and nothing else.
+    </p>
+    <p>
+      The original, 4,136&nbsp;bytes, was byte for byte the same afterwards; the clean copy is 2,125&nbsp;bytes. During
+      the save, the browser tab made one request: the extension loading one of its own files. Nothing went to any other
+      address.
+    </p>
+  </Fragment>
+
+  <LimitsList slot="limits">
+    <li>
+      The clean copy is a new file, <code class="nowrap">&lt;name&gt;-clean.pdf</code>: the open document stays as it is,
+      so share the copy, not the original. <Control>Save PDF</Control> on its own keeps the properties and notes.
+    </li>
+    <li>
+      The check finds email addresses, phone numbers, IBANs and card numbers by their pattern, and does not find every
+      form of them. Names, postal addresses and ID numbers are not looked for, so read the page yourself. To remove a name
+      the page shows, box it with <Control>Redact</Control> and save: see <a href={redact.path}>{redact.label}</a>. In some layouts,
+      such as an email address broken across two lines, part of it can stay outside its black box: open the clean copy
+      and look before you share it.
+    </li>
+    <li>
+      A picture, a pattern or a gradient over text is not read as a box. Neither is a box you can see through, a blended
+      or rotated box, a shape that is not a rectangle, or a box in a layer.
+    </li>
+    <li>
+      Some rows come with no tick box, and the copy keeps what they name. That holds for text under a box with writing, a
+      picture, a shape or a visible note on it, and under a box the page shows only within a rounded card or another
+      shape. The same goes for personal data whose black box would touch a visible note or mark, and for a comment or
+      attached file tied to a box comment.
+    </li>
+    <li>
+      Text hidden another way is not listed: white on white, invisible text with nothing over it, or text off the page or
+      in a hidden layer. Nor are details such as an author’s name stored with a single page or picture, or a file
+      attached any other way than to a page or in the attachment list.
+    </li>
+    <li>
+      A scanned page with no text layer is not read for text under boxes or for personal data: run <Control
+        >Recognize text</Control
+      > on it first.
+    </li>
+    <li>
+      An attached file in the document’s attachment list, or a script the file runs when it opens, is named at the foot of
+      the list and left out of every saved copy. Neither can be kept. A script that runs after another, and some set on a
+      form field, are not counted and stay in the copy.
+    </li>
+  </LimitsList>
+
+  <Fragment slot="why-not">
+    <p>
+      The author’s name is one of six properties in the proposal above, and the file also held a line of text under a
+      black box, a note and an attached file.
+    </p>
+    <p>
+      Clearing the author by hand leaves the other five properties, the note and the line under the box in the file, where
+      that line is still readable text.
+    </p>
+  </Fragment>
+
+  <Fragment slot="questions">
+    <Question question="How do I remove the author’s name?">
+      <p>
+        Choose <Control>Check before sharing</Control> in <Control>Document tools</Control>: the Author row arrives ticked
+        with the other properties, and <Control>Save clean copy</Control> does not write a ticked one. In the proposal above,
+        Author read “Dana Whitfield” before and “Not set” in the clean copy. The name stays where the page itself shows
+        it, as in the proposal’s contact lines, until you box it with <Control>Redact</Control> and save.
+      </p>
+    </Question>
+    <Question question="How do I clear the details in a PDF’s properties?">
+      <p>
+        To read them, choose <Control>Properties and metadata…</Control> in <Control>Document tools</Control>: on the
+        proposal it counted six fields filled in. In <Control>Check before sharing</Control> every property arrives
+        ticked, and <Control>Save clean copy</Control> writes none that stay ticked. The proposal’s clean copy has no
+        properties at all, not even the day it was made.
+      </p>
+    </Question>
+    <Question question="Can someone read the text under a black box?">
+      <p>
+        Yes, when the box is only painted over it: the text stays in the file, where a copy or a search finds it. <Control
+          >Check before sharing</Control
+        > lists it as “Under a box”, and <Control>Save clean copy</Control> cuts the text of a ticked row and leaves the box
+        drawn. A box with writing, a picture or a note on it comes with no tick box, and its text stays.
+      </p>
+    </Question>
+    <Question question="What else can a PDF carry that I cannot see?">
+      <p>
+        Besides its properties and text under a box, a PDF can carry comments and marks, filled form fields, attached
+        files, scripts, links and embedded fonts. <Control>Check before sharing</Control> lists what it finds of these;
+        scripts and files attached to a page arrive ticked, links and fonts do not.
+      </p>
+    </Question>
+    <Question question="Does it change my original?">
+      <p>
+        No. <Control>Save clean copy</Control> writes a new file whose name
+        ends in <code class="nowrap">-clean.pdf</code> (step 5). The proposal on disk was the same file afterwards, to
+        the byte.
+      </p>
+    </Question>
+  </Fragment>
+</JobPageLayout>
+
+<style>
+  /*
+   * The top figure: the Check before sharing list beside the page it read, then
+   * the Author property before and after. From 48em the list takes up to its own
+   * width (444 px) and the sheet the rest, at least 8rem; below, they stack and
+   * the sheet keeps to 12rem. The two Author pictures sit side by side from 48em.
+   * `min-width: 0` lets the figure narrow inside the top grid.
+   */
+  .check-and-clean {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .check-beside-sheet {
+    display: grid;
+    gap: 1rem var(--gutter);
+    align-items: start;
+  }
+
+  .check-sheet {
+    width: 100%;
+    max-width: 12rem;
+  }
+
+  .properties-pair {
+    display: grid;
+    gap: 1rem var(--gutter);
+    justify-content: start;
+  }
+
+  .side {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .side-label {
+    color: var(--ink-soft);
+  }
+
+  .check-and-clean > figcaption {
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 48em) {
+    .check-beside-sheet {
+      grid-template-columns: minmax(0, 444px) minmax(8rem, 1fr);
+    }
+
+    .check-sheet {
+      max-width: 16rem;
+    }
+
+    .properties-pair {
+      grid-template-columns: repeat(2, minmax(0, 273px));
+    }
+  }
+</style>

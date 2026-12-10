@@ -17,10 +17,15 @@ type Registry = typeof import('../src/config/pages.ts');
 /**
  * A job page the registry still has planned, taken by its status (never by
  * name, so the day it goes live the tests take the next one), and the change
- * its page run would make: live, with its row and its after sheet.
+ * its page run would make: live, with its row and its after sheet. Once every
+ * job page is live, the last one stands in: every render sets it planned first
+ * (`BASE`), so the tests keep their meaning.
  */
-const PLANNED_JOB = registryPages.find((entry) => entry.kind === 'job' && entry.status !== 'live');
-if (!PLANNED_JOB) throw new Error('home-jobs: the registry has no planned job page left to turn live.');
+const PLANNED_JOB =
+  registryPages.find((entry) => entry.kind === 'job' && entry.status !== 'live') ??
+  registryPages.findLast((entry) => entry.kind === 'job');
+if (!PLANNED_JOB) throw new Error('home-jobs: the registry has no job page to turn live.');
+const BASE: Partial<Record<PageId, Partial<PageEntry>>> = { [PLANNED_JOB.id]: { status: 'planned' } };
 const PLANNED_SHEET = readdirSync(join(ROOT, 'src/assets/captures', PLANNED_JOB.campaign)).find((file) =>
   /^after-sheet\.(?:png|jpe?g|webp)$/.test(file),
 );
@@ -37,7 +42,8 @@ const GOES_LIVE: Partial<PageEntry> = {
 async function renderHome(changes: Partial<Record<PageId, Partial<PageEntry>>>): Promise<Document> {
   vi.resetModules();
   const real = await vi.importActual<Registry>('../src/config/pages.ts');
-  const pages = real.pages.map((entry) => ({ ...entry, ...changes[entry.id] }));
+  const merged = { ...BASE, ...changes };
+  const pages = real.pages.map((entry) => ({ ...entry, ...merged[entry.id] }));
   vi.doMock('../src/config/pages.ts', () => ({ ...real, pages }));
   const { default: Home } = await import('../src/pages/index.astro');
   const container = await AstroContainer.create();

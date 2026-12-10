@@ -24,6 +24,8 @@ import JobPageLayout from '../../layouts/JobPageLayout.astro';
 import { getPage } from '../../lib/registry.ts';
 
 const page = getPage('redact');
+/** The neighbour page: what a file carries besides what is drawn on its pages. */
+const personalInfo = getPage('remove-personal-info');
 
 /** Adobe's plan comparison, read on this day (its FAQ lists redaction under Acrobat Pro, not Standard). */
 const ADOBE_PLANS = 'https://www.adobe.com/acrobat/pricing/compare-versions.html';
@@ -153,6 +155,10 @@ const ADOBE_READ_ON = '2026-12-09';
       <Control>Export as text or images</Control>, <Control>Page layout</Control>, <Control>Compare</Control>, <Control
         >Translate</Control
       > and text recognition do not apply redactions yet.
+    </li>
+    <li>
+      <Control>Redact</Control> removes what lies under its boxes, not the author’s name in the file’s properties or a
+      note elsewhere: for those, see <a href={personalInfo.path}>{personalInfo.label}</a>.
     </li>
   </LimitsList>
 

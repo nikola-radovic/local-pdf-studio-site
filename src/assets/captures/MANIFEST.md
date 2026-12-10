@@ -388,6 +388,19 @@ because the page has a filled form field.
 | `after-sheet.png` | 1224 x 1584 | The clean copy's page: the black box stays, the note's icon is gone; contact lines and field as before |
 | `properties-after.png` | 1152 x 1094 | Document properties on the clean copy: "This document will be saved with no metadata at all — no Info dictionary and no XMP packet.", every field "Not set", Created and Modified "Not recorded" |
 
+Cut from the pictures above with `sharp` (Astro's own image package, in
+`node_modules`) on 10 December 2026 for the page, each edge read pixel by
+pixel before the cut. A cut's width in CSS px is half its pixel width; at
+390 px a picture is drawn 358 px wide (16 px root) or 350 px (20 px root).
+
+| Picture | Size (px) | Cut from | What it shows |
+|---|---|---|---|
+| `check-list-head.png` | 888 x 448 | `check-list.png` at x 41 to 928 and y 250 to 697 | The top of the list: TEXT UNDER A BOX with the ticked "Under a box" row and its line, and DOCUMENT PROPERTIES with the ticked Title and Author rows. Inside the dialog's 2 px border (x 0 to 1 and 1150 to 1151); the rows' left border (x 50 to 51) is 9 px in, and the cut ends 8 px after the longest line (x 920), so the rows' "Page 1" and "Whole file" column (x 965 to 1074) is left out. Starts below "11 found · 8 to leave out", whose "Select all" (x 864 to 968) the cut would split. Its outer 3 rows and left columns are pure white; on its right edge only the rows' borders cross it (runs of 2 px). The page's top figure: drawn at 80.6 % (16 px root) and 78.8 % (20 px root) at 390 px; the group labels (from x 51) and the longest line (to x 920) leave no 875 px cut that keeps a margin |
+| `check-list-rows.png` | 872 x 636 | `check-list.png` at x 41 to 912 and y 1172 to 1807 | The rest of the list: COMMENTS AND MARKS with the ticked "Note by Dana Whitfield", FILLED FORM FIELDS with `approved_by` "Jordan Ellis", and PERSONAL DATA with "Email address" and "Phone number", those three unticked. The cut ends 6 px after the note's line (x 906); its outer 3 rows and left columns are pure white, and only the rows' borders cross its right edge. A step picture: drawn at 82.1 % (16 px root) and 80.3 % (20 px root) at 390 px |
+| `properties-author-before.png` | 546 x 178 | `properties-before.png` at x 576 to 1121 and y 259 to 436 | AUTHOR (from y 269), its box holding "Dana Whitfield", and the hint "The name most often left behind by accident" (to y 395). Its outer 3 rows and columns are pure white; KEYWORDS starts at y 437 |
+| `properties-author-after.png` | 546 x 178 | `properties-after.png` at x 576 to 1121 and y 291 to 468 | The same field on the clean copy: AUTHOR, "Not set", the same hint (the banner above is one line taller, so the field sits 32 px lower). Its outer 3 rows and columns are pure white; KEYWORDS starts at y 469. The coral mark runs down the box and most of the hint (y 41 to 128 of the cut, 0.23 to 0.72), so that its label stays inside the picture at a 20 px root on the 262 px picture at 320 px |
+| `saved-message-cut.png` | 744 x 132 | `saved-message.png` at x 12 to 755 and y 10 to 141 | The whole toast's content (ink x 27 to 740, y 24 to 129), inside its 2 px border (x 0 to 1 and 766 to 767, y 0 to 2 and 150 to 151) and clear of its rounded corners. Its outer 3 rows and columns are pure white |
+
 Figures read:
 
 - Document tools menu on the seed: "Check before sharing… 7" (the count
