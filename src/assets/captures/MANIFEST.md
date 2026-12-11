@@ -131,6 +131,21 @@ at 100 % (after sheet); open the find bar (Cmd+F) and search for
 | `after-sheet.png` | 1224 x 1584 | The saved file's page: six black boxes where the six items were; the rest of the letter as it was |
 | `search-no-matches.png` | 900 x 116 | The find bar on the saved file: `jordan.ellis@mail.example`, "No matches" |
 
+Cut from the pictures above with `sharp` (Astro's own image package, in
+`node_modules`) on 11 December 2026, each edge read pixel by pixel before the
+cut, so the site's frame is each picture's only edge. Each cut holds its region
+of the capture as `sharp` reads it, converted to sRGB. `saved-message.png`
+carries no colour profile, so its cut has the same stored values.
+`search-no-matches.png` carries a Display P3 profile (556 bytes, red primary at
+X 0.5151, Y 0.2412), so 2,739 of the cut's 185,592 channel values differ from
+the stored ones, by up to 16, all in the red "No matches". Astro's build made the
+same conversion when it drew the uncut capture.
+
+| Picture | Size (px) | Cut from | What it shows |
+|---|---|---|---|
+| `search-no-matches-cut.png` | 836 x 74 | `search-no-matches.png` at x 30 to 865 and y 22 to 95 | The find bar's content: `jordan.ellis@mail.example`, "No matches" and the bar's icons. Every off-white pixel inside the bar lies at x 44 to 851 and y 44 to 73, so the cut leaves 14 px on each side and 22 px above and below. Inside the bar's 2 px border (x 16 to 17 and 882 to 883, y 16 to 17 and 98 to 99), so the drop shadow outside it is left out, and clear of its rounded corners, which reach 13 px into the bar (on y 18 its white inside runs x 31 to 868; on y 31 to 84, x 18 to 881). Its outer 3 rows and columns are pure white. The page's top picture |
+| `saved-message-cut.png` | 744 x 92 | `saved-message.png` at x 12 to 755 and y 10 to 101 | The whole toast's content: every off-white pixel inside it lies at x 27 to 740 and y 23 to 89. Inside its 2 px border (x 0 to 1 and 766 to 767, y 0 to 1; the capture ends on the bottom border, row 111) and clear of its rounded corners, which reach 13 px into the toast (on y 2 its white inside runs x 15 to 752; on y 15 to 97, x 2 to 765). Its outer 3 rows and columns are pure white. The same columns as `remove-personal-info/saved-message-cut.png`. Step 3's picture |
+
 Figures read:
 
 - Finder dialog: title "Find personal data", subtitle "Email addresses,

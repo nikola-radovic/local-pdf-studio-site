@@ -4,8 +4,9 @@
  * a visitor with scripts off gets.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { definition, site, taggedStoreUrl } from '../src/config/site.ts';
 import { formatDay } from '../src/lib/dates.ts';
@@ -46,6 +47,113 @@ function pngSize(path: string): { width: number; height: number } | null {
   const bytes = readFileSync(path);
   if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+interface Raster {
+  width: number;
+  height: number;
+  pixel: (x: number, y: number) => number[];
+}
+
+/** An 8-bit, non-interlaced PNG (grey, RGB, grey and alpha, or RGBA) as pixels, read with zlib alone. */
+function readPng(path: string): Raster {
+  const bytes = readFileSync(path);
+  expect(bytes.subarray(0, 8).toString('hex'), `${path} is a PNG`).toBe('89504e470d0a1a0a');
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  let depth = 0;
+  let colour = 0;
+  let interlace = 0;
+  const data: Buffer[] = [];
+  while (offset < bytes.length) {
+    const length = bytes.readUInt32BE(offset);
+    const type = bytes.toString('ascii', offset + 4, offset + 8);
+    const chunk = bytes.subarray(offset + 8, offset + 8 + length);
+    if (type === 'IHDR') {
+      width = chunk.readUInt32BE(0);
+      height = chunk.readUInt32BE(4);
+      depth = chunk[8] ?? 0;
+      colour = chunk[9] ?? 0;
+      interlace = chunk[12] ?? 0;
+    } else if (type === 'IDAT') data.push(chunk);
+    else if (type === 'IEND') break;
+    offset += 12 + length;
+  }
+  const channels = ({ 0: 1, 2: 3, 4: 2, 6: 4 } as Record<number, number>)[colour];
+  expect(depth === 8 && interlace === 0 && channels !== undefined, `${path}: an 8-bit, non-interlaced, non-palette PNG`).toBe(
+    true,
+  );
+  const step = channels ?? 1;
+  const raw = inflateSync(Buffer.concat(data));
+  const stride = width * step;
+  const out = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)] ?? 0;
+    for (let i = 0; i < stride; i += 1) {
+      const a = i >= step ? (out[y * stride + i - step] ?? 0) : 0;
+      const b = y > 0 ? (out[(y - 1) * stride + i] ?? 0) : 0;
+      const c = y > 0 && i >= step ? (out[(y - 1) * stride + i - step] ?? 0) : 0;
+      let value = raw[y * (stride + 1) + 1 + i] ?? 0;
+      if (filter === 1) value += a;
+      else if (filter === 2) value += b;
+      else if (filter === 3) value += (a + b) >> 1;
+      else if (filter === 4) {
+        const p = a + b - c;
+        const pa = Math.abs(p - a);
+        const pb = Math.abs(p - b);
+        const pc = Math.abs(p - c);
+        value += pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+      }
+      out[y * stride + i] = value & 0xff;
+    }
+  }
+  const pixel = (x: number, y: number): number[] => {
+    const start = y * stride + x * step;
+    const values = Array.from(out.subarray(start, start + step));
+    if (step === 1 || step === 2) return [values[0] ?? 0, values[0] ?? 0, values[0] ?? 0, step === 2 ? (values[1] ?? 0) : 255];
+    return [values[0] ?? 0, values[1] ?? 0, values[2] ?? 0, step === 4 ? (values[3] ?? 0) : 255];
+  };
+  return { width, height, pixel };
+}
+
+const colourOf = (value: number[]): string => `#${value.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+const isWhite = (value: number[]): boolean => colourOf(value) === '#ffffffff';
+
+/** Off-white pixels in the outer 3 rows (top, bottom) and columns (left, right). */
+function offEdges(raster: Raster): Record<'top' | 'bottom' | 'left' | 'right', number> {
+  const found = { top: 0, bottom: 0, left: 0, right: 0 };
+  for (let y = 0; y < raster.height; y += 1) {
+    for (let x = 0; x < raster.width; x += 1) {
+      if (isWhite(raster.pixel(x, y))) continue;
+      if (y < 3) found.top += 1;
+      if (y >= raster.height - 3) found.bottom += 1;
+      if (x < 3) found.left += 1;
+      if (x >= raster.width - 3) found.right += 1;
+    }
+  }
+  return found;
+}
+
+/** The longest run of one off-white colour along any row or down any column, and where it is. */
+function longestLine(raster: Raster): { length: number; where: string } {
+  let best = { length: 0, where: 'none' };
+  const walk = (count: number, along: number, at: (i: number, j: number) => number[], name: string): void => {
+    for (let j = 0; j < count; j += 1) {
+      let run = 0;
+      let previous = '';
+      for (let i = 0; i < along; i += 1) {
+        const value = at(i, j);
+        const colour = colourOf(value);
+        run = isWhite(value) ? 0 : colour === previous ? run + 1 : 1;
+        previous = colour;
+        if (run > best.length) best = { length: run, where: `${name} ${j}, ${colour}` };
+      }
+    }
+  };
+  walk(raster.height, raster.width, (x, y) => raster.pixel(x, y), 'row');
+  walk(raster.width, raster.height, (y, x) => raster.pixel(x, y), 'column');
+  return best;
 }
 
 /** Every object in the page's JSON-LD, nested ones and `@graph` members included. */
@@ -406,6 +514,40 @@ describe('the pictures on the Redact page', () => {
       }
     }
     expect(wrong).toEqual([]);
+  });
+
+  /*
+   * A capture of a panel is cut inside the panel's own edge (DESIGN.md,
+   * "Pictures"), so the site's hairline frame is its only edge (CLAUDE.md,
+   * "Screenshot corners"). Read in the PNG the page draws (the `img` fallback, at
+   * the capture's full pixel size): no off-white pixel in its outer 3 rows and
+   * columns, where a panel's border, rounded corner or shadow would show, and no
+   * run of one off-white colour 40 px or longer along a row or down a column, a
+   * panel's straight border inside it (the glyph strokes of these two cuts reach
+   * 20 px). The file it is drawn from is recorded in the manifest with its size.
+   */
+  it('draws the find bar and the saved message cut inside their own edge, so the frame is their only edge', () => {
+    const doc = page();
+    const pictures: [string, Element | null | undefined][] = [
+      ['the find bar (top figure)', block(doc, 'top').querySelector('figure.screenshot img')],
+      ['the saved message (step 3)', block(doc, 'steps').querySelectorAll('[data-part="step"]')[2]?.querySelector('.step-picture img')],
+    ];
+    const entry = manifestEntry();
+    for (const [name, image] of pictures) {
+      const src = image?.getAttribute('src') ?? '';
+      expect(src, `${name} is drawn from a PNG on this site`).toMatch(/^\/_astro\/[^/]+\.png$/);
+      const raster = readPng(join(DIST, src));
+      expect(offEdges(raster), `${name} (${src}): off-white pixels in its outer 3 rows and columns, a panel's border, corner or shadow`).toEqual(
+        { top: 0, bottom: 0, left: 0, right: 0 },
+      );
+      const line = longestLine(raster);
+      expect(line.length, `${name} (${src}): ${line.length} px of one colour along ${line.where}, a panel's straight border`).toBeLessThan(
+        40,
+      );
+      const file = `${basename(src).split('.')[0] ?? ''}.png`;
+      expect(entry, `the manifest's redact entry records ${file}`).toContain(`\`${file}\``);
+      expect(entry, `and its size, ${raster.width} x ${raster.height}`).toContain(`\`${file}\` | ${raster.width} x ${raster.height} |`);
+    }
   });
 });
 
