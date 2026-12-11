@@ -207,6 +207,30 @@ describe('the built home page', () => {
     }
   });
 
+  it("keeps each code address in a check on one line inside the step's 210 px column at 320 px with the 20 px root", () => {
+    // Measured in Chrome with a 20 px root (agent-browser 0.34.0, the dev server, 11 December 2026):
+    // at 320 px a step's text column (.step-text) is 210 px wide, and chrome-extension://, 19
+    // characters of the mono stack in a step's body text, is 228.44 px on one line. The stack draws
+    // every character at one width, so a token's width is its length times 228.44 / 19.
+    const COLUMN = 210;
+    const perCharacter = 228.44 / 19;
+    const codes = Array.from(page().querySelectorAll('main li[data-part="step"] code'));
+    expect(codes.length, 'check 3 names the address its save loaded a file from').toBeGreaterThan(0);
+    for (const code of codes) {
+      const token = text(code);
+      expect(code.closest('.nowrap'), `"${token}" is kept on one line: a code address never breaks`).not.toBeNull();
+      const width = Math.round(token.length * perCharacter * 10) / 10;
+      expect(
+        width,
+        `"${token}" in a step is ${width} px at the 20 px root, wider than the step's ${COLUMN} px column at 320 px, so it runs past the column`,
+      ).toBeLessThanOrEqual(COLUMN);
+    }
+    const checks = Array.from(block(page(), 'why-it-stays').querySelectorAll('ol > li[data-part="step"]'));
+    expect(text(checks[2]), 'check 3 still names the start of the extension’s own addresses, no word glued to it').toMatch(
+      /from an address that starts with chrome-extension\. Nothing from that tab went to any other address\./u,
+    );
+  });
+
   it('lists ten other things it does in two columns, linking only to live pages', () => {
     const doc = page();
     const other = block(doc, 'what-else');
