@@ -5,7 +5,7 @@
  * - unset (scripts off, an unknown browser) or `computer`: the store button and
  *   "Chrome on a computer. No account.";
  * - `other-browser` (Firefox, Safari): the same button, with the note that names
- *   the browsers it needs;
+ *   the browser it needs;
  * - `phone`: "Send this page to my computer" (the share sheet, or a copied link),
  *   with the store link as plain text below.
  * Every click is counted with the page's campaign tag and the button's position.
@@ -26,7 +26,7 @@ const { campaign, position } = Astro.props as InstallButtonProps;
   <div class="install-state install-computer" data-state="computer">
     <StoreLink campaign={campaign} position={position} class="button">Add to Chrome, free</StoreLink>
     <p class="caption install-note" data-note="computer">Chrome on a computer. No account.</p>
-    <p class="caption install-note" data-note="other-browser">Needs Chrome, Edge or Brave on a computer.</p>
+    <p class="caption install-note" data-note="other-browser">Needs Chrome on a computer.</p>
   </div>
   <div class="install-state install-phone" data-state="phone">
     <button type="button" class="button" data-send-page {...sendPageClickAttributes(campaign, position)}

@@ -11,7 +11,9 @@
  * to the extension's PRIVACY.md in its own terms ("by default"). "Its menus and
  * messages are in English only" is read from the extension itself: it has no
  * `_locales` folder and no `default_locale`. How to open Chrome's Network panel
- * was read in Chrome's DevTools guide on 9 December 2026.
+ * was read in Chrome's DevTools guide on 9 December 2026. What Chrome
+ * downloads for translation and Ask this document was read in Chrome's own
+ * guides on 11 December 2026 (`CHROME_AI`).
  */
 import editedLetter from '../assets/captures/home/edited-letter-with-bar.png';
 import Control from '../components/Control.astro';
@@ -27,6 +29,7 @@ import Words from '../components/Words.astro';
 import type { PageId } from '../config/pages.ts';
 import { definition, site } from '../config/site.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDay } from '../lib/dates.ts';
 import { absoluteUrl, getPage, isLive, liveJobPages } from '../lib/registry.ts';
 
 const page = getPage('home');
@@ -42,8 +45,24 @@ const CHROME_NETWORK = 'https://developer.chrome.com/docs/devtools/network';
 const CHROME_READ_ON = '2026-12-09';
 
 /**
+ * Chrome's guides to its translator and its built-in model, read on this day:
+ * "Translation is managed with language packs, downloaded on demand", and "the
+ * model is downloaded separately the first time an origin uses the API".
+ * Neither says translation works offline once a pack is in (the policy's
+ * section 3.3 does), and the get-started guide adds that from Chrome 160 a
+ * built-in model unused for 45 days is removed, so the page says neither
+ * "offline" nor "once".
+ */
+const CHROME_AI = {
+  translator: 'https://developer.chrome.com/docs/ai/translator-api',
+  model: 'https://developer.chrome.com/docs/ai/prompt-api',
+  readOn: '2026-12-11',
+} as const;
+
+/**
  * What else it does, each from the README. An item with a `page` becomes a
- * link to it once that page is live.
+ * link to it once that page is live. The list links nothing else, so it gives
+ * no Chrome version: that is Chrome's fact, and would need Chrome's page.
  */
 interface OtherJob {
   text: string;
@@ -59,7 +78,7 @@ const otherJobs: OtherJob[] = [
   { text: 'Add a text or picture watermark, on every page or on the pages you list' },
   { text: 'Compare two PDFs word by word' },
   { text: 'Save a table from a page as a CSV file' },
-  { text: 'Translate a PDF, shown beside the original, with Chrome’s own on-device translator (Chrome 138 and later)' },
+  { text: 'Translate a PDF, shown beside the original, with Chrome’s own on-device translator' },
   { text: 'Read a PDF aloud with your computer’s own voices, in the side reader' },
 ];
 const otherLinks = otherJobs.map((item) => ({
@@ -137,9 +156,12 @@ const software = {
         <Step number={1} heading="Turn off Wi-Fi, then open, edit and save a PDF.">
           <p>
             It keeps working, because its code is on your computer. Two features may need a download that Chrome
-            makes itself, once: a language pack the first time you translate into that language, and Chrome’s
-            built-in model the first time you use <Control>Ask this document</Control>. After that, both work offline
-            too.
+            makes itself: a language pack the first time you translate into that language, and Chrome’s built-in
+            model the first time you use <Control>Ask this document</Control>. Chrome’s guides to <a
+              href={CHROME_AI.translator}>its translator</a
+            > and to <a href={CHROME_AI.model}>its built-in model</a> describe both downloads (read on <time
+              datetime={CHROME_AI.readOn}>{formatDay(CHROME_AI.readOn)}</time
+            >).
           </p>
         </Step>
         <Step number={2} heading="Look for a sign-up or a sign-in: there is none.">

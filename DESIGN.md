@@ -192,8 +192,8 @@ page), final install band, and "Send this page to my computer".
 **The install button.** Label: "Add to Chrome, free". Under it: "Chrome on a
 computer. No account." On a phone the main button becomes "Send this page to my
 computer" (the phone's own share sheet, or copy the link), with the store link
-as plain text below. In Firefox or Safari the note reads "Needs Chrome, Edge or
-Brave on a computer."
+as plain text below. In Firefox or Safari the note reads "Needs Chrome on a
+computer."
 
 **The final install band.** Heading: "Free, and your PDFs stay on your
 computer." It holds in every install state, so on a phone it does not ask for

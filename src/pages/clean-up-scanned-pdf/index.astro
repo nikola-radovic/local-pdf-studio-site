@@ -128,7 +128,7 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
   <LimitsList slot="limits">
     <li><Control>Clean up</Control> works on a plain colour or grey scan: one scanned picture that covers at least half the page, with no other picture over it and nothing drawn beside it. Any other page with no text, or a scan stored in a way it cannot redraw, is still recognized but left as it was; the message after the run counts them.</li>
     <li>A black-and-white scan, such as a fax, is left as it is: it is never redrawn, so it is not straightened or whitened. Its text is still recognized.</li>
-    <li>A page scanned at under 100&nbsp;dots&nbsp;per&nbsp;inch, across or down the page, is left as it was. A fax sent at standard resolution is 98&nbsp;dots&nbsp;per&nbsp;inch down the page.</li>
+    <li>A page scanned at under 100&nbsp;dots&nbsp;per&nbsp;inch, across or down the page, is left as it was.</li>
     <li>A page that carries notes, marks, a crop or form fields is cleaned but not straightened, so they stay on what they mark. With only <Control>Straighten</Control> ticked, such a page is left as it was.</li>
     <li><Control>Whiten paper</Control> also lightens a photo on the page. Anything else drawn on a cleaned page, such as a highlight saved into it, becomes part of the cleaned picture.</li>
     <li><Control>Straighten</Control> turns a page tilted by up to 15&nbsp;degrees. A page tilted by less than 0.1&nbsp;degrees, or with no clear lines of text, is not turned.</li>

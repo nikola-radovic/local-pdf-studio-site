@@ -278,7 +278,7 @@ describe("the Redact page's install button", () => {
       expect(attributes(store)).toEqual(counted);
       expect(text(install), 'the note under the button').toContain('Chrome on a computer. No account.');
       expect(text(install.querySelector('[data-note="other-browser"]')), 'Firefox or Safari').toBe(
-        'Needs Chrome, Edge or Brave on a computer.',
+        'Needs Chrome on a computer.',
       );
 
       const send = install.querySelector('[data-state="phone"] button[type="button"]');

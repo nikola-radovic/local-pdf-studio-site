@@ -28,7 +28,7 @@ describe('the install state', () => {
   });
 
   it('gives Firefox and Safari the note, and a Chromium browser that also says Safari the store button', () => {
-    expect(installState({ ua: SAFARI_ON_A_MAC }), 'Safari on a computer gets the Chrome, Edge or Brave note').toBe(
+    expect(installState({ ua: SAFARI_ON_A_MAC }), 'Safari on a computer gets the "Needs Chrome" note').toBe(
       'other-browser',
     );
     const misses = CHROMIUM_TOKENS.filter((token) => installState({ ua: `${SAFARI_ON_A_MAC} ${token}` }) !== 'computer');

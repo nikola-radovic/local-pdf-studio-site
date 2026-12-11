@@ -15,6 +15,10 @@
  * logs that may record it; Web Vitals collected only with `data-performance`,
  * which BaseLayout's script tag does not set). The clicks' page and position
  * are what `src/lib/counter.ts` sends with each store and send-page click.
+ * Where the script sends each count was read on 11 December 2026: Tracker
+ * configuration ("By default, Umami will send data to wherever the script is
+ * located"), and Umami's script itself, which sends to its `data-host-url`, or
+ * else to https://gateway.umami.is/api/send; BaseLayout's tag sets no host URL.
  */
 import PolicyText from '../../components/PolicyText.astro';
 import Words from '../../components/Words.astro';
@@ -38,6 +42,13 @@ const UMAMI = {
   configuration: 'https://docs.umami.is/docs/tracker-configuration',
   readOn: '2026-12-10',
 } as const;
+
+/**
+ * The day where the counter sends each count was read: in Tracker configuration
+ * for the counter-off text, which may name no counter host, and in Umami's
+ * script for the counter-on text, which names both.
+ */
+const SENDING_READ_ON = '2026-12-11';
 ---
 
 <BaseLayout page={page}>
@@ -57,13 +68,17 @@ const UMAMI = {
             <p>
               This website counts its visits with Umami Cloud, a page counter. Each page loads the counter’s script
               from <code class="nowrap">{scriptHost}</code>, and the script sends each count to{' '}
-              <code class="nowrap">{countHost}</code>.
+              <code class="nowrap">{countHost}</code> (<a href={site.counter.scriptUrl}>Umami’s script</a>, read on <time
+                datetime={SENDING_READ_ON}>{formatDay(SENDING_READ_ON)}</time
+              >).
             </p>
           ) : (
             <p>
               This website is set up to count its visits with Umami Cloud, a page counter, but the counter is not
               switched on yet: no page of this website loads it. Once it is on, each page loads the counter’s script
-              from Umami’s servers, and the script sends each count back to them.
+              from Umami’s servers, and the script sends each count back to them (<a href={UMAMI.configuration}
+                >Tracker configuration</a
+              >, read on <time datetime={SENDING_READ_ON}>{formatDay(SENDING_READ_ON)}</time>).
             </p>
           )
         }
@@ -71,7 +86,7 @@ const UMAMI = {
           For each page view, the counter records the address of the page, its title and the page you came from. It
           also records your browser, operating system, kind of device, screen size and language, and an approximate
           location: country, region and city. Umami’s <a href={UMAMI.metrics}>Metric definitions</a> list each of
-          these; that page and the others linked here were read on <time datetime={UMAMI.readOn}
+          these; that page and Umami’s other pages linked below were read on <time datetime={UMAMI.readOn}
             >{formatDay(UMAMI.readOn)}</time
           >.
         </p>

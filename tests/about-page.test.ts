@@ -164,7 +164,9 @@ describe('about page: could this change?', () => {
     const section = sectionOf('could-this-change');
     expect(collapse(section?.querySelector('h2')?.textContent)).toBe('Could this change?');
     const text = textOf(section);
-    expect(text, 'a new version comes only through the store').toMatch(/only through the Chrome Web Store/u);
+    expect(text, 'the version stays as it is until an update through the store (README line 132)').toMatch(
+      /stays as it is until a new one comes through the Chrome Web Store/u,
+    );
     expect(text).toContain('in any material way');
     expect(text).toMatch(/“Last updated”/u);
     expect(section?.querySelector('a[href="/privacy/#changes"]'), 'a link to section 9').toBeTruthy();

@@ -396,7 +396,6 @@ describe('the built Clean up a scan page', () => {
       ['what counts as one: one scanned picture over at least half the page', /at least half the page/i],
       ['the message counts the pages left as they were', /left as (?:it|they) w(?:as|ere)[^.]*(?:message|count)|(?:message|count)[^.]*left as (?:it|they) w(?:as|ere)/i],
       ['pages under 100 dots per inch are left as they were', /100 dots per inch[^.]*left as it was|left as it was[^.]*100 dots per inch/i],
-      ['a standard fax is 98 dots per inch', /98 dots per inch/],
       ['a page with notes is cleaned but not straightened', /notes[^.]*cleaned but not straightened/i],
       ['with Straighten alone it is left as it was', /(?:only Straighten|Straighten alone|Straighten the only)[^.]*left as it was/i],
       ['Whiten paper also lightens a photo', /Whiten paper[^.]*lightens a photo/i],
