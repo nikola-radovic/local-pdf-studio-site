@@ -11,7 +11,7 @@
  * to the extension's PRIVACY.md in its own terms ("by default"). "Its menus and
  * messages are in English only" is read from the extension itself: it has no
  * `_locales` folder and no `default_locale`. How to open Chrome's Network panel
- * was read in Chrome's DevTools guide on 9 December 2026. What Chrome
+ * was read in Chrome's two DevTools guides on 11 December 2026. What Chrome
  * downloads for translation and Ask this document was read in Chrome's own
  * guides on 11 December 2026 (`CHROME_AI`).
  */
@@ -39,10 +39,13 @@ const about = getPage('about');
 /**
  * Chrome's guides, read on this day: opening DevTools ("right-click an element
  * on a page and select Inspect") and the Network panel ("DevTools only logs
- * network activity while it's open"). The page links the second.
+ * network activity while it's open"). Check 3 links both: the Network guide
+ * opens DevTools with a keyboard shortcut and has no right-click and Inspect
+ * step.
  */
+const CHROME_OPEN = 'https://developer.chrome.com/docs/devtools/open';
 const CHROME_NETWORK = 'https://developer.chrome.com/docs/devtools/network';
-const CHROME_READ_ON = '2026-12-09';
+const CHROME_READ_ON = '2026-12-11';
 
 /**
  * Chrome's guides to its translator and its built-in model, read on this day:
@@ -169,11 +172,11 @@ const software = {
         </Step>
         <Step number={3} heading="Watch the Network panel while you save.">
           <p>
-            Right-click the <ProductName /> page, choose <strong>Inspect</strong>, then the <strong>Network</strong> tab,
-            and save a PDF. The panel
-            lists requests only while it is open (<a href={CHROME_NETWORK}>Chrome’s guide to the Network panel</a>, read on <time
-              datetime={CHROME_READ_ON}>9 December 2026</time
-            >).
+            In the tab where the PDF is open, right-click the page, choose <strong>Inspect</strong>, then
+            the <strong>Network</strong> tab, and save the PDF. The panel lists requests only while it is open (Chrome’s
+            guides to <a href={CHROME_OPEN}>opening its developer tools</a> and to <a href={CHROME_NETWORK}
+              >the Network panel</a
+            >, read on <time datetime={CHROME_READ_ON}>{formatDay(CHROME_READ_ON)}</time>).
           </p>
           <p>
             When the edited letter at the top of this page was saved, the tab made no request at all. When a redacted

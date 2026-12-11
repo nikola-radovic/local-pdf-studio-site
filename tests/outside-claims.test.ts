@@ -48,6 +48,8 @@ function sourced(el: Element, prefix: string): boolean {
 
 const CHROME_TRANSLATOR = 'https://developer.chrome.com/docs/ai/translator-api';
 const CHROME_MODEL = 'https://developer.chrome.com/docs/ai/prompt-api';
+const CHROME_DEVTOOLS_OPEN = 'https://developer.chrome.com/docs/devtools/open';
+const CHROME_NETWORK = 'https://developer.chrome.com/docs/devtools/network';
 
 describe('the install note shown to Firefox and Safari', () => {
   it('names no browser the extension was never run in, on any page', () => {
@@ -94,6 +96,39 @@ describe('the home page', () => {
       text(downloads),
       'Chrome removes a built-in model unused for 45 days (its get-started guide), so the download is not once',
     ).not.toMatch(/\bonce\b/iu);
+  });
+
+  it('gives check 3’s right-click and Inspect step with Chrome’s guide that says it, in the tab where the PDF is open', () => {
+    const checks = Array.from(page('').querySelectorAll('[data-block="why-it-stays"] ol > li[data-part="step"]'));
+    const inspect = Array.from(checks[2]?.querySelectorAll('p') ?? []).find((p) => /Inspect/u.test(text(p)));
+    expect(inspect, 'check 3 gives the right-click and Inspect step').toBeDefined();
+    if (!inspect) return;
+    expect(
+      sourced(inspect, CHROME_DEVTOOLS_OPEN),
+      'right-click and Inspect is in Chrome’s "Open Chrome DevTools" guide; its Network guide opens DevTools with Control+Shift+J and has no such step, so the step needs the first guide, linked and dated',
+    ).toBe(true);
+    expect(
+      sourced(inspect, CHROME_NETWORK),
+      '"lists requests only while it is open" is Chrome’s Network guide ("DevTools only logs network activity while it\'s open"), linked and dated',
+    ).toBe(true);
+    expect(
+      text(inspect),
+      'this website is also called Local PDF Studio, so "the Local PDF Studio page" can be read as the page the visitor is on',
+    ).not.toMatch(/Local PDF Studio page/u);
+    expect(text(inspect), 'the step says where to right-click: in the tab where the PDF is open, as About’s step 2 does').toMatch(
+      /tab where the PDF is open/u,
+    );
+    const glued = Array.from(inspect.querySelectorAll('strong, a, time')).flatMap((el) => {
+      const before = el.previousSibling?.textContent ?? '';
+      const after = el.nextSibling?.textContent ?? '';
+      return /[\p{L}\p{N}]$/u.test(before) || /^[\p{L}\p{N}]/u.test(after)
+        ? [`${before.slice(-12)}[${text(el)}]${after.slice(0, 12)}`]
+        : [];
+    });
+    expect(
+      glued,
+      'each bold name, link and date is parted from the word beside it: the build drops a source line break between a word and the element after it ("then the" + <strong>Network</strong> reads "then theNetwork")',
+    ).toEqual([]);
   });
 });
 

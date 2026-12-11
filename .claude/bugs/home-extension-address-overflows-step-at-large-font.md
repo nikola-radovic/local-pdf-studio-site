@@ -51,3 +51,12 @@ against a 210 px `.step-text`, and ends 18.4 px past it; the page's
 `scrollWidth` stays 320. The step's heading and body boxes widen with it (both
 measured past the column at 320 px only). No other width in the sweep (38
 widths at the 20 px root, 40 at the 16 px root) showed it.
+
+## Measured again on 11 December 2026 (fix home-check-3-inspect-step)
+
+Still there, after check 3's first paragraph was reworded (the address is in
+the second paragraph, unchanged). With the 20 px root, both paragraphs are
+228.44 px wide against the 210 px column at 320 px, and 0.44 px past it at
+338 px. They fit from 339 px, not 338 as above. With the second paragraph
+hidden, the first is 210 px wide at 320 px: the address alone sets the width.
+No width from 320 to 1440 px scrolls sideways at either root.
