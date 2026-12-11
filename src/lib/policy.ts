@@ -54,6 +54,16 @@ const FIGURE_WITH_UNIT = /\b(\d+) (GB|MB|KB|hours?)\b/gu;
 const CODE_ADDRESS = /<code>([a-z][a-z-]*:\/\/[^<\s]*)<\/code>/gu;
 const SHORT_ADDRESS = 20;
 
+/**
+ * A code name in camel case: letters only, a lowercase letter followed by a capital somewhere inside.
+ * At 320 px and a 20 px root a code character is 12.024 px and a line of About's permissions list
+ * 185.0 px, so a name of 15 characters fits that line (180.4 px) and one of 16 does not (192.4 px).
+ * Measured 11 December 2026; measure again after a change to the code size, the monospace fonts or
+ * that list's column.
+ */
+const CAMEL_NAME = /<code>([A-Za-z]*[a-z][A-Z][A-Za-z]*)<\/code>/gu;
+const LONGEST_WHOLE_NAME = 15;
+
 export interface PolicyOptions {
   /** The page's headline, which must be the policy's own title: the page writes it as its H1. */
   title: string;
@@ -157,13 +167,27 @@ function keepUnits(html: string): string {
   );
 }
 
-/** The policy's HTML for the page: anchors, address, menu paths, the table's scroll box. */
+/**
+ * Gives a camel-case code name longer than LONGEST_WHOLE_NAME a `<wbr>` before each capital that
+ * follows a lowercase letter: without one, `overflow-wrap: anywhere` (base.css) breaks it at whichever
+ * letter reaches the edge. A shorter name gets none, so it moves to the next line whole instead of
+ * splitting at a join mid-sentence. A code name in a table cell is kept on one line, so the table
+ * gives its column at least the name's width (the table sits in a scroll box).
+ */
+function breakCodeNames(html: string): string {
+  const tables = html.replace(/<table[\s\S]*?<\/table>/g, (table) => table.replace(/<code>/g, '<code class="nowrap">'));
+  return tables.replace(CAMEL_NAME, (whole, name: string) =>
+    name.length > LONGEST_WHOLE_NAME ? `<code>${name.replace(/(?<=[a-z])(?=[A-Z])/gu, '<wbr>')}</code>` : whole,
+  );
+}
+
+/** The policy's HTML for the page: anchors, address, menu paths, the table's scroll box, code names' breaks. */
 export function policyHtml(compiled: string, options: PolicyOptions): string {
   const titled = dropTitle(compiled, options.title);
   const anchored = setAnchors(titled);
   const moved = moveAddress(anchored, options.oldAddress, options.address);
   const marked = markMenuPaths(moved);
-  return keepUnits(scrollTables(marked));
+  return breakCodeNames(keepUnits(scrollTables(marked)));
 }
 
 /**
