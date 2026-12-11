@@ -69,6 +69,14 @@ if (page.previewSheet && !sheet) {
     border-top: var(--hairline);
   }
 
+  /*
+   * A row's bottom padding spaces it from the next row's hairline. The last
+   * row has no row under it, so the section's own space is the whole gap.
+   */
+  .job-row:last-child {
+    padding-bottom: 0;
+  }
+
   .job-row-sheet {
     grid-template-columns: minmax(0, 1fr) 4.5rem;
   }
