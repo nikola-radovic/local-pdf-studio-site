@@ -290,6 +290,51 @@ describe('the built Edit text page', () => {
     expect(answer(3), 'and Replace all').toContain('Replace all');
   });
 
+  it('says a missing letter moves every line set again to the look-alike, not the missing letters alone', () => {
+    // README line 53 (version 1.6.1): "a character one of its fonts cannot draw moves only that
+    // style to the installed copy of its font or a bundled substitute". The font is decided for the
+    // whole draft, so one missing letter sets every re-set line of that style in the substitute,
+    // the unchanged words on them included.
+    const limits = Array.from(block(page(), 'limits').querySelectorAll('li')).map((item) => text(item));
+    const questions = Array.from(block(page(), 'questions').querySelectorAll('[data-part="question"]'));
+    const answer = (heading: string): string =>
+      text(
+        questions
+          .find((question) => text(question.querySelector('h3')) === heading)
+          ?.querySelector('[data-part="answer"]'),
+      );
+    const whyChange = answer('Why does the font change when I edit a PDF elsewhere?');
+    const missingLetter = answer('What if a letter is missing from the font?');
+
+    const lettersAlone = [
+      /\b(?:those|these|the missing|such) letters (?:are|is) set in\b/i,
+      /\bsets? (?:only )?(?:those|these|the missing) letters\b/i,
+      /\bonly (?:those|these|the missing) letters\b/i,
+    ];
+    const claims = [...limits.slice(0, 2), whyChange, missingLetter]
+      .flatMap((value) => sentenceList(value))
+      .filter((sentence) => lettersAlone.some((pattern) => pattern.test(sentence)));
+    expect(
+      claims,
+      'no sentence says the look-alike or the installed copy sets only the missing letters: one missing letter moves the whole style (README line 53)',
+    ).toEqual([]);
+
+    expect(whyChange, 'the own font is kept only when it can draw every letter of the retyped text').toMatch(
+      /\bevery letter\b/,
+    );
+    const lookAlike = sentenceList(missingLetter).find((sentence) => /look-alike/.test(sentence)) ?? '';
+    expect(lookAlike, 'the look-alike sets every line set again (step 3), the unchanged words on them included').toMatch(
+      /\bevery line set again\b[^.]*\b(?:left alone|unchanged)\b/,
+    );
+    expect(
+      missingLetter,
+      'in a paragraph that mixes fonts, only the words in the font that lacks the letter move (README: "moves only that style")',
+    ).toMatch(/\bmixes fonts\b[^.]*\bonly the words in the font\b/);
+    expect(limits[1], 'the installed copy takes the look-alike’s place, on the same lines').toMatch(
+      /installed copy[^.]*look-alike/,
+    );
+  });
+
   it('gives what you get with figures from the captures manifest only', () => {
     const got = text(block(page(), 'what-you-get'));
     expect(got, 'the edit itself: the rent retyped').toMatch(/\$1,495[^.]*\$1,450|\$1,450[^.]*\$1,495/);

@@ -192,8 +192,8 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
     </li>
     <li>
       With <Control>Use my installed fonts</Control> on (in <Control>Settings</Control>, under <Control>Editor</Control>;
-      it is off at first, and Chrome asks once), your own installed copy of the font sets those letters instead, and the
-      bar names it. A copy that cannot be used leaves the look-alike in place, and the bar says why.
+      it is off at first, and Chrome asks once), your own installed copy of the font takes the look-alike’s place, and
+      the bar names it. A copy that cannot be used leaves the look-alike in place, and the bar says why.
     </li>
     <li>
       Some text cannot be edited yet, and says so beforehand: text at a slant other than a quarter turn, mirrored text,
@@ -229,15 +229,17 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
       <p>
         A PDF often stores just the letters that appear in it, not the whole font. A new letter that is not among them
         has to come from another font. A tool that sets every new word in a font of its own changes the look of the
-        line. <Control>Edit text</Control> uses the file’s own letters when it has them, and says beforehand when it
-        does not.
+        line. <Control>Edit text</Control> keeps the file’s own font when that font can draw every letter of the
+        retyped paragraph, and says beforehand when it cannot.
       </p>
     </Question>
     <Question question="What if a letter is missing from the font?">
       <p>
-        The paragraph says so beforehand and names the letters the file lacks. Those letters are set in a look-alike
-        font that comes with the extension. With <Control>Use my installed fonts</Control> turned on, your own copy of
-        the document’s font is used instead when it can be, and the bar names it.
+        The paragraph says so beforehand and names the letters the file lacks. Then every line set again (step 3) takes
+        a look-alike font that comes with the extension, the words you left alone included. In a paragraph that mixes
+        fonts, sizes or colours, only the words in the font, size and colour of the one with the missing letter move to
+        the look-alike. With <Control>Use my installed fonts</Control> turned on, your own copy of the document’s font
+        is used instead when it can be, and the bar names it.
       </p>
     </Question>
     <Question question="Can I edit a scanned PDF?">
