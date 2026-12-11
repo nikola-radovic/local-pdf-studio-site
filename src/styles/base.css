@@ -257,7 +257,7 @@ a:hover {
     color var(--transition-colour);
 }
 
-/* Below 360 px (at the default font size) the long phone label "Send this page to my computer" needs the room. */
+/* Below 22.5em (360 px at the default font size) a full-size button's sides narrow to 1rem: its label gets 8 px more room at the 16 px root, 10 px at the 20 px root. `.button-small`, later in this file, keeps its own. */
 @media (width < 22.5em) {
   .button {
     padding-inline: 1rem;

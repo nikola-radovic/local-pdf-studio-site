@@ -1,5 +1,5 @@
 /**
- * "Send this page to my computer" on a phone: the share sheet first, a copied
+ * "Send to my computer" on a phone: the share sheet first, a copied
  * link when there is none, and the address on screen when both fail. Every
  * click is counted with the page and the button's position.
  */

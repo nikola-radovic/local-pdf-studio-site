@@ -1,6 +1,6 @@
 /**
  * The install button's state comes from the browser's identification string:
- * a phone gets "Send this page to my computer", Firefox and Safari get the
+ * a phone gets "Send to my computer", Firefox and Safari get the
  * note that names the browsers it needs, and everything else, unknown
  * browsers included, gets the store button.
  */
@@ -24,7 +24,7 @@ describe('the install state', () => {
         if (installState({ ua }) !== 'phone') misses.push(`${entry.name} + ${token}`);
       }
     }
-    expect(misses, 'a phone must get "Send this page to my computer" before any browser rule applies').toEqual([]);
+    expect(misses, 'a phone must get "Send to my computer" before any browser rule applies').toEqual([]);
   });
 
   it('gives Firefox and Safari the note, and a Chromium browser that also says Safari the store button', () => {

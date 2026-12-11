@@ -50,7 +50,7 @@ export function storeClickAttributes(
   return clickAttributes('store-click', campaign, position);
 }
 
-/** Umami's `data-umami-event` attributes for a "Send this page to my computer" button. */
+/** Umami's `data-umami-event` attributes for a "Send to my computer" button. */
 export function sendPageClickAttributes(
   campaign: string,
   position: InstallPosition,

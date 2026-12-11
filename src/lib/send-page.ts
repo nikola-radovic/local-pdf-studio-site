@@ -1,5 +1,5 @@
 /**
- * "Send this page to my computer": the phone's share sheet first, the
+ * "Send to my computer": the phone's share sheet first, the
  * clipboard when there is none (or it fails), and the address itself when
  * both fail, for the person to copy.
  */

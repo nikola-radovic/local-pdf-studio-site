@@ -316,7 +316,10 @@ describe("the Redact page's install button", () => {
       );
 
       const send = install.querySelector('[data-state="phone"] button[type="button"]');
-      expect(text(send), 'a phone: send the page to a computer').toBe('Send this page to my computer');
+      expect(
+        text(send),
+        'a phone: a label on one line at 320 px at the 20 px root (212.4 px of 240 px measured); "Send this page to my computer" is 311.8 px and wraps',
+      ).toBe('Send to my computer');
       expect(send?.getAttribute('data-umami-event')).toBe('send-page-click');
       expect(attributes(send)).toEqual(counted);
       expect(install.querySelector('[data-state="phone"] [role="status"]'), 'where "Link copied" is said').not.toBeNull();

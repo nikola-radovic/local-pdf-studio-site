@@ -122,10 +122,12 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   own space is the whole gap above it. Only figure bands use the desk colour.
 - Corners: 2 px on sheets (paper), 8 px on screenshots and buttons. One shadow,
   only under sheets.
-- Buttons are 48 px tall (the header's small button, 40 px), with the label on
-  one line. Below 22.5em (360 px) their side padding narrows to 16 px, so "Send
-  this page to my computer" fits at 320 px. No movement except a 150 ms colour
-  change on hover and focus. The demo video plays on click.
+- Buttons are 48 px tall at the default font size (the header's small button,
+  40 px), and the label stays on one line at Chrome's Large font size too: the
+  phone's label is "Send to my computer" because "Send this page to my
+  computer" took two lines there below 392 px. Below 22.5em (360 px) their side padding narrows to 16 px. No movement
+  except a 150 ms colour change on hover and focus. The demo video plays on
+  click.
 
 "Phones" means below 48em (768 px at the default font size). Layout sizes are
 in rem too, so they keep their proportions at Chrome's Large font size.
@@ -187,12 +189,12 @@ These are rules. A change that breaks one is wrong, however good it looks.
 
 Header, footer, install button, document sheet, before-and-after pair, "In
 short" answer box, numbered step, limits list, question list, job row (home
-page), final install band, and "Send this page to my computer".
+page), final install band, and "Send to my computer".
 
 **The install button.** Label: "Add to Chrome, free". Under it: "Chrome on a
-computer. No account." On a phone the main button becomes "Send this page to my
-computer" (the phone's own share sheet, or copy the link), with the store link
-as plain text below. In Firefox or Safari the note reads "Needs Chrome on a
+computer. No account." On a phone the main button becomes "Send to my computer"
+(the phone's own share sheet, or copy the link), with the store link as plain
+text below. In Firefox or Safari the note reads "Needs Chrome on a
 computer."
 
 **The final install band.** Heading: "Free, and your PDFs stay on your
@@ -205,11 +207,12 @@ browser's identification string (`src/lib/install-state.ts`): a phone first,
 then Firefox or Safari, and the store button for everything else. With scripts
 off the store button shows. In Firefox or Safari the button stays and only the
 note under it changes. The header's small button is a store link in every
-state: the phone label does not fit beside the logo at 320 px.
+state: the phone label does not fit beside the logo at 320 px at Chrome's Large
+font size (two lines, 60 px).
 
 Built so far: the header, the footer, and the job page's parts in
-`src/components/`: the install button (`InstallButton`, with "Send this page to
-my computer"), the document sheet with its coral bracket (`DocumentSheet`), the
+`src/components/`: the install button (`InstallButton`, with "Send to my
+computer"), the document sheet with its coral bracket (`DocumentSheet`), the
 before-and-after pair (`BeforeAfter`), the cropped screenshot (`Screenshot`),
 the "In short" box (`InShort`), the numbered step (`Step`), the limits list
 (`LimitsList`), the question list (`Question`), the final install band
