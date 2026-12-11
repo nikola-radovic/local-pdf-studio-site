@@ -228,6 +228,27 @@ describe('the built Redact page', () => {
     }
   });
 
+  it('keeps every code address on one line in the 280 px column at 320 px with the 20 px root', () => {
+    // Measured in Chrome with a 20 px root (agent-browser 0.34.0, the built page, 11 December 2026):
+    // jordan.ellis@mail.example, 25 characters of the mono stack, is 300.6 px in body text
+    // (0.94 x 1.0625rem) and 247.6 px in a figure caption (0.94 x 0.875rem). The stack draws
+    // every character at one width, so a token's width is its length times that figure over 25.
+    const COLUMN = 280;
+    const perCharacter = { 'body text': 300.6 / 25, 'figure caption': 247.6 / 25 };
+    const codes = Array.from(page().querySelectorAll('main code'));
+    expect(codes.length, 'the top figure still quotes the searched address').toBeGreaterThan(0);
+    for (const code of codes) {
+      const place = code.closest('figcaption') ? 'figure caption' : 'body text';
+      for (const token of text(code).split(' ')) {
+        const width = Math.round(token.length * perCharacter[place] * 10) / 10;
+        expect(
+          width,
+          `"${token}" in ${place} is ${width} px at the 20 px root, wider than the ${COLUMN} px column at 320 px, so it breaks inside the address`,
+        ).toBeLessThanOrEqual(COLUMN);
+      }
+    }
+  });
+
   it("links and dates every sentence about Adobe Acrobat to Adobe's own page", () => {
     const doc = page();
     const whyNot = block(doc, 'why-not');
