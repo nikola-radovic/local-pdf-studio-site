@@ -14,9 +14,9 @@ export const PRODUCT_NAME = site.name;
  * Control names of the extension a page names in its text, and the menu
  * names of another product a page quotes for a step the reader takes there
  * (Excel's and Google Sheets' names for a CSV file). A name that is also an
- * ordinary word or verb (Redact, Save, Compare, Translate, Flatten,
+ * ordinary word or verb (Redact, Save, Translate, Flatten,
  * Everything, Verified, File, Download, Comma, Fit under, Choose a PDF,
- * Straighten, Greyscale, Clean up) is
+ * Straighten, Greyscale, Clean up, Export as, Images, Text) is
  * not listed, so a sentence that uses the word is not held; where it names
  * the control, bold it by hand.
  */
@@ -46,8 +46,8 @@ export const CONTROL_NAMES: readonly RegExp[] = [
   /Find and replace/,
   /Replace all/,
   /Use my installed fonts/,
-  /Export as text or images/,
-  /Page layout/,
+  /Booklet or N-up…?/,
+  /Compare with another PDF…?/,
   /Compress images/,
   /Save PDF/,
   /Greyscale photos/,

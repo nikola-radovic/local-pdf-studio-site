@@ -11,6 +11,7 @@ import { definition, site, taggedStoreUrl } from '../src/config/site.ts';
 import { formatDay } from '../src/lib/dates.ts';
 import { installState } from '../src/lib/install-state.ts';
 import { absoluteUrl, getPage, previewImagePath, relatedLivePages } from '../src/lib/registry.ts';
+import { CONTROL_NAMES } from '../src/lib/words.ts';
 import { USER_AGENTS } from './fixtures/user-agents.ts';
 import { parseHtml } from './lib/html.ts';
 import { DIST, ROOT } from './lib/paths.ts';
@@ -166,15 +167,48 @@ describe('the built Redact page', () => {
       ['some pages are saved as pictures', /saved as a picture/i],
       ['and the message names them', /message (after Save )?names/i],
       ['the file still shows how wide each removed stretch was', /how wide/i],
-      ['Export as text or images', /Export as text or images/i],
-      ['Page layout (README)', /Page layout/],
+      ['Export as (the README’s Export as Text or Images)', /Export as/],
+      ['its Images… and Text…', /Images…[\s\S]*Text…/],
+      ['Booklet or N-up… (the README’s Page layout)', /Booklet or N-up…/],
       ['Compare', /Compare/],
       ['Translate', /Translate/],
       ['text recognition', /text recognition/i],
       ['do not apply redactions yet', /do not apply redactions yet/i],
+      ['what they make still holds the text under the boxes', /text under the boxes/i],
     ];
     const missing = wanted.filter(([, pattern]) => !pattern.test(limits)).map(([name]) => name);
     expect(missing, 'every limit is stated in plain words').toEqual([]);
+  });
+
+  it('bolds in Limits only labels the extension shows, not the README’s words for its tools', () => {
+    const limits = block(page(), 'limits');
+    const names = Array.from(limits.querySelectorAll('strong[translate="no"]')).map((name) => text(name));
+    expect(
+      names,
+      'each bold name in Limits is a label in the extension 1.6.1: its Save menu shows Export as with Images…, Text… and Booklet or N-up…, and Document tools shows Compare with another PDF…, where the README writes "Export as Text or Images", "Page layout" and "Compare"',
+    ).toEqual(['Find personal data', 'Flatten', 'Everything', 'Export as', 'Images…', 'Text…', 'Booklet or N-up…', 'Compare with another PDF…', 'Translate', 'Redact']);
+    for (const readme of ['Export as text or images', 'Page layout'])
+      expect(
+        CONTROL_NAMES.filter((pattern) => pattern.test(readme)).map(String),
+        `CONTROL_NAMES holds "${readme}", the README's words for a tool, which no control in the extension shows`,
+      ).toEqual([]);
+    for (const label of ['Booklet or N-up…', 'Compare with another PDF…'])
+      expect(
+        CONTROL_NAMES.some((pattern) => pattern.test(label)),
+        `${label} is a control name a page uses, so CONTROL_NAMES holds it and the suite keeps it bold`,
+      ).toBe(true);
+    const item = Array.from(limits.querySelectorAll('li')).find((li) => /do not apply redactions yet/.test(text(li)));
+    expect(
+      text(item),
+      'the item reads with a space on each side of every bold name (Astro drops a source line break that sits next to a component)',
+    ).toBe(
+      'Under Export as in the Save menu, Images…, Text… and Booklet or N-up… do not apply redactions yet, nor do Compare with another PDF…, Translate and text recognition. What they make still holds the text under the boxes.',
+    );
+    const booklet = Array.from(item?.querySelectorAll('strong') ?? []).find((name) => text(name) === 'Booklet or N-up…');
+    expect(
+      booklet?.closest('.nowrap') ?? null,
+      'Booklet or N-up… is kept on one line: a browser breaks it after its hyphen ("N-" then "up…") on a narrow screen',
+    ).not.toBeNull();
   });
 
   it('asks the six questions of section 6, each answered in two to four sentences', () => {
