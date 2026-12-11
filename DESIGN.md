@@ -118,8 +118,10 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   columns. Below that both stack, so no text column falls under 60 characters
   a line.
 - Space between sections: 112 px on desktop, 72 px on phones, with a hairline,
-  not a coloured band. The footer's hairline counts as one: the last section's
-  own space is the whole gap above it. Only figure bands use the desk colour.
+  not a coloured band. The footer's hairline counts as one for the space above
+  it: the last section's own space is the whole gap above it. Below it the
+  footer keeps its own 3rem (48 px at the default font size) to its first
+  heading. Only figure bands use the desk colour.
 - Corners: 2 px on sheets (paper), 8 px on screenshots and buttons. One shadow,
   only under sheets.
 - Buttons are 48 px tall at the default font size (the header's small button,
