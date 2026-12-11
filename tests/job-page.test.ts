@@ -270,7 +270,7 @@ describe('the built Redact page', () => {
       ['card numbers', /card numbers/i],
       ['not names', /\bnames\b/i],
       ['not postal addresses', /postal addresses/i],
-      ['not ID numbers', /ID numbers/],
+      ['not identity numbers', /identity numbers/],
       ['so read the page yourself', /yourself/i],
       ['some pages are saved as pictures', /saved as a picture/i],
       ['and the message names them', /message (after Save )?names/i],

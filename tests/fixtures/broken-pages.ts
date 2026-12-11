@@ -402,6 +402,21 @@ export const brokenPages: BrokenPage[] = [
   },
   {
     rule: 'plain-words',
+    name: 'an acronym in neither list ("TIFF")',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>It saves each page as a TIFF picture.</p>')),
+  },
+  {
+    rule: 'plain-words',
+    name: 'a word with two capitals in neither list ("WebM")',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>It plays a WebM clip.</p>')),
+  },
+  {
+    rule: 'plain-words',
+    name: 'an acronym in neither list, joined to a word by a hyphen ("TIFF-only")',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>It reads TIFF-only scans.</p>')),
+  },
+  {
+    rule: 'plain-words',
     name: 'a developer\'s word ("worker file")',
     apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>The tab loaded a worker file.</p>')),
   },
@@ -564,6 +579,10 @@ export const passingPages: FixtureCase[] = [
           `<div data-verbatim><p>We don’t sell data. It’s really seamless. A worker file loads IBANs, 34,040 bytes to 29,176, 0 times. ${site.name} has a Find personal data button. ${FORTY_WORDS}</p></div>`,
         ),
       ),
+  },
+  {
+    name: 'an exempt name, and an exempt acronym joined to a word by a hyphen',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Turn off Wi-Fi and keep the PDF-ready copy.</p>')),
   },
   {
     name: 'possessives, an acronym spelled out, a range with both units, kept names',

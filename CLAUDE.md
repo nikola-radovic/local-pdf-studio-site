@@ -138,7 +138,11 @@ DECISIONS.md           One line per decision a run made
   An acronym is spelled out at its first use, before it in brackets or after
   it ("IBANs (international bank account numbers)"); the ones the pages use
   are `ACRONYMS` in `tests/lib/expectations.ts`, and a page that brings a new
-  one adds it there. No developer's words for what the extension does
+  one adds it there. A file-format name (PDF, PNG, JPEG, WebP, ZIP) is not
+  spelled out: it is the name people see on their files. It goes into
+  `EXEMPT_ACRONYMS` in the same file, with the units and the other names
+  kept as they are, each with its reason; a word with two capitals in a
+  page's text, on neither list, fails the suite. No developer's words for what the extension does
   ("worker", "API", "WebAssembly", "client-side", "endpoint", "payload"):
   "the extension loading one of its own files".
 - **One sentence defines the product the same way everywhere:** "Local PDF
@@ -258,7 +262,7 @@ pages in `tests/fixtures/broken-pages.ts` that prove it fails.
 | `script-budget` | over 10 KB of script on a page, gzip-compressed (the counter counts at its measured 4.2 KB) |
 | `banned-word` | a banned word in the text, title, descriptions or picture descriptions, or "really" outside a question heading |
 | `contraction` | a contraction in the text ("don't", "it's"); possessives pass |
-| `plain-words` | an acronym from `ACRONYMS` used before it is spelled out, or a developer's word ("worker", "API", "endpoint") |
+| `plain-words` | an acronym from `ACRONYMS` used before it is spelled out, a word with two capitals in neither `ACRONYMS` nor `EXEMPT_ACRONYMS`, or a developer's word ("worker", "API", "endpoint") |
 | `control-name` | the product's name outside a `translate="no"` element, or a control name from `CONTROL_NAMES` that is not in `<strong translate="no">` |
 | `repeated-words` | ten words in a row appear twice in the main text |
 | `sentence-length` | a sentence in the main text runs over 35 words |

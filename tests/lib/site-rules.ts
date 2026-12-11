@@ -24,7 +24,8 @@ export const RULES = {
   'script-budget': 'at most 10 KB of script per page, measured gzip-compressed',
   'banned-word': "no word from DESIGN.md's banned list in the text, and no \"really\" outside a question heading",
   contraction: 'no contractions in the text (decided once for every page)',
-  'plain-words': 'an acronym from the list is spelled out at its first use, and no developer word from the list appears',
+  'plain-words':
+    'an acronym from the list is spelled out at its first use, every other word with two capitals is on the exempt list, and no developer word from the list appears',
   'control-name': 'the product\'s name is kept from page translation, and each control name of the extension is bold and kept too',
   'repeated-words': 'no ten words in a row appear twice in a page\'s main text',
   'sentence-length': 'no sentence in the main text runs over the word limit',
@@ -80,6 +81,8 @@ export interface SiteRules {
   contractions: RegExp;
   /** Acronyms a page spells out at first use: "IBANs (international bank account numbers)", "Text recognition (OCR)". */
   acronyms: readonly { acronym: string; spelled: RegExp }[];
+  /** Words with two capitals or more that a page may use without spelling them out: "PDF", "MB". */
+  exemptAcronyms: readonly { acronym: string }[];
   /** A developer's words, which a page says in plain words instead. */
   developerWords: readonly RegExp[];
   productName: string;
@@ -164,6 +167,10 @@ function textOf(root: Element, skip: readonly string[]): string {
 const BLOCKS = 'p, li, h1, h2, h3, h4, h5, h6, figcaption, dt, dd, td, th, blockquote, summary, caption, legend';
 /** Text the word rules never read: code, and text copied word for word from another document. */
 const NOT_WORDS = 'script, style, template, code, kbd, samp, pre, [data-verbatim]';
+/** A word, with any parts joined to it by hyphens: "UTF-8", "Wi-Fi", "PDF-only". */
+const HYPHENATED_WORD = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu;
+/** Two capitals or more, as an acronym has: "PDF", "PDFs", "WebP", "ID". */
+const acronymShaped = (word: string): boolean => (word.match(/\p{Lu}/gu)?.length ?? 0) >= 2;
 
 /** The text of each block under `root`, in reading order, leaving out `skip` and what the word rules never read. */
 function blocksOf(root: Element, skip = ''): string[] {
@@ -641,6 +648,22 @@ export function checkSite(distDir: string, rules: SiteRules): Violation[] {
       const spelledAfter = new RegExp(`^\\s*\\(\\s*(?:${spelled.source})`, 'iu').test(after);
       if (!spelledBefore && !spelledAfter) {
         report('plain-words', file, `"${first[0]}" is used before it is spelled out: "...${reading.slice(Math.max(0, first.index - 40), first.index + 40)}..."`);
+      }
+    }
+    // A word with two capitals or more that neither list knows: the list above can check only what it holds.
+    const knownAcronyms = new Set([...rules.acronyms, ...rules.exemptAcronyms].map(({ acronym }) => acronym));
+    const known = (word: string): boolean => knownAcronyms.has(word) || (word.endsWith('s') && knownAcronyms.has(word.slice(0, -1)));
+    const unknownAcronyms = new Set<string>();
+    for (const block of bodyBlocks) {
+      for (const [word] of block.matchAll(HYPHENATED_WORD)) {
+        if (!acronymShaped(word) || known(word)) continue;
+        // "PDF-only" is a known acronym joined to a plain word; "Wi-Fi" has no such part and is read whole.
+        const parts = word.split('-').filter(acronymShaped);
+        for (const unknown of parts.length === 0 ? [word] : parts.filter((part) => !known(part))) {
+          if (unknownAcronyms.has(unknown)) continue;
+          unknownAcronyms.add(unknown);
+          report('plain-words', file, `"${unknown}" is in neither ACRONYMS nor EXEMPT_ACRONYMS, in "${block}"`);
+        }
       }
     }
     for (const word of rules.developerWords) {

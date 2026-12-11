@@ -474,7 +474,7 @@ describe('the built Remove personal information page', () => {
       ['personal data is found by its pattern', /by (?:its |their )?pattern/i],
       ['the four kinds it finds', /email addresses, phone numbers, IBANs and card numbers/],
       ['not every form of them', /not find every form/i],
-      ['names, postal addresses and ID numbers are not looked for', /names, postal addresses (?:and|or) ID numbers/i],
+      ['names, postal addresses and identity numbers are not looked for', /names, postal addresses (?:and|or) identity numbers/i],
       ['so read the page', /read the page/i],
       ['part of a found datum can stay outside its box, so look at the copy', /outside its (?:black )?box[^.]*look/i],
       ['details on a single page or picture are not listed', /single page or picture/i],

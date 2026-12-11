@@ -24,14 +24,33 @@ export const CONTRACTIONS =
 /**
  * Acronyms the pages use, each with the words that spell it out at its first
  * use, before it in brackets or after it. Add one here when a page first uses
- * it (IRCC and the like). UTF-8 spells out to nothing a reader knows, so its
- * words are the plain explanation the pages give it.
+ * it; a word with two capitals that is in neither this list nor
+ * EXEMPT_ACRONYMS fails plain-words. UTF-8 spells out to nothing a reader
+ * knows, so its words are the plain explanation the pages give it.
  */
 export const ACRONYMS = [
   { acronym: 'IBAN', spelled: /international bank account numbers?/ },
   { acronym: 'OCR', spelled: /text recognition|recogni[sz]e text/ },
   { acronym: 'CSV', spelled: /comma-separated values/ },
   { acronym: 'UTF-8', spelled: /a way of storing text for every alphabet/ },
+] as const;
+
+/** Words with two capitals or more that the pages use without spelling them out, each with the reason. */
+export const EXEMPT_ACRONYMS = [
+  { acronym: 'PDF', reason: 'the word people search for, on every page' },
+  { acronym: 'PNG', reason: 'a file-format name, as on the files people save (CLAUDE.md, Plain words)' },
+  { acronym: 'JPEG', reason: 'a file-format name, as on the files people save (CLAUDE.md, Plain words)' },
+  { acronym: 'WebP', reason: 'a file-format name, as on the files people save (CLAUDE.md, Plain words)' },
+  { acronym: 'ZIP', reason: 'a file-format name, as on the files people save (CLAUDE.md, Plain words)' },
+  { acronym: 'KB', reason: 'a unit, held by the figures rule' },
+  { acronym: 'MB', reason: 'a unit, held by the figures rule' },
+  { acronym: 'GB', reason: 'a unit, held by the figures rule' },
+  {
+    acronym: 'IRCC',
+    reason:
+      "spelled out in the Canada visa page's lead and held there by that page's own test; the registry headline uses it first (DECISIONS.md, 10 December 2026)",
+  },
+  { acronym: 'Wi-Fi', reason: 'a name, not an acronym: it stands for nothing' },
 ] as const;
 
 /** A developer's words for what the extension does; a page says it in plain words ("one of its own files"). */
@@ -78,6 +97,7 @@ export function siteRules(registry: readonly PageEntry[] = pages): SiteRules {
     fillerWords: FILLER_WORDS,
     contractions: CONTRACTIONS,
     acronyms: ACRONYMS,
+    exemptAcronyms: EXEMPT_ACRONYMS,
     developerWords: DEVELOPER_WORDS,
     productName: PRODUCT_NAME,
     controlNames: CONTROL_NAMES,
