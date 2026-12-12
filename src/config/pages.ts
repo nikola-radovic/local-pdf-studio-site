@@ -172,7 +172,7 @@ export const pages: readonly PageEntry[] = [
     label: 'Clean up a scan',
     title: 'Clean Up a Scanned PDF: Straighten Pages, Whiten Paper',
     description:
-      'Fix a crooked, grey or yellowed scan in Chrome: straighten the page, whiten the paper and make the text searchable. Free, offline, no account.',
+      'Straighten a crooked colour or grey scan in Chrome, whiten its yellowed paper and make its text searchable. Free, offline, no account.',
     headline: 'Clean up a scanned PDF: straighten the page and whiten the paper.',
     campaign: 'clean-scan',
     related: ['compress-visa-canada', 'edit-text'],

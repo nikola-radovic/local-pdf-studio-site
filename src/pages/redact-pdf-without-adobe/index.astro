@@ -96,7 +96,8 @@ const ADOBE_READ_ON = '2026-12-09';
       <p>
         Choose <Control>Redact</Control> (or press R) and drag a box over each thing to remove. Or click <Control
           >Find personal data…</Control
-        > in its options bar, untick anything to keep, then click <Control>Mark 6 for redaction</Control>.
+        > in its options bar, untick anything to keep, then click <Control>Mark 6 for redaction</Control>, whose
+        number counts the items still ticked.
       </p>
     </Step>
     <Step
@@ -108,15 +109,16 @@ const ADOBE_READ_ON = '2026-12-09';
       }}
     >
       <p>
-        What lay under each box is removed from the file. The rest of the page stays as it was, with its text
-        still searchable.
+        What lay under each box is removed from the file, and the text outside the boxes stays searchable (see
+        Questions for what else goes). Save removes a letter when a box touches the middle of its body, so a box that
+        only grazes the tops or tails of the next line’s letters leaves that line alone.
       </p>
     </Step>
     <Step number={4} heading="The saved file is read back and checked.">
       <p>
-        After writing the file, <ProductName /> reads it back and checks that no letter, picture detail, shape or
-        note is left under a box. A page that fails is saved again as a picture, and if the check still fails,
-        nothing is saved.
+        After writing the file, <ProductName /> reads it back and checks that no letter’s body, picture detail,
+        shape or note is left under a box. A page that fails is saved again as a picture, and if the check still
+        fails, nothing is saved.
       </p>
     </Step>
   </Fragment>
@@ -194,32 +196,37 @@ const ADOBE_READ_ON = '2026-12-09';
     <Question question="Can I do it without sending the file anywhere?">
       <p>
         Yes. <ProductName /> runs in Chrome on your own computer: the PDF is opened, not uploaded, and it works with
-        the internet off. During the Save in the pictures above, the only request was the extension loading one of its
-        own files.
+        the internet off. In the run above, the request log of the PDF’s tab showed nothing leaving the computer
+        during Save (see What you get). The log covers that tab only, not what the extension does in the background.
       </p>
     </Question>
     <Question question="Can it find every email and phone number?">
       <p>
-        No. It finds them by their pattern and misses some forms, such as a phone number with a letter right before
-        it (Tel030…) or some numbers broken across two lines. It does not look for names at all: to remove a name
-        everywhere, search for it (Ctrl+F, or Cmd+F on a Mac) and choose <Control>Redact all matches</Control>, which
-        boxes every match on every page. Look at the boxes before you save.
+        No: it finds them by their pattern and misses some forms, such as a phone number with a letter right before
+        it (Tel030…) or some numbers broken across two lines. It does not look for names at all: to remove a name,
+        search for it (Ctrl+F, or Cmd+F on a Mac) and choose <Control>Redact all matches</Control>, which boxes each
+        match it can read. It names what it leaves for you to box by hand, such as a match in vertical text, in a font
+        it cannot read or on a page it cannot read. Look at the boxes before you save: one run reads for at most a
+        minute and makes at most 5,000&nbsp;boxes.
       </p>
     </Question>
     <Question question="Does it work on a scanned page?">
       <p>
         Yes, for boxes you draw: the pixels under each box are painted black in the scan itself. <Control
           >Find personal data</Control
-        > reads the page’s text, so a scan with no text layer has nothing to find until you run <Control
+        > and <Control>Redact all matches</Control> read the page’s text, so a scan with no text layer has nothing to
+        find until you run <Control
           >Recognize text</Control
         > (OCR) on it.
       </p>
     </Question>
     <Question question="Is the rest of the page still searchable?">
       <p>
-        Yes, except on a page saved as a picture (see Limits). Only what lay under the boxes is removed, and the rest
-        of the page keeps its text, so it can still be searched. In the saved tenant reference, a search for “Jordan
-        Ellis” still finds it twice.
+        Yes, except on a page saved as a picture (see Limits). The text outside the boxes stays, so the page can still
+        be searched: in the saved tenant reference, a search for “Jordan Ellis” still finds it twice. A note a box
+        covers is removed, and a form field a box covers loses its value, its default value and the labels of its
+        choices everywhere it appears. The page’s thumbnail, and data another program stored privately on the page,
+        go too.
       </p>
     </Question>
   </Fragment>

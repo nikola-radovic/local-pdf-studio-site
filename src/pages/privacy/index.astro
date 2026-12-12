@@ -33,6 +33,12 @@ const page = getPage('privacy');
 const counterOn = counterScript() !== null;
 const [scriptHost, countHost] = site.counter.hosts;
 
+/**
+ * What the counter does, said in the present once it is on and as what it will
+ * do while it is off (DEPLOY.md, section 8, revisits the section when it goes on).
+ */
+const tense = (present: string, future: string): string => (counterOn ? present : future);
+
 /** Umami's documentation, and the day it was read. */
 const UMAMI = {
   faq: 'https://docs.umami.is/docs/faq',
@@ -83,8 +89,9 @@ const SENDING_READ_ON = '2026-12-11';
           )
         }
         <p>
-          For each page view, the counter records the address of the page, its title and the page you came from. It
-          also records your browser, operating system, kind of device, screen size and language, and an approximate
+          For each page view, the counter {tense('records', 'will record')} the address of the page, its title and the
+          page you came from. It {tense('also records', 'will also record')} your browser, operating system, kind of
+          device, screen size and language, and an approximate
           location: country, region and city. Umami’s <a href={UMAMI.metrics}>Metric definitions</a> list each of
           these; that page and Umami’s other pages linked below were read on <time datetime={UMAMI.readOn}
             >{formatDay(UMAMI.readOn)}</time
@@ -95,15 +102,18 @@ const SENDING_READ_ON = '2026-12-11';
           them on (<a href={UMAMI.configuration}>Tracker configuration</a>). This website does not.
         </p>
         <p>
-          It counts each click on a link or button to the Chrome Web Store, and on “Send to my computer”.
-          With each click, it records the page the link or button is on and where on the page it sits (<a
+          It {tense('counts', 'will count')} each click on a link or button to the Chrome Web Store, and on “Send to my
+          computer”. With each click, it {tense('records', 'will record')} the page the link or button is on and where
+          on the page it sits (<a
             href={UMAMI.events}>Track events</a
           >).
         </p>
         <p>
           The counter sets no cookie (<a href={UMAMI.faq}>Umami’s answers to common questions</a>). To tell visitors
-          apart without one, Umami makes an anonymous code from your internet address, the identification string your
-          browser sends and a value that changes every month (<a href={UMAMI.visitors}>Visitor identification</a>).
+          apart without one, Umami {tense('makes', 'will make')} an anonymous code from your internet address, the
+          identification string your browser sends and a value that changes every month (<a href={UMAMI.visitors}
+            >Visitor identification</a
+          >).
           Umami adds that this code is not a guarantee of absolute anonymity. It says it uses your internet address for
           that code and for the approximate location, and does not store it with the counts. It may still appear in
           the logs that Umami and its providers keep to run and secure the service.
@@ -113,8 +123,8 @@ const SENDING_READ_ON = '2026-12-11';
           no page asks another website for anything.
         </p>
         <p>
-          Nothing on this website changes what the extension does: the policy above holds as written, and the counter
-          counts visits to these pages only.
+          Nothing on this website changes what the extension does: the policy above holds as written, and the
+          counter {tense('counts', 'will count')} visits to these pages only.
         </p>
       </div>
     </div>
