@@ -4,6 +4,10 @@
  * heading; one or two sentences below (the default slot); and, when there is
  * one, a cropped screenshot of the control. Used inside an `<ol>`.
  *
+ * A screen reader hears the number in the heading, as "Step 4: ...", where
+ * heading navigation reaches it too, since the pages point back to steps by
+ * number; the drawn number is hidden from it, so it is not read twice.
+ *
  * The picture sits under the text, and beside it only from 75em, where the
  * container stops growing and the text side still holds the text column's
  * 60 to 70 characters a line. Below 48em the picture spans the step's whole width. A screenshot too wide to
@@ -34,7 +38,7 @@ const phone = screenshot?.phone;
 <li class:list={['step', { 'step-with-picture': screenshot }]} data-part="step">
   <p class="step-number" aria-hidden="true">{number}</p>
   <div class="step-text">
-    <h3><Words text={heading} /></h3>
+    <h3><span class="visually-hidden">Step {number}: </span><Words text={heading} /></h3>
     <div class="step-body" data-part="step-body"><slot /></div>
   </div>
   {
