@@ -171,6 +171,13 @@ DECISIONS.md           One line per decision a run made
   `src/lib/words.ts`, and `**Redact**` marks a short one by hand). The
   product's name is written with `<ProductName />`. A new control name goes
   into `CONTROL_NAMES`, so the suite catches it unmarked.
+- **Code and keyboard text is kept from page translation too:** a `<code>`
+  or `<kbd>` (a file name, an address, a value the reader types, a menu path
+  of the extension's) carries `translate="no"`, so a translated
+  page still shows what to type and find; `src/lib/policy.ts` marks the
+  policy's. A menu path of Chrome's own is left to translation, as Chrome
+  shows its settings in the language it is set to: `TRANSLATED_CODE` in
+  `tests/lib/expectations.ts`.
 - **Copied text is exempt.** Text copied word for word from another document
   (the privacy page copies the extension's policy) goes inside an element with
   `data-verbatim`. None of the word rules above reads it, nor do the suite's
@@ -264,6 +271,7 @@ pages in `tests/fixtures/broken-pages.ts` that prove it fails.
 | `contraction` | a contraction in the text ("don't", "it's"); possessives pass |
 | `plain-words` | an acronym from `ACRONYMS` used before it is spelled out, a word with two capitals in neither `ACRONYMS` nor `EXEMPT_ACRONYMS`, or a developer's word ("worker", "API", "endpoint") |
 | `control-name` | the product's name outside a `translate="no"` element, or a control name from `CONTROL_NAMES` that is not in `<strong translate="no">` |
+| `code-text` | a `code`, `kbd`, `samp` or `pre` element outside a `translate="no"` element, copied text included, unless its whole text is on `TRANSLATED_CODE` |
 | `repeated-words` | ten words in a row appear twice in the main text |
 | `sentence-length` | a sentence in the main text runs over 35 words |
 | `figures` | a range without its unit on the second figure, a figure and unit joined by an ordinary space, or a count of zero written as "0 times" |

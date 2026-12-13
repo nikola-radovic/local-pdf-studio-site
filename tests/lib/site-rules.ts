@@ -27,6 +27,7 @@ export const RULES = {
   'plain-words':
     'an acronym from the list is spelled out at its first use, every other word with two capitals is on the exempt list, and no developer word from the list appears',
   'control-name': 'the product\'s name is kept from page translation, and each control name of the extension is bold and kept too',
+  'code-text': "code and keyboard text is kept from page translation, except a menu path of Chrome's own on the list",
   'repeated-words': 'no ten words in a row appear twice in a page\'s main text',
   'sentence-length': 'no sentence in the main text runs over the word limit',
   figures: 'a range carries its unit on both figures, a figure keeps its unit on its line, and a count of zero is not written as 0',
@@ -87,6 +88,8 @@ export interface SiteRules {
   developerWords: readonly RegExp[];
   productName: string;
   controlNames: readonly RegExp[];
+  /** Code or keyboard text a page leaves open to page translation, by its whole text: a menu path of Chrome's own. */
+  translatedCode: readonly { text: string }[];
   /** How many words in a row may not appear twice on one page. */
   repeatedRun: number;
   maxSentenceWords: number;
@@ -167,6 +170,8 @@ function textOf(root: Element, skip: readonly string[]): string {
 const BLOCKS = 'p, li, h1, h2, h3, h4, h5, h6, figcaption, dt, dd, td, th, blockquote, summary, caption, legend';
 /** Text the word rules never read: code, and text copied word for word from another document. */
 const NOT_WORDS = 'script, style, template, code, kbd, samp, pre, [data-verbatim]';
+/** Code, what a reader types and what a program shows: the words read as they are written, in any language. */
+const CODE_TEXT = 'code, kbd, samp, pre';
 /** A word, with any parts joined to it by hyphens: "UTF-8", "Wi-Fi", "PDF-only". */
 const HYPHENATED_WORD = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu;
 /** Two capitals or more, as an acronym has: "PDF", "PDFs", "WebP", "ID". */
@@ -687,6 +692,19 @@ export function checkSite(distDir: string, rules: SiteRules): Violation[] {
           }
         }
       }
+    }
+
+    // code-text: copied text included, since the attribute changes no word of it
+    const translated = new Set(rules.translatedCode.map(({ text }) => text));
+    for (const element of Array.from(doc.body.querySelectorAll(CODE_TEXT))) {
+      const text = (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (kept(element) || translated.has(text)) continue;
+      const tag = element.tagName.toLowerCase();
+      report(
+        'code-text',
+        file,
+        `<${tag}>${text}</${tag}> is open to page translation: neither it nor a block around it carries translate="no", so a translated page would show the reader other words than the ones to type or find`,
+      );
     }
 
     // repeated-words

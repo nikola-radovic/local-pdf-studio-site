@@ -73,8 +73,8 @@ const SENDING_READ_ON = '2026-12-11';
           counterOn ? (
             <p>
               This website counts its visits with Umami Cloud, a page counter. Each page loads the counter’s script
-              from <code class="nowrap">{scriptHost}</code>, and the script sends each count to{' '}
-              <code class="nowrap">{countHost}</code> (<a href={site.counter.scriptUrl}>Umami’s script</a>, read on <time
+              from <code class="nowrap" translate="no">{scriptHost}</code>, and the script sends each count to{' '}
+              <code class="nowrap" translate="no">{countHost}</code> (<a href={site.counter.scriptUrl}>Umami’s script</a>, read on <time
                 datetime={SENDING_READ_ON}>{formatDay(SENDING_READ_ON)}</time
               >).
             </p>

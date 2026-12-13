@@ -114,7 +114,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
       }
     </div>
     <figcaption class="caption">
-      Three tenants in <code>tenants.csv</code>, and the fields of the key receipt each row filled. Row 3’s Parking fob cell is blank, so its box stays unticked.
+      Three tenants in <code translate="no">tenants.csv</code>, and the fields of the key receipt each row filled. Row 3’s Parking fob cell is blank, so its box stays unticked.
     </figcaption>
   </figure>
 
@@ -167,7 +167,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
       }}
     >
       <p>
-        Each row is saved there as its own filled PDF, and no file is replaced: a name already taken gets a number, as in <code class="nowrap">name (1).pdf</code>.
+        Each row is saved there as its own filled PDF, and no file is replaced: a name already taken gets a number, as in <code class="nowrap" translate="no">name (1).pdf</code>.
       </p>
     </Step>
     <Step number={5} heading="Get one filled PDF for each row.">
@@ -179,19 +179,19 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
 
   <Fragment slot="what-you-get">
     <p>
-      The key receipt in the pictures has five fields, and the list’s column names are the field names, so every field had its column chosen when both files were open. The run gave three files, <code class="nowrap">key-receipt row 2.pdf</code> to <code class="nowrap">key-receipt row 4.pdf</code>, each holding its own row’s values.
+      The key receipt in the pictures has five fields, and the list’s column names are the field names, so every field had its column chosen when both files were open. The run gave three files, <code class="nowrap" translate="no">key-receipt row 2.pdf</code> to <code class="nowrap" translate="no">key-receipt row 4.pdf</code>, each holding its own row’s values.
     </p>
     <p>
       Each filled copy is still a form: four text fields and one check box, as in the blank receipt. The blank form was 3,297&nbsp;bytes, and the copies are 3,902&nbsp;bytes, 3,910&nbsp;bytes and 3,901&nbsp;bytes.
     </p>
     <p>
-      Rows 2 and 4 read <code>Yes</code> under Parking fob, so their boxes are ticked. Row 3 left that cell blank, and its box stays unticked.
+      Rows 2 and 4 read <code translate="no">Yes</code> under Parking fob, so their boxes are ticked. Row 3 left that cell blank, and its box stays unticked.
     </p>
   </Fragment>
 
   <LimitsList slot="limits">
     <li>
-      It reads a CSV file, not an Excel workbook (<code>.xlsx</code>), so save the list as CSV first (step 1).
+      It reads a CSV file, not an Excel workbook (<code translate="no">.xlsx</code>), so save the list as CSV first (step 1).
     </li>
     <li>
       A CSV that is not <span class="nowrap">UTF-8</span> is refused, with a message to save it as CSV <span class="nowrap">UTF-8</span>.
@@ -206,7 +206,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
       A column is chosen for a field by itself only when its name is exactly the field’s name, with the same capitals and spaces. Pick any other by hand.
     </li>
     <li>
-      A check box, a radio button or a list takes a cell only when it reads exactly as the form names the choice, such as <code>Yes</code> for a check box whose value is Yes. A cell reading <code>yes</code>, <code>TRUE</code>, <code>x</code> or <code>1</code> leaves that field as the form has it, and the row’s result names the field.
+      A check box, a radio button or a list takes a cell only when it reads exactly as the form names the choice, such as <code translate="no">Yes</code> for a check box whose value is Yes. A cell reading <code translate="no">yes</code>, <code translate="no">TRUE</code>, <code translate="no">x</code> or <code translate="no">1</code> leaves that field as the form has it, and the row’s result names the field.
     </li>
     <li>
       Letters outside Western European alphabets, such as Ć, č or Cyrillic, are kept in the field’s value but show as “?” on the page, and the row’s result says so.

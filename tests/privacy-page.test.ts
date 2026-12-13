@@ -19,6 +19,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { site } from '../src/config/site.ts';
 import { policySource } from '../src/policy/source.ts';
 import { getPage } from '../src/lib/registry.ts';
+import { TRANSLATED_CODE } from './lib/expectations.ts';
 import { parseHtml } from './lib/html.ts';
 import { DIST, ROOT } from './lib/paths.ts';
 
@@ -295,6 +296,35 @@ describe('privacy page: markup that keeps the words', () => {
     ).toEqual([]);
   });
 
+  it('keeps the policy’s code and the extension’s menu paths from page translation, and leaves Chrome’s own path to it', () => {
+    const block = copy();
+    expect(block).not.toBeNull();
+    const chromeOwn: readonly string[] = TRANSLATED_CODE.map(({ text }) => text);
+    const elements = block ? Array.from(block.querySelectorAll('code, kbd')) : [];
+    expect(elements.length, 'the copy’s code and keyboard text').toBeGreaterThan(0);
+    const wrong: string[] = [];
+    for (const element of elements) {
+      const text = collapse(element.textContent);
+      const open = element.closest('[translate]')?.getAttribute('translate') !== 'no';
+      const own = chromeOwn.includes(text);
+      if (open && !own) {
+        wrong.push(
+          `<${element.localName}>${text} is open to page translation: a translated page would rename a code name, ` +
+            'or a menu path of the extension, whose menus are in English only',
+        );
+      }
+      if (!open && own) {
+        wrong.push(
+          `<${element.localName}>${text} is kept from page translation, but it is Chrome’s own menu path, ` +
+            'which Chrome shows in the language Chrome is set to',
+        );
+      }
+    }
+    expect(wrong).toEqual([]);
+    const chromePaths = elements.filter((element) => element.localName === 'kbd' && chromeOwn.includes(collapse(element.textContent)));
+    expect(chromePaths.length, 'Chrome’s own menu path, in keyboard text').toBe(1);
+  });
+
   it('puts the table in a scroll box a keyboard can reach, so it never widens the page', () => {
     const table = copy()?.querySelector('table');
     expect(table, 'section 2’s table').toBeTruthy();
@@ -438,6 +468,42 @@ describe('privacy page with the counter on', () => {
     expect(text, 'the section, rendered').not.toBe('');
     expect(text).not.toMatch(/not switched on/iu);
     for (const host of real.site.counter.hosts) expect(text, `names ${host}`).toContain(host);
+  });
+
+  it('keeps the counter’s two hosts from page translation', async () => {
+    vi.resetModules();
+    const real = await vi.importActual<SiteModule>('../src/config/site.ts');
+    vi.doMock('../src/config/site.ts', () => ({
+      ...real,
+      site: {
+        ...real.site,
+        counter: {
+          ...real.site.counter,
+          websiteId: '00000000-0000-4000-8000-000000000000',
+        },
+      },
+    }));
+    const modules = import.meta.glob('../src/pages/privacy/index.astro');
+    const load = modules['../src/pages/privacy/index.astro'];
+    expect(load, 'src/pages/privacy/index.astro exists').toBeTruthy();
+    if (!load) return;
+    const { default: Page } = (await load()) as {
+      default: Parameters<AstroContainer['renderToString']>[0];
+    };
+    const container = await AstroContainer.create();
+    const rendered = parseHtml(await container.renderToString(Page));
+    const section = rendered.querySelector('main h2#this-website')?.closest('section');
+    const codes = Array.from(section?.querySelectorAll('code') ?? []);
+    expect(
+      codes.map((code) => collapse(code.textContent)),
+      'the counter’s two hosts, each in code',
+    ).toEqual([...real.site.counter.hosts]);
+    for (const code of codes) {
+      expect(
+        code.closest('[translate]')?.getAttribute('translate'),
+        `${collapse(code.textContent)} is open to page translation, which would rewrite the host a reader looks for`,
+      ).toBe('no');
+    }
   });
 });
 

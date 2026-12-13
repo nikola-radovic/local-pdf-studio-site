@@ -92,7 +92,10 @@ sizes.
   redaction**) are set in bold, as the extension's own buttons read, through
   `Control` or `Words`. They and the product's name (`ProductName`) carry
   `translate="no"`, so a translated page still names the buttons the
-  extension shows: its menus are in English only.
+  extension shows: its menus are in English only. Code and keyboard text (a
+  file name, a value to type, the extension's menu paths) carries it too; a
+  menu path of Chrome's own does not, as Chrome shows its settings in the
+  language it is set to.
 
 Each font file is cut down to the characters English needs: Google Fonts'
 "latin" set plus the letters of the maker's name (ć, č, đ, š, ž). Newsreader

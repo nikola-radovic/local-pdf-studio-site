@@ -44,6 +44,13 @@ const MENU_PATHS = [
   'Settings → Editor',
 ];
 
+/**
+ * The menu paths of Chrome's own, left open to page translation: Chrome shows its settings in the
+ * language Chrome is set to. Every other path is the extension's, kept from translation, as its
+ * menus are in English only.
+ */
+const CHROME_MENU_PATHS = new Set(['Chrome settings → AI → On-device AI']);
+
 /** How many places the policy names its published address: the "Published at:" line and section 9. */
 const PUBLISHED_AT_LINKS = 2;
 
@@ -136,11 +143,13 @@ function moveAddress(html: string, oldAddress: string, address: string): string 
   return moved;
 }
 
-/** Sets each menu path as keyboard text; an arrow left outside one throws. */
+/** Sets each menu path as keyboard text, the extension's kept from page translation; an arrow left outside one throws. */
 function markMenuPaths(html: string): string {
   const path = new RegExp(MENU_PATHS.map(escapeRegExp).join('|'), 'gu');
-  const marked = mapText(html, (text) => text.replace(path, (match) => `<kbd>${match}</kbd>`));
-  const outside = marked.replace(/<kbd>[\s\S]*?<\/kbd>/g, '');
+  const kbd = (match: string): string =>
+    CHROME_MENU_PATHS.has(match) ? `<kbd>${match}</kbd>` : `<kbd translate="no">${match}</kbd>`;
+  const marked = mapText(html, (text) => text.replace(path, kbd));
+  const outside = marked.replace(/<kbd\b[^>]*>[\s\S]*?<\/kbd>/g, '');
   if (outside.split(/<[^>]*>/).some((text) => text.includes('→'))) {
     throw new Error('policyHtml: an arrow outside a known menu path; add the path to MENU_PATHS.');
   }
@@ -181,13 +190,25 @@ function breakCodeNames(html: string): string {
   );
 }
 
-/** The policy's HTML for the page: anchors, address, menu paths, the table's scroll box, code names' breaks. */
+/**
+ * Keeps each code span from page translation: a permission, an address or a file name reads as
+ * Chrome and the extension write it, in any language. It runs last, as `keepUnits` and
+ * `breakCodeNames` match a bare `<code>`.
+ */
+function keepCode(html: string): string {
+  return html.replace(/<code(?=[\s>])/g, '<code translate="no"');
+}
+
+/**
+ * The policy's HTML for the page: anchors, address, menu paths, the table's scroll box, code names'
+ * breaks, and code kept from page translation.
+ */
 export function policyHtml(compiled: string, options: PolicyOptions): string {
   const titled = dropTitle(compiled, options.title);
   const anchored = setAnchors(titled);
   const moved = moveAddress(anchored, options.oldAddress, options.address);
   const marked = markMenuPaths(moved);
-  return breakCodeNames(keepUnits(scrollTables(marked)));
+  return keepCode(breakCodeNames(keepUnits(scrollTables(marked))));
 }
 
 /**

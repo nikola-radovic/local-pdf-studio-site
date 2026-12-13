@@ -63,6 +63,18 @@ export const DEVELOPER_WORDS: readonly RegExp[] = [
   /\bpayloads?\b/i,
 ];
 
+/**
+ * Code or keyboard text a page leaves open to page translation, by its whole text, each with the
+ * reason. Every other `code`, `kbd`, `samp` and `pre` carries `translate="no"`: a file name, an address
+ * or a value the reader types, and the extension's menu paths, as its menus are in English only.
+ */
+export const TRANSLATED_CODE = [
+  {
+    text: 'Chrome settings → AI → On-device AI',
+    reason: "a menu path of Chrome's own, in the copied policy: Chrome shows its settings in the language Chrome is set to",
+  },
+] as const;
+
 export function siteRules(registry: readonly PageEntry[] = pages): SiteRules {
   return {
     origin: site.url,
@@ -101,6 +113,7 @@ export function siteRules(registry: readonly PageEntry[] = pages): SiteRules {
     developerWords: DEVELOPER_WORDS,
     productName: PRODUCT_NAME,
     controlNames: CONTROL_NAMES,
+    translatedCode: TRANSLATED_CODE,
     repeatedRun: 10,
     maxSentenceWords: 35,
     units: [

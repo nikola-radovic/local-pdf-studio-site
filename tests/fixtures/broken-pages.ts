@@ -436,6 +436,26 @@ export const brokenPages: BrokenPage[] = [
     apply: (s) => s.editPage(HOME, (doc) => append(doc, `<p>Open it in ${site.name} on the computer.</p>`)),
   },
   {
+    rule: 'code-text',
+    name: 'a value to type, in code open to translation',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Type <code>Yes</code> in the cell.</p>')),
+  },
+  {
+    rule: 'code-text',
+    name: "a menu path of the extension's, in keyboard text open to translation",
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Open <kbd>Settings → Editor</kbd> in the extension.</p>')),
+  },
+  {
+    rule: 'code-text',
+    name: 'code in copied text, open to translation',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p data-verbatim>It is kept in <code>localStorage</code> on the computer.</p>')),
+  },
+  {
+    rule: 'code-text',
+    name: 'code that asks for translation inside a block kept from it',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p translate="no">Type <code translate="yes">Yes</code> in the cell.</p>')),
+  },
+  {
     rule: 'repeated-words',
     name: 'a paragraph of the page repeated further down',
     apply: (s) =>
@@ -530,6 +550,21 @@ export const passingPages: FixtureCase[] = [
   {
     name: "a second store button with the page's campaign tag",
     apply: (s) => s.editPage(HOME, (doc) => append(doc, `<a class="button" href="${taggedStoreUrl('home')}">Add to Chrome, free</a>`)),
+  },
+  {
+    name: 'code and keyboard text kept from translation',
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(doc, '<p>Type <code translate="no">Yes</code> or open <kbd translate="no">Settings → Editor</kbd>.</p>'),
+      ),
+  },
+  {
+    name: 'code inside a block kept from translation',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p translate="no">Type <code>Yes</code> in the cell.</p>')),
+  },
+  {
+    name: "a menu path of Chrome's own, in keyboard text open to translation",
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Open <kbd>Chrome settings → AI → On-device AI</kbd> in Chrome.</p>')),
   },
   {
     name: 'a described picture with fixed dimensions',
