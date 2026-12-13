@@ -71,8 +71,8 @@ const ADOBE_READ_ON = '2026-12-09';
     slot="in-short"
     steps={[
       'Open the PDF in Local PDF Studio, a free Chrome extension.',
-      'Choose **Redact** and box what must go, or let Find personal data box the email addresses, phone numbers, IBANs (international bank account numbers) and card numbers it finds.',
-      'Save: what lay under the boxes is removed from the file.',
+      'Choose **Redact** and box what must go, or let Find personal data box email addresses, phone numbers, IBANs (international bank account numbers) and card numbers it finds.',
+      'Click Save PDF: what the boxes covered is removed from the file.',
       'Search the saved file for a removed word: no matches.',
     ]}
   />
@@ -102,7 +102,7 @@ const ADOBE_READ_ON = '2026-12-09';
     </Step>
     <Step
       number={3}
-      heading="Save the PDF."
+      heading="Click Save PDF."
       screenshot={{
         src: savedMessage,
         alt: 'The message after Save: Saved tenant-ref.pdf, 6 areas redacted; nothing under them can be copied or searched.',
@@ -114,11 +114,10 @@ const ADOBE_READ_ON = '2026-12-09';
         only grazes the tops or tails of the next line’s letters leaves that line alone.
       </p>
     </Step>
-    <Step number={4} heading="The saved file is read back and checked.">
+    <Step number={4} heading="Local PDF Studio reads the saved file back and checks it.">
       <p>
-        After writing the file, <ProductName /> reads it back and checks that no letter’s body, picture detail,
-        shape or note is left under a box. A page that fails is saved again as a picture, and if the check still
-        fails, nothing is saved.
+        The check makes sure that no letter’s body, picture detail, shape or note is left under a box. A page that fails is
+        saved again as a picture, and if the check still fails, nothing is saved.
       </p>
     </Step>
   </Fragment>
@@ -146,8 +145,9 @@ const ADOBE_READ_ON = '2026-12-09';
       yourself and draw a box over anything else.
     </li>
     <li>
-      When a page cannot be cut exactly, it is saved as a picture instead, and the message after Save names it. A
-      file too large or unusual to clean in time is saved with every page as a picture, and the message says so.
+      When what lies under a box cannot be removed exactly, that page is saved as a picture instead, and the message
+      after Save names it. Before writing, Save also clears out of the file whatever its pages do not draw. A file too
+      large or unusual for that to finish in time is saved with every page as a picture, and the message says so.
     </li>
     <li>
       The saved file still shows how wide each removed stretch of text was. Where that alone could give a name away,
@@ -168,12 +168,12 @@ const ADOBE_READ_ON = '2026-12-09';
   <Fragment slot="why-not">
     <p>
       A black rectangle drawn as a comment or a shape only covers the words on screen. They are still in the file,
-      where a search finds them and a copy picks them up. Redaction removes them, which is what Save does under each
-      Redact box.
+      where a search finds them and a copy picks them up.
     </p>
     <p>
-      Adobe’s plan comparison lists “Redact sensitive information from PDFs” among the tools Acrobat Pro adds to
-      Acrobat Standard (<a href={ADOBE_PLANS}>Compare Adobe Acrobat plans</a>, read on <time datetime={ADOBE_READ_ON}
+      Removing them is redaction, which is what Save does under each <Control>Redact</Control> box. Adobe’s plan
+      comparison lists it, as “Redact sensitive information from PDFs”, among the tools Acrobat Pro adds to Acrobat
+      Standard (<a href={ADOBE_PLANS}>Compare Adobe Acrobat plans</a>, read on <time datetime={ADOBE_READ_ON}
         >9 December 2026</time
       >).
     </p>
@@ -182,8 +182,8 @@ const ADOBE_READ_ON = '2026-12-09';
   <Fragment slot="questions">
     <Question question="Is a black box over the text enough?">
       <p>
-        Not when the box is only drawn on top: the words stay in the file under it, and a search or a copy finds
-        them. A Redact box in <ProductName /> is different, because Save removes what lies under it from the file.
+        Not when the box is only drawn on top: the section above says why. A <Control>Redact</Control> box is
+        different, because Save removes what lies under it (step 3).
       </p>
     </Question>
     <Question question="How do I know it is really gone?">
@@ -223,7 +223,7 @@ const ADOBE_READ_ON = '2026-12-09';
     <Question question="Is the rest of the page still searchable?">
       <p>
         Yes, except on a page saved as a picture (see Limits). The text outside the boxes stays, so the page can still
-        be searched: in the saved tenant reference, a search for “Jordan Ellis” still finds it twice. A note a box
+        be searched (see What you get). A note a box
         covers is removed, and a form field a box covers loses its value, its default value and the labels of its
         choices everywhere it appears. The page’s thumbnail, and data another program stored privately on the page,
         go too.

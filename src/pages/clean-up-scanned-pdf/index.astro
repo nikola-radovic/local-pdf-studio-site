@@ -91,7 +91,7 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
         },
       }}
     >
-      <p><Control>Straighten</Control> turns a crooked page level, <Control>Whiten paper</Control> turns grey or yellowed paper white, and <Control>Greyscale</Control> takes out the colour. Each box is off until you tick it, and is remembered for the next run.</p>
+      <p>In the dialog’s <Control>Clean up</Control> row, <Control>Straighten</Control> turns a crooked page level, <Control>Whiten paper</Control> turns grey or yellowed paper white, and <Control>Greyscale</Control> takes out the colour. Each box is off until you tick it, and is remembered for the next run.</p>
     </Step>
     <Step
       number={4}
@@ -101,7 +101,7 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
         alt: `The dialog after the run: Recognized text on 1${NBSP}page, 136${NBSP}words. Search, select and copy it now. Save to keep the text layer in the file. Cleaned 1 scanned page.`,
       }}
     >
-      <p>The button names how many pages it will read, and the notice took about 3&nbsp;seconds. Then the dialog read “Recognized text on 1&nbsp;page · 136&nbsp;words” and “Cleaned 1&nbsp;scanned page”.</p>
+      <p>The button names how many pages it will read. The notice took about 3&nbsp;seconds, and then the dialog read “Recognized text on 1&nbsp;page · 136&nbsp;words” and “Cleaned 1&nbsp;scanned page”.</p>
     </Step>
     <Step
       number={5}
@@ -120,16 +120,16 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
   </Fragment>
 
   <Fragment slot="what-you-get">
-    <p>The notice in the pictures above is a one-page scan at 200&nbsp;dots&nbsp;per&nbsp;inch, on grey paper turned 2&nbsp;degrees, with a scanner’s shadow along its left edge. With <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked, the run took about 3&nbsp;seconds.</p>
+    <p>The notice in the pictures above is a one-page scan at 200&nbsp;dots&nbsp;per&nbsp;inch, on grey paper turned 2&nbsp;degrees, with a scanner’s shadow along its left edge. It was run with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked.</p>
     <p>The page came out level on white paper, and the shadow stayed as a faint grey band along the left edge, now slanted. Text recognition found 136&nbsp;words, the same words in the same order as the notice’s own text.</p>
     <p>Saved with its new text layer, the file went from 241,781&nbsp;bytes to 184,071&nbsp;bytes. While it saved, the browser tab made no request.</p>
   </Fragment>
 
   <LimitsList slot="limits">
-    <li><Control>Clean up</Control> works on a plain colour or grey scan: one scanned picture that covers at least half the page, with no other picture over it and nothing drawn beside it. The page must show its whole sheet, with no crop saved in the file, and the file must have no layers. Any other page with no text, or a scan stored in a way it cannot redraw, is still recognized but left as it was; the message after the run counts them.</li>
+    <li><Control>Clean up</Control> works on a plain colour or grey scan: one scanned picture that covers at least half the page, with no other picture over it and nothing drawn beside it. The page must show its whole sheet, with no crop saved in the file, and the file must have no layers. Other pages with no text, and scans stored in a way <Control>Clean up</Control> cannot redraw, are still recognized but left as they were; the message after the run counts them.</li>
     <li>A black-and-white scan, such as a fax, is left as it is: it is never redrawn, so it is not straightened or whitened. Its text is still recognized.</li>
     <li>A page scanned at under 100&nbsp;dots&nbsp;per&nbsp;inch, across or down the page, is left as it was.</li>
-    <li>A page that carries notes, marks, a crop or form fields is cleaned but not straightened, so they stay on what they mark. With only <Control>Straighten</Control> ticked, such a page is left as it was.</li>
+    <li>A page that carries notes, marks, a crop or form fields is cleaned but not straightened, so the scan does not turn under them. With only <Control>Straighten</Control> ticked, such a page is left as it was.</li>
     <li><Control>Whiten paper</Control> also lightens a photo on the page. Anything else drawn on a cleaned page, such as a highlight saved into it, becomes part of the cleaned picture.</li>
     <li><Control>Straighten</Control> turns a page tilted by up to 15&nbsp;degrees. A page tilted by less than 0.1&nbsp;degrees, or with no clear lines of text, is not turned.</li>
     <li>A page that already has text is skipped: it is not cleaned, and its text is not recognized again.</li>
@@ -154,7 +154,7 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
       <p>Yes. Text recognition adds an invisible text layer over the scan that you can search, select and copy, and <Control>Save PDF</Control> keeps that layer in the file. It reads the seven languages listed under Limits.</p>
     </Question>
     <Question question="Does it work on photos from a phone?">
-      <p>Yes, once the photo is a page of a PDF: a photo on a white page, as <Control>Photos to PDF</Control> makes it, counts as a scan. Only the photo’s own rectangle is cleaned, so its white margins stay, and it is turned within its own frame. Turn a sideways photo upright first, since it reads best that way.</p>
+      <p>Yes, once the photo is a page of a PDF: a photo on a white page, as <Control>Photos to PDF</Control> makes it, counts as a scan. Only the photo’s own rectangle is cleaned, so its white margins stay, and it is turned within its own frame. Turn a sideways photo upright first (see Limits).</p>
     </Question>
     <Question question="Will the file get smaller?">
       <p>For the notice above, it got smaller: from 241,781&nbsp;bytes to 184,071&nbsp;bytes, with the text layer and its font added. The cleaned scan is stored in 160,978&nbsp;bytes, where the original took 240,847&nbsp;bytes. Without a <Control>Clean up</Control> tick the scan stays as it was, and the text layer and its font are added to the file.</p>

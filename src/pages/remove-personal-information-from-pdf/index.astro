@@ -47,8 +47,8 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
   whyNotHeading="Why not just delete the author’s name from the properties?"
 >
   <p slot="lead">
-    Save a clean copy of the PDF without its properties, such as the author’s name, or the text hidden under a black
-    box. Nothing is uploaded.
+    Save a clean copy of the PDF without its properties, such as the author’s name, and without the text hidden under
+    a black box. Nothing is uploaded.
   </p>
 
   <figure slot="figure" class="check-and-clean" data-part="check-and-clean">
@@ -98,7 +98,8 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
     </Step>
     <Step number={2} heading="In Document tools, choose Check before sharing.">
       <p>
-        The menu shows a count beside it: 7 on the proposal, none on its clean copy. Under its title the list says “Read on
+        Beside it, the menu counts the properties, attached files, scripts and metadata the file carries: 7 on the
+        proposal (six properties and one attached file), none on its clean copy. Under its title the list says “Read on
         this page — nothing is uploaded”.
       </p>
     </Step>
@@ -141,7 +142,8 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
     <p>
       In the garden proposal shown above, <Control>Check before sharing</Control> found 11 items: the line under its black box,
       six properties, a note, a filled form field, an email address and a phone number. With the note ticked as well, 8
-      were left out.
+      were left out. The attached file is not one of the 11: the foot of the list names it, “Left out of every saved
+      copy: 1&nbsp;file in the attachment list.”
     </p>
     <p>
       The clean copy has no properties at all, no note and no attached file. The line under the box is gone from its text,
@@ -157,8 +159,8 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
 
   <LimitsList slot="limits">
     <li>
-      The clean copy is a new file, <code class="nowrap" translate="no">&lt;name&gt;-clean.pdf</code>: the open document stays as it is,
-      so share the copy, not the original. <Control>Save PDF</Control> on its own keeps the properties and notes.
+      Share the clean copy, a new file named <code class="nowrap" translate="no">&lt;name&gt;-clean.pdf</code>, not the original,
+      which stays as it is (step 5). <Control>Save PDF</Control> on its own keeps the properties and notes.
     </li>
     <li>
       The check finds email addresses, phone numbers, IBANs and card numbers by their pattern, and does not find every
@@ -168,19 +170,25 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
       and look before you share it.
     </li>
     <li>
-      A picture, a pattern or a gradient over text is not read as a box. Neither is a box you can see through, a blended
-      or rotated box, a shape that is not a rectangle, two overlapping rectangles drawn as one shape, or a box in a
-      layer.
+      A picture, a pattern or a gradient over text is not read as a box. Neither is a box you can see through or blended
+      with the colours under it, a rotated box or a shape that is not a rectangle. Nor are two overlapping rectangles
+      drawn as one shape, or a box in a layer that can be hidden, whether it is shown or not.
     </li>
     <li>
-      Some rows come with no tick box, and the copy keeps what they name. That holds for text under a box with writing, a
-      picture, a shape or a visible note on it, and under a box the page shows only within a rounded card or another
-      shape. The same goes for personal data whose black box would touch a visible note or mark, and for a comment or
-      attached file tied to a box comment.
+      Some rows come with no tick box, and the copy keeps what they name:
+      <ul class="cases">
+        <li>text under a box with writing, a picture, a shape or a visible note on it;</li>
+        <li>text under a box that the page cuts to the outline of a rounded card or another shape;</li>
+        <li>personal data whose black box would touch a visible note or mark;</li>
+        <li>
+          a comment or attached file grouped with a box comment (a rectangle drawn as a comment) or a redaction mark not
+          yet applied, or answered by one.
+        </li>
+      </ul>
     </li>
     <li>
       Text hidden another way is not listed: white on white, invisible text with nothing over it, or text off the page or
-      in a hidden layer. Nor are details such as an author’s name stored with a single page or picture, or a file
+      in a hidden layer. Nor are details, such as an author’s name, stored with a single page or picture. Nor is a file
       attached any other way than to a page or in the attachment list.
     </li>
     <li>
@@ -190,8 +198,8 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
     </li>
     <li>
       An attached file in the document’s attachment list, or a script the file runs when it opens, is named at the foot of
-      the list and left out of every saved copy. Neither can be kept. A script that runs after another, and some set on a
-      form field, are not counted and stay in the copy.
+      the list and left out of every saved copy. Neither can be kept. A script chained to run after another action, and
+      some scripts set on a form field, are not counted and stay in the copy.
     </li>
   </LimitsList>
 
@@ -218,9 +226,9 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
     <Question question="How do I clear the details in a PDF’s properties?">
       <p>
         To read them, choose <Control>Properties and metadata…</Control> in <Control>Document tools</Control>: on the
-        proposal it counted six fields filled in. In <Control>Check before sharing</Control> every property arrives
-        ticked, and <Control>Save clean copy</Control> writes none that stay ticked. The proposal’s clean copy has no
-        properties at all, not even the day it was made.
+        proposal it counted six fields filled in. To clear them, save a clean copy with their rows ticked, as they
+        arrive (see the question above). The proposal’s clean copy has no properties at all, not even the day it was
+        made.
       </p>
     </Question>
     <Question question="Can someone read the text under a black box?">
@@ -290,6 +298,19 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
 
   .check-and-clean > figcaption {
     max-width: var(--measure);
+  }
+
+  /*
+   * Limits 4's cases: a bulleted list inside the item, indented as the limits
+   * list is, with its bullets in the same soft ink (LimitsList's marker rule
+   * reaches these items too).
+   */
+  .cases {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+    list-style-type: disc;
   }
 
   @media (min-width: 48em) {

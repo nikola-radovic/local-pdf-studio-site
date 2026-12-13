@@ -66,7 +66,8 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
   whyNotHeading="Why not just copy each row into the form by hand?"
 >
   <p slot="lead">
-    Each row of a CSV (comma-separated values) list, not an Excel workbook, fills its own PDF. Nothing is uploaded.
+    Save the list as CSV (comma-separated values), not an Excel workbook, and each row fills its own PDF. Nothing is
+    uploaded.
   </p>
 
   <figure slot="figure" class="list-to-forms" data-part="list-to-forms">
@@ -122,9 +123,9 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
     slot="in-short"
     steps={[
       'Save the list as CSV in UTF-8 (a way of storing text for every alphabet).',
-      'Open the form and the CSV in Local PDF Studio, a free Chrome extension: Start a job, Fill from a spreadsheet.',
-      'Give each field its column; one named exactly like the field is chosen already.',
-      'Click Save to folder…: each row becomes its own PDF.',
+      'Open the form and the CSV in Local PDF Studio, a free Chrome extension, with Start a job, then Fill from a spreadsheet.',
+      'Give each field its column; a column named exactly like it is chosen already.',
+      'Click Save to folder…: one PDF per row.',
     ]}
   />
 
@@ -167,25 +168,25 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
       }}
     >
       <p>
-        Each row is saved there as its own filled PDF, and no file is replaced: a name already taken gets a number, as in <code class="nowrap" translate="no">name (1).pdf</code>.
+        Each row is saved there as its own filled PDF, and no file is replaced: a name already taken gets a number, as in <code class="nowrap" translate="no">name (1).pdf</code>. The dialog then lists the saved files, with a note beside any whose row left a field as the form has it.
       </p>
     </Step>
     <Step number={5} heading="Get one filled PDF for each row.">
       <p>
-        Each file is named after the form and its row in the list, counting the column names as row 1, or after the row’s cell in a column you pick. The copies keep their fields, so they can be filled again.
+        Each file takes the form’s name and its row number (the column names are row 1), or the row’s value in a column you pick. The copies keep their fields, so they can be filled again.
       </p>
     </Step>
   </Fragment>
 
   <Fragment slot="what-you-get">
     <p>
-      The key receipt in the pictures has five fields, and the list’s column names are the field names, so every field had its column chosen when both files were open. The run gave three files, <code class="nowrap" translate="no">key-receipt row 2.pdf</code> to <code class="nowrap" translate="no">key-receipt row 4.pdf</code>, each holding its own row’s values.
+      The key receipt in the pictures has five fields, each named exactly as a column of the list, so every field had its column chosen already (step 3). The run gave three files, <code class="nowrap" translate="no">key-receipt row 2.pdf</code> to <code class="nowrap" translate="no">key-receipt row 4.pdf</code>, each holding its own row’s values.
     </p>
     <p>
       Each filled copy is still a form: four text fields and one check box, as in the blank receipt. The blank form was 3,297&nbsp;bytes, and the copies are 3,902&nbsp;bytes, 3,910&nbsp;bytes and 3,901&nbsp;bytes.
     </p>
     <p>
-      Rows 2 and 4 read <code translate="no">Yes</code> under Parking fob, so their boxes are ticked. Row 3 left that cell blank, and its box stays unticked.
+      Rows 2 and 4 read <code translate="no">Yes</code> under Parking fob, so their boxes are ticked; row 3’s stays unticked, as the pictures show.
     </p>
   </Fragment>
 
@@ -200,16 +201,16 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
       The first line of the CSV must name the columns. Without that line, the first row is read as the column names, and no copy is made for it.
     </li>
     <li>
-      The form must have fields to type in. A form with none is not taken: fill a printed form one copy at a time with <Control>Fill and sign</Control> on the home screen.
+      The form must have fields to type in. A form with none, only printed lines and boxes, is not taken: fill it one copy at a time with <Control>Fill and sign</Control> on the home screen.
     </li>
     <li>
       A column is chosen for a field by itself only when its name is exactly the field’s name, with the same capitals and spaces. Pick any other by hand.
     </li>
     <li>
-      A check box, a radio button or a list takes a cell only when it reads exactly as the form names the choice, such as <code translate="no">Yes</code> for a check box whose value is Yes. A cell reading <code translate="no">yes</code>, <code translate="no">TRUE</code>, <code translate="no">x</code> or <code translate="no">1</code> leaves that field as the form has it, and the row’s result names the field.
+      A check box, a radio button or a list takes a cell only when it reads exactly as the form names the choice, such as <code translate="no">Yes</code> for a check box whose value is Yes. A cell reading <code translate="no">yes</code>, <code translate="no">TRUE</code>, <code translate="no">x</code> or <code translate="no">1</code> leaves that field as the form has it, and the row’s note names the field.
     </li>
     <li>
-      Letters outside Western European alphabets, such as Ć, č or Cyrillic, are kept in the field’s value but show as “?” on the page, and the row’s result says so.
+      Letters outside Western European alphabets, such as Ć, č or Cyrillic, are kept in the field’s value but show as “?” on the page, and the row’s note says so.
     </li>
     <li>Only the first 200 columns of the list are offered.</li>
   </LimitsList>
@@ -219,7 +220,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
       For three rows, that works. For thirty, it is thirty copies of the form, each typed field by field, and a value pasted into the wrong box is easy to miss.
     </p>
     <p>
-      Here the list is typed once, in the spreadsheet. Each field takes the same column for every row, and by default each copy is saved under its row’s number. A field its cell does not fit keeps what the form has, and the row’s result names the first three such fields and counts the rest.
+      Here the list is typed once, in the spreadsheet. Each field takes the same column for every row, and by default each copy is saved under its row’s number. When a cell does not fit its field, the field keeps what the form has, and the row’s note names the first three such fields and counts the rest.
     </p>
   </Fragment>
 
@@ -236,7 +237,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
     </Question>
     <Question question="My form has no fields to type in.">
       <p>
-        Then it is a printed form, and <Control>Fill from a spreadsheet</Control> does not take it. Open it in <ProductName /> and use <Control>Fill and sign</Control>: click a printed line or box and type, one copy at a time.
+        Then <Control>Fill from a spreadsheet</Control> does not take it (see Limits). Open it in <ProductName /> and use <Control>Fill and sign</Control>: click a printed line or box and type, one copy at a time.
       </p>
     </Question>
     <Question question="Where do the files go, and is anything replaced?">
@@ -246,7 +247,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
     </Question>
     <Question question="Do the filled PDFs stay fillable?">
       <p>
-        Yes. Save writes each copy with its fields left as fields, so a value can still be changed. To fuse the values into the page instead, run the copies through <Control>Batch recipes</Control> with <Control>Flatten</Control>.
+        Yes, as What you get shows: every field stays a field, so a value can still be changed. To fuse the values into the page instead, run the copies through <Control>Batch recipes</Control> with <Control>Flatten</Control>.
       </p>
     </Question>
   </Fragment>
