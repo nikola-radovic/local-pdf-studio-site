@@ -8,9 +8,14 @@
  * heading navigation reaches it too, since the pages point back to steps by
  * number; the drawn number is hidden from it, so it is not read twice.
  *
- * The picture sits under the text, and beside it only from 75em, where the
- * container stops growing and the text side still holds the text column's
- * 60 to 70 characters a line. Below 48em the picture spans the step's whole width. A screenshot too wide to
+ * From 60em the number hangs into the page's rail, right-aligned against the
+ * gutter, so the step's text starts on the content side's line with every
+ * other section's text.
+ *
+ * The picture sits under the text, on the page, at up to its own size: from
+ * 60em the steps fill the page's content side, which is too narrow to hold a
+ * picture beside a 60 to 70 character line. Below 48em the picture spans the
+ * step's whole width, number column included. A screenshot too wide to
  * draw its control's words at 80 % of their size at 390 px (CLAUDE.md, "Measure
  * before a page is done") brings a tighter `phone` crop of the same capture,
  * shown below 48em in its place; the hidden one loads late, so it is never
@@ -23,6 +28,8 @@ import Words from './Words.astro';
 interface StepPicture {
   src: ImageMetadata;
   alt: string;
+  /** A cut edge that fades into the page (`Screenshot`'s `fade`). */
+  fade?: { bottom?: number; right?: number };
 }
 
 interface StepProps {
@@ -47,14 +54,14 @@ const phone = screenshot?.phone;
         {phone ? (
           <Fragment>
             <div class="step-picture-wide">
-              <Screenshot src={screenshot.src} alt={screenshot.alt} />
+              <Screenshot src={screenshot.src} alt={screenshot.alt} fade={screenshot.fade} />
             </div>
             <div class="step-picture-phone">
-              <Screenshot src={phone.src} alt={phone.alt} />
+              <Screenshot src={phone.src} alt={phone.alt} fade={phone.fade} />
             </div>
           </Fragment>
         ) : (
-          <Screenshot src={screenshot.src} alt={screenshot.alt} />
+          <Screenshot src={screenshot.src} alt={screenshot.alt} fade={screenshot.fade} />
         )}
       </div>
     )
@@ -82,13 +89,14 @@ const phone = screenshot?.phone;
 
   .step-picture {
     grid-column: 2;
+    margin-top: 0.5rem;
   }
 
   .step-picture-phone {
     display: none;
   }
 
-  /* On phones the picture takes the whole width, number column included, and a phone crop replaces a wide capture. */
+  /* On phones the picture takes the step's whole width, number column included, and a phone crop replaces a wide capture. */
   @media (width < 48em) {
     .step-picture {
       grid-column: 1 / -1;
@@ -103,13 +111,13 @@ const phone = screenshot?.phone;
     }
   }
 
-  @media (min-width: 75em) {
-    .step-with-picture {
-      grid-template-columns: 2.5rem minmax(0, 5fr) minmax(0, 6fr);
+  @media (min-width: 60em) {
+    .step {
+      margin-left: calc(-1 * (2.5rem + var(--gutter)));
     }
 
-    .step-picture {
-      grid-column: 3;
+    .step-number {
+      text-align: right;
     }
   }
 </style>

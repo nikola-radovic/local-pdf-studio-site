@@ -1,9 +1,10 @@
 ---
 /**
  * One row of the home page's job list, read like a line in a table of contents:
- * the job's name in the serif, linking to its page (the whole row takes the
- * click); one sentence on the result; and the job's after sheet, small. No
- * card, no icon.
+ * the job's name in the serif and in ink, linking to its page (the whole row
+ * takes the click, and turns the name to the link colour); one sentence on the
+ * result; and the job's after sheet, small, at the row's right edge. No card,
+ * no icon.
  *
  * Everything comes from the page's registry entry: `label`, `path`,
  * `jobRow.result`, `jobRow.sheetAlt` and the `previewSheet` picture, so a page
@@ -64,7 +65,7 @@ if (page.previewSheet && !sheet) {
     position: relative;
     display: grid;
     gap: 0.5rem var(--gutter);
-    align-items: center;
+    align-items: start;
     padding-block: 1.25rem;
     border-top: var(--hairline);
   }
@@ -81,10 +82,11 @@ if (page.previewSheet && !sheet) {
     grid-template-columns: minmax(0, 1fr) 4.5rem;
   }
 
-  /* The sheet follows its sentence instead of standing at the container's far edge. */
+  /* From 48em the sheet stands at the row's right edge: the content side's, from 60em. */
   @media (min-width: 48em) {
     .job-row-sheet {
       grid-template-columns: minmax(0, var(--measure)) 6rem;
+      justify-content: space-between;
     }
   }
 
@@ -101,6 +103,11 @@ if (page.previewSheet && !sheet) {
     line-height: var(--leading-job);
   }
 
+  .job-name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
   /*
    * The name's link covers the row, so the sentence and the sheet take the
    * click too. Above the sheet, which is positioned itself (for its bracket).
@@ -112,7 +119,10 @@ if (page.previewSheet && !sheet) {
     z-index: 1;
   }
 
-  .job-row:hover .job-name a {
+  .job-row:hover .job-name a,
+  .job-name a:focus-visible {
+    color: var(--link);
+    text-decoration: underline;
     text-decoration-thickness: 2px;
   }
 </style>

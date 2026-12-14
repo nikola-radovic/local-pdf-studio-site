@@ -1,6 +1,7 @@
 ---
 /**
- * The final install band: the offer and the install button again. The heading
+ * The final install band: the offer and the install button again, laid out
+ * like a section (heading in the rail, button on the content side). The heading
  * holds in every install state (a phone gets "Send to my computer"
  * under it), so it asks for nothing; the button does. The version and day the
  * pages were checked against are in the footer, once.
@@ -14,15 +15,19 @@ interface InstallBandProps {
 const { campaign } = Astro.props as InstallBandProps;
 ---
 
-<div class="install-band">
+<div class="install-band block">
   <h2 id="install-band-heading">Free, and your PDFs stay on your computer.</h2>
   <InstallButton campaign={campaign} position="end" />
 </div>
 
 <style>
   .install-band {
-    display: grid;
-    gap: 1.25rem;
     justify-items: start;
+  }
+
+  @media (width < 60em) {
+    .install-band {
+      gap: 1.25rem;
+    }
   }
 </style>

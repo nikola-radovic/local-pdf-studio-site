@@ -1,5 +1,9 @@
 ---
-/** The limits list: when the job does not work, in plain words, one `<li>` each (the default slot). */
+/**
+ * The limits list: when the job does not work, in plain words, one `<li>` each
+ * (the default slot). Ruled, not bulleted: a hairline between two limits and
+ * none around the list, so a long limit reads as one unit.
+ */
 ---
 
 <ul class="limits">
@@ -9,12 +13,15 @@
 <style>
   .limits {
     display: grid;
-    gap: 1rem;
-    max-width: calc(var(--measure) + 1.25rem); /* the text column, plus the bullets' indent */
-    padding-left: 1.25rem;
+    max-width: var(--measure);
+    padding: 0;
+    list-style: none;
   }
 
-  .limits :global(li::marker) {
-    color: var(--ink-soft);
+  /* Its own items only: a limit's nested list (Remove personal information's limit 4) keeps its bullets. */
+  .limits > :global(li + li) {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: var(--hairline);
   }
 </style>

@@ -89,6 +89,7 @@ const aboutLinks = [
     gap: 2rem var(--gutter);
   }
 
+  /* Three columns of four of the twelve: the second starts at column 5, on the content side's line. */
   @media (min-width: 48em) {
     .footer-columns {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -107,6 +108,19 @@ const aboutLinks = [
     padding: 0;
     list-style: none;
     overflow-wrap: anywhere;
+  }
+
+  /* Links in ink, underlined on hover: a list of places, not a paragraph of links. */
+  /* Global: the store link is drawn by StoreLink, outside this component's scope. */
+  .footer-columns :global(a) {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .footer-columns :global(a:hover),
+  .footer-columns :global(a:focus-visible) {
+    color: var(--link);
+    text-decoration: underline;
   }
 
   .footer-last {

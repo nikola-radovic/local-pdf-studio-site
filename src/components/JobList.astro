@@ -23,10 +23,17 @@ const { pages = liveJobPages() } = Astro.props;
 }
 
 <style>
+  /*
+   * At the text column's width. The names are headings in size, so their lines
+   * take a heading's line height: with the body's, the line box ran 6 px past
+   * the last name's letters.
+   */
   .job-list {
     display: grid;
     gap: 0.75rem;
+    max-width: var(--measure);
     padding: 0;
+    line-height: var(--leading-h3);
     list-style: none;
   }
 

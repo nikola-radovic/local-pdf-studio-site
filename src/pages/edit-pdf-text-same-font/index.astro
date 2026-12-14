@@ -113,6 +113,8 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
         phone: {
           src: outlinedParagraphsPhone,
           alt: 'The top of the same view: dashed outlines round the heading, Dear Jordan, and the first two paragraphs.',
+          // Cut through the paragraphs' lines on the right; the heading's outline ends at 87 % of the width.
+          fade: { right: 0.08 },
         },
       }}
     >
@@ -130,6 +132,8 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
         phone: {
           src: editorOpenPhone,
           alt: 'The left part of the rent paragraph open for typing, with $1,450 typed in, and the bar Editing, Done and Cancel.',
+          // Cut through the lines on the right; "$1,450," ends at 96 % of the width.
+          fade: { right: 0.04 },
         },
       }}
     >
@@ -284,9 +288,5 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
 
   .side-label {
     color: var(--ink-soft);
-  }
-
-  figcaption {
-    max-width: var(--measure);
   }
 </style>

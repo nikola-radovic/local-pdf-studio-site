@@ -237,14 +237,14 @@ or less, plus one pixel either side of each breakpoint in the CSS.
 
 | What | Width | Root | Install state | Limit |
 |---|---|---|---|---|
-| Body lines: the column's capacity (a probe paragraph of body text, wrapped like the column, median full line) and the longest line of each paragraph, list item and answer | every width from 768 to 1440 px | both | store button | capacity 60 to 70 characters; no line over 70 |
-| Captions under figures | every width from 768 to 1440 px | both | store button | no wider than the text column (480 px at the 16 px root) |
+| Body lines: the column's capacity (a probe paragraph of body text, wrapped like the column, median full line) and the longest line of each paragraph, list item and answer | every width from 768 to 1440 px | both | store button | capacity 60 to 70 characters; no line over 70. The home page's two-column feature list (from 75em): 40 to 50 characters a column |
+| Captions under figures | every width from 768 to 1440 px | both | store button | no wider than the figure above it, and starting on its left edge |
 | Buttons: lines of the label, and height | 320 px | both | all three | one line; 48 px (header 40 px) at 16 px, 60 px (header 50 px) at 20 px |
 | Space between sections: last content to the next hairline, and hairline to the next content. The footer's hairline counts for the space above it only: below it is the footer's own top padding | every width | both | store button | 112 px from 48em, 72 px below (140 and 90 px at the 20 px root). From the footer's hairline to the top of its first heading's box: 48 px at every width (60 px at the 20 px root) |
 | Step pictures: drawn width over the capture's 1x width (half its pixel width) | 390 px | both | phone | at least 80 %. The extension's button labels are about 15 px, so 80 % keeps them at 12 px, the smallest text Lighthouse's legibility check passes; below that, give the step a phone crop |
 | The top button's bottom edge | 320 x 568 | 16 px | all three | above 568 px. At the 20 px root a headline and lead alone fill the screen, so no limit there |
 | Unit breaks: a line break between a figure and its unit, inside a date, or inside a code address | 320, 390 and 1440 px | both | store button | none |
-| Screenshot corners, enlarged 2x | 1440 px | 16 px | store button | one edge: the site's hairline frame, with no panel border or rounded corner inside it |
+| Screenshot corners, enlarged 2x | 1440 px | 16 px | store button | one edge: the site's hairline frame, with no panel border or rounded corner inside it; a faded cut edge has no frame |
 
 ## What the test suite checks
 

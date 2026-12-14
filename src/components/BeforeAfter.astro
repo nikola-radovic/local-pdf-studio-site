@@ -2,7 +2,7 @@
 /**
  * The before-and-after pair: two sheets side by side at every width (never a
  * slider), labelled Before and After, the bracket on the after sheet, and a
- * caption (the default slot) saying what changed.
+ * caption (the default slot) saying what changed, as wide as the pair.
  */
 import type { ImageMetadata } from 'astro';
 import DocumentSheet, { type SheetMark } from './DocumentSheet.astro';
@@ -22,8 +22,12 @@ interface BeforeAfterProps {
 
 const { before, after, mark, eager = false } = Astro.props as BeforeAfterProps;
 
-// Each sheet is half the figure: half the page on phones and tablets, half of 7 of 12 columns from 60em.
-const sizes = '(min-width: 72em) 20rem, (min-width: 60em) 28vw, 46vw';
+/*
+ * Each sheet is half the figure: half the page on phones and tablets, and from
+ * 60em half the top's figure (the content side, 8 of 12 columns, less the
+ * gutter between the sheets): 368 px once the container stops growing at 75em.
+ */
+const sizes = '(min-width: 75em) 368px, (min-width: 60em) calc(33.33vw - 32px), 46vw';
 ---
 
 <figure class="before-after" data-part="before-after">
@@ -60,9 +64,5 @@ const sizes = '(min-width: 72em) 20rem, (min-width: 60em) 28vw, 46vw';
 
   .side-label {
     color: var(--ink-soft);
-  }
-
-  figcaption {
-    max-width: var(--measure);
   }
 </style>

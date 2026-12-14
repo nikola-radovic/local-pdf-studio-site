@@ -296,14 +296,9 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
     color: var(--ink-soft);
   }
 
-  .check-and-clean > figcaption {
-    max-width: var(--measure);
-  }
-
   /*
-   * Limits 4's cases: a bulleted list inside the item, indented as the limits
-   * list is, with its bullets in the same soft ink (LimitsList's marker rule
-   * reaches these items too).
+   * Limits 4's cases: a bulleted list inside the item, indented by its bullets,
+   * which are in soft ink. The limits list itself is ruled, not bulleted.
    */
   .cases {
     display: grid;
@@ -311,6 +306,10 @@ const SHEET_SIZES = '(min-width: 48em) 16rem, 12rem';
     margin-top: 0.5rem;
     padding-left: 1.25rem;
     list-style-type: disc;
+  }
+
+  .cases li::marker {
+    color: var(--ink-soft);
   }
 
   @media (min-width: 48em) {

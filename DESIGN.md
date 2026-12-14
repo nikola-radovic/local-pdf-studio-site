@@ -74,7 +74,7 @@ Two open-licence fonts, served from this domain. Nothing is fetched from Google.
 | Lead paragraph | Atkinson | 20 px | 400 | 1.5 | `--text-lead`, `.lead` |
 | Body | Atkinson | 17 px | 400 | 1.6 | `--text-body` |
 | Captions, notes | Atkinson | 14 px | 400 | 1.45 | `--text-caption`, `.caption` |
-| Labels ("Before", "After", "In short") | Atkinson | 13 px capitals, spaced | 700 | | `--text-label`, `.label` |
+| Labels ("Before", "After", the footer's headings) | Atkinson | 13 px capitals, spaced | 700 | | `--text-label`, `.label` |
 | Step numbers | Newsreader | 40 px, deep coral | 500 | | `--text-step`, `.step-number` |
 | Job name in the home page's job row | Newsreader | 24 px | 500 | 1.2 | `--text-job` |
 
@@ -110,23 +110,50 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
 ## Layout
 
 - Width up to 1152 px, twelve columns, 24 px gutters (16 px on phones). Text
-  columns stop at 480 px (`--measure`, 30rem); so do figure captions, the "In
-  short" list, the limits list and the job row's sentence.
-- Left-aligned throughout. The top of a page splits 5 columns of text, 7 of
-  figure. On phones the order is headline, lead, button, figure; on a job page
-  the product's definition sentence sits under the button as a caption, before
-  the figure.
-- From 75em (1200 px) a step with a picture puts it beside its text (5 columns
-  of text, 6 of picture), and the home page's feature list runs in two
-  columns. Below that both stack, so no text column falls under 60 characters
-  a line.
+  columns stop at 480 px (`--measure`, 30rem); so do the "In short" list, the
+  limits list and the job row's sentence. A figure's caption runs the figure's
+  full width instead, its left edge on the figure's: 760 px on the content
+  side from 75em at the default font size, the page's width below 60em.
+- Left-aligned throughout, on two sides from 60em (960 px): a rail of 4 of the
+  12 columns for headings, and a content side of 8 for text and pictures.
+  Every section on every page is laid out the same way: its heading in the
+  rail, its first line level with the content's first line, and everything
+  else on the content side, starting at column 5. That holds for the "In
+  short" list, the steps, the job list, the questions, the related jobs, the
+  final install band, the 404 page's job list and the privacy policy's
+  numbered sections. Rail headings keep two gutters clear on their right.
+  Below 60em every section stacks: heading, then content.
+- One left edge for text: from 60em the step numbers hang into the rail, right
+  against the gutter, and the "In short" numbers and the policy's bullets hang
+  in the gutter, so every section's text starts at column 5. Lists that are
+  not numbered steps are ruled (a hairline between two items), not bulleted.
+- The top of a page: the headline across up to 10 columns; under it the lead,
+  the button and (on a job page) the definition sentence in the rail, and the
+  figure on the content side. A page with no figure (About, privacy, 404)
+  keeps its lead under the headline at the text column's width. On phones the
+  order is headline, lead, button, figure. Pages without breadcrumbs (home,
+  About, privacy, 404) start their top 4rem below the header from 48em.
+- Figures stand on the page itself, with no band behind them: a screenshot's
+  hairline, corners and shadow, and a sheet's white paper and shadow, give
+  each its edge. The top's figure takes the content side, from column 5 to the
+  page's right margin.
+- A step's picture sits under its text, on the text's left edge, at up to its
+  own size: the content side is too narrow to hold a picture beside a 60 to
+  70 character line. Below 48em it spans the step's whole width, number column
+  included.
+- The home page's feature list runs in two ruled columns on the content side
+  from 75em (1200 px), read down the first column, then the second, its rows
+  level across both. Its lines are list items of one to four lines, 40 to 50
+  characters a column; below 75em it is one column at the text column's width.
 - Space between sections: 112 px on desktop, 72 px on phones, with a hairline,
   not a coloured band. The footer's hairline counts as one for the space above
   it: the last section's own space is the whole gap above it. Below it the
   footer keeps its own 3rem (48 px at the default font size) to its first
   heading. Only figure bands use the desk colour.
-- Corners: 2 px on sheets (paper), 8 px on screenshots and buttons. One shadow,
-  only under sheets.
+- Corners: 2 px on sheets (paper), 8 px on screenshots and buttons. One shadow
+  (`--shadow-sheet`), under sheets and under screenshots, which stand on the
+  page as the extension's panels stand over a page. A faded screenshot has
+  none.
 - Buttons are 48 px tall at the default font size (the header's small button,
   40 px), and the label stays on one line at Chrome's Large font size too: the
   phone's label is "Send to my computer" because "Send this page to my
@@ -145,6 +172,13 @@ in rem too, so they keep their proportions at Chrome's Large font size.
 - A capture of a panel is cut inside the panel's own edge, so the site's
   hairline frame is the only edge: the panel's border and rounded corners
   inside the frame read as a double edge.
+- A capture cut through a page or a line fades out at its cut edge, frame
+  included, into the page (`Screenshot`'s `fade`): the home
+  page's letter at its foot, and two phone crops at their right edge. The fade
+  is a mask on the picture's own opacity, so it draws no colour; each one
+  stops short of every word the picture's description or caption names. A
+  capture of a whole panel (a dialog, a message, a bar) never fades: its
+  edges hold its buttons.
 - The first figure at a page's top carries the coral bracket and its short
   label on what changed, as the sheets do (`Screenshot`'s `mark`). The label
   sits on a scrap of white sheet paper, so it reads where it falls over the
@@ -193,8 +227,16 @@ These are rules. A change that breaks one is wrong, however good it looks.
 ## Parts used on every page
 
 Header, footer, install button, document sheet, before-and-after pair, "In
-short" answer box, numbered step, limits list, question list, job row (home
-page), final install band, and "Send to my computer".
+short" list, numbered step, limits list, question list, job row (home page),
+final install band, and "Send to my computer".
+
+How each is drawn: the header's store button is quiet (a hairline frame and
+ink label, filled on hover), so the page's own coral button is the one strong
+one in the first screen. The "In short" list is a section like the others,
+with serif numbers in deep coral. The limits list, the question list and the
+home page's feature list are ruled: a hairline between two items, none around
+the list. The footer's links are in ink, and turn to the link colour on hover
+and focus.
 
 **The install button.** Label: "Add to Chrome, free". Under it: "Chrome on a
 computer. No account." On a phone the main button becomes "Send to my computer"
@@ -219,14 +261,15 @@ Built so far: the header, the footer, and the job page's parts in
 `src/components/`: the install button (`InstallButton`, with "Send to my
 computer"), the document sheet with its coral bracket (`DocumentSheet`), the
 before-and-after pair (`BeforeAfter`), the cropped screenshot (`Screenshot`),
-the "In short" box (`InShort`), the numbered step (`Step`), the limits list
+the "In short" list (`InShort`), the numbered step (`Step`), the limits list
 (`LimitsList`), the question list (`Question`), the final install band
 (`InstallBand`) and the breadcrumbs. `src/layouts/JobPageLayout.astro` puts
 them in the template's order. The job row (`JobRow`) came with the home page:
 the job's name in the serif as the link (the whole row takes the click), one
-sentence on the result, and the after sheet small right after it, with a
-hairline above each row like a table of contents (the next section's hairline
-closes the list). The coral mark (`Mark`) is shared by sheets and screenshots.
+sentence on the result, and the after sheet small at the row's right edge, with
+a hairline above each row like a table of contents (the next section's
+hairline closes the list). The name is in ink and turns to the link colour
+when the row is hovered or the link focused. The coral mark (`Mark`) is shared by sheets and screenshots.
 `Control` sets a control name in a page's own text, `Words` does it for text
 from the registry or `site.ts` (`src/lib/words.ts` keeps the list of control
 names), and `ProductName` writes the product's name.

@@ -110,8 +110,8 @@ const software = {
 
   <section class="page-top home-top" data-block="top">
     <div class="container top-grid">
+      <h1>{page.headline}</h1>
       <div class="top-text">
-        <h1>{page.headline}</h1>
         <p class="lead measure">
           <Words text={definition} /> Its code is on your computer, so it opens, edits and saves PDFs with the internet
           off.
@@ -119,8 +119,10 @@ const software = {
         <InstallButton campaign={page.campaign} position="top" />
       </div>
       <div class="top-figure">
+        {/* The page runs on below the cut. The bracket's label ends at most at 83.5 % of the picture's height (320 px wide, 20 px root); the fade starts at 85 %. */}
         <Screenshot
           eager
+          fade={{ bottom: 0.15 }}
           mark={{ from: 0.664, to: 0.746, label: 'Edited' }}
           src={editedLetter}
           alt="Local PDF Studio’s Edit text bar, reading Original font: Georgia and Verified, above a lease renewal letter from Harbor Lane Property Co. to Jordan Ellis. Its rent paragraph reads $1,450, and every paragraph has a dashed outline."
@@ -252,45 +254,44 @@ const software = {
 </BaseLayout>
 
 <style>
-  /* No breadcrumbs above the home page's top: more room from 48em. */
-  @media (min-width: 48em) {
-    .home-top {
-      padding-top: 4rem;
-    }
-  }
-
   .job-rows {
     padding: 0;
     list-style: none;
   }
 
-  /* A plain bulleted list in two columns from 48em, read down the first column, then the second. */
+  /*
+   * Ruled like the limits list, not bulleted, so each item's text starts on
+   * the content side's line: a hairline between two items, none around the
+   * list. Two columns from 75em, read down the first column, then the second,
+   * with the rows level across both; one column below, where two would fall
+   * under 40 characters a line.
+   */
   .two-columns {
     display: grid;
-    gap: 0.75rem;
-    max-width: calc(var(--measure) + 1.25rem); /* the text column, plus the bullets' indent */
-    padding-left: 1.25rem;
+    max-width: var(--measure);
+    padding: 0;
+    list-style: none;
   }
 
-  .two-columns li::marker {
-    color: var(--ink-soft);
+  .two-columns li + li {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: var(--hairline);
   }
 
-  /*
-   * Two columns from 75em, where the container stops growing and each column
-   * holds the text column's 60 to 70 characters a line; one column below.
-   */
   @media (min-width: 75em) {
     .two-columns {
-      display: block;
-      max-width: calc(2 * var(--measure) + 2 * var(--gutter) + 1.25rem);
-      columns: 2;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(5, auto);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: calc(2 * var(--gutter));
+      max-width: none;
     }
 
-    .two-columns li {
-      break-inside: avoid;
-      margin-bottom: 0.75rem;
+    .two-columns li + li:nth-child(6) {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
     }
   }
 </style>

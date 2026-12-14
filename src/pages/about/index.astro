@@ -60,12 +60,14 @@ const CHROME = {
 
 <BaseLayout page={page}>
   <section class="page-top" data-block="top">
-    <div class="container about-top">
-      <h1 class="measure"><Words text={page.headline} /></h1>
-      <p class="lead measure">
-        This page gives three checks you can run yourself, then what the extension can contact, from its privacy
-        policy, and whether that could change.
-      </p>
+    <div class="container top-grid">
+      <h1><Words text={page.headline} /></h1>
+      <div class="top-text">
+        <p class="lead measure">
+          This page gives three checks you can run yourself, then what the extension can contact, from its privacy
+          policy, and whether that could change.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -171,10 +173,3 @@ const CHROME = {
   </section>
 </BaseLayout>
 
-<style>
-  .about-top {
-    display: grid;
-    gap: 1.5rem;
-  }
-
-</style>

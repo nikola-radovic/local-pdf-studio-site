@@ -81,8 +81,8 @@ const structuredData = {
 
   <section class="page-top" data-block="top">
     <div class="container top-grid">
+      <h1>{page.headline}</h1>
       <div class="top-text">
-        <h1>{page.headline}</h1>
         <div class="lead measure"><slot name="lead" /></div>
         <InstallButton campaign={page.campaign} position="top" />
         <p class="caption measure"><Words text={definition} /></p>
@@ -153,8 +153,14 @@ const structuredData = {
     padding-top: 1.5rem;
   }
 
+  /* Questions are ruled like a table of contents: a hairline between two, none around the list. */
   .questions {
     display: grid;
-    gap: 2rem;
+  }
+
+  .questions > :global(.question + .question) {
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
+    border-top: var(--hairline);
   }
 </style>

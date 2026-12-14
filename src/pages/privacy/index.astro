@@ -59,8 +59,8 @@ const SENDING_READ_ON = '2026-12-11';
 
 <BaseLayout page={page}>
   <section class="page-top" data-block="top">
-    <div class="container policy-top">
-      <h1 class="measure"><Words text={page.headline} /></h1>
+    <div class="container top-grid">
+      <h1><Words text={page.headline} /></h1>
       <PolicyText />
     </div>
   </section>
@@ -132,10 +132,3 @@ const SENDING_READ_ON = '2026-12-11';
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .policy-top {
-    display: grid;
-    gap: 2rem;
-  }
-</style>

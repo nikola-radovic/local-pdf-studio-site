@@ -1,5 +1,8 @@
 ---
-/** Not found: served for any missing address. Lists the live jobs. */
+/**
+ * Not found: served for any missing address. Laid out as the other pages: the
+ * headline and lead at the top, then the live jobs as a section.
+ */
 import JobList from '../components/JobList.astro';
 import ProductName from '../components/ProductName.astro';
 import { notFoundPage } from '../config/pages.ts';
@@ -10,34 +13,26 @@ const jobs = liveJobPages();
 ---
 
 <BaseLayout page={notFoundPage}>
-  <div class="container not-found">
-    <h1 class="measure">{notFoundPage.headline}</h1>
-    <p class="lead measure">
-      This address does not lead to a page on this site. It may be mistyped. <a href="/"
-        >Go to the home page</a
-      >.
-    </p>
-    {
-      jobs.length > 0 && (
-        <section aria-labelledby="jobs-heading">
+  <section class="page-top">
+    <div class="container top-grid">
+      <h1>{notFoundPage.headline}</h1>
+      <div class="top-text">
+        <p class="lead measure">
+          This address does not lead to a page on this site. It may be mistyped. <a href="/"
+            >Go to the home page</a
+          >.
+        </p>
+      </div>
+    </div>
+  </section>
+  {
+    jobs.length > 0 && (
+      <section class="section" aria-labelledby="jobs-heading">
+        <div class="container block">
           <h2 id="jobs-heading">What <ProductName /> does</h2>
           <JobList pages={jobs} />
-        </section>
-      )
-    }
-  </div>
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>
-
-<style>
-  .not-found {
-    display: grid;
-    gap: 1.5rem;
-    padding-block: var(--section-space);
-  }
-
-  .not-found section {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1.5rem;
-  }
-</style>
