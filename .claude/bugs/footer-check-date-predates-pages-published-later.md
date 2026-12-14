@@ -48,3 +48,29 @@ against the README or a real run; the footer's date is such a statement.
 rule. The owner decides: move `checkedOn` to the day the last fact ticket is
 fixed and every page is read again, or let the footer give each page its own
 day.
+
+## Decided, 14 December 2026
+
+The owner chose to wait. `checkedOn` moves once these fact tickets are fixed
+and one run has then read every live page against the README:
+
+- compress-claims-drop-readme-qualifiers
+- network-check-shows-the-tab-only
+- copied-policy-differs-from-chrome-and-the-extension (the extension's own
+  PRIVACY.md first)
+
+On 14 December, at main f005692, each still matched its own reproduction
+greps. For the policy that is items 1 and 2: "about 4 GB" and "read data on
+the sites you visit". The run that reads the pages sets `checkedOn` to its own
+day. Rejected: setting 10 December now (the audit found false
+sentences that day) and a day per page (a new registry field on info pages).
+
+The same value sets each job page's Article `dateModified`
+(`max(checkedOn, published)`, `src/layouts/JobPageLayout.astro` line 48). It
+reads 2026-12-09 on Fill, Redact and Edit text and 2026-12-10 on the other
+three. All six were edited through 13 December. A `checkedOn` on or after the
+last edit corrects both.
+
+Repro: `.claude/repro/footer-check-date.sh` exits 1 while a live page's footer
+gives a day before the page first existed (the registry's `published`, or the
+page file's first commit). On f005692 it failed on 5 of 9 live pages.
