@@ -31,3 +31,29 @@ The removed lines are recoverable whole from `git show 987c7fc -- DECISIONS.md` 
 ## Where to look
 - DECISIONS.md (restore the 19 lines in date order)
 - src/config/pages.ts (clean-scan `description`, the difference the lost line explained)
+
+## Fixed on 16 December 2026
+
+Commit: `fix(decisions): Restored the 19 lines two commits wrote over` on
+fix/prelaunch-2.
+
+What changed: the 19 lines are back in DECISIONS.md, word for word as
+56e0181 and 987c7fc wrote them (the lines 4ee74c0 and 7cf08fb removed are
+identical to them, compared with `diff`), each group where it was first
+written, so the file stays in date order:
+
+- thirteen lines dated 2026-12-09 (the Edit text page's run), after the
+  fill page's table-sheet line and before the fill run's git line;
+- six lines dated 2026-12-12 (fact-qualifiers-dropped), after the last
+  2026-12-11 line and before the first 2026-12-13 one.
+
+One line dated 2026-12-16 says they were restored. In all of
+`git log -p -- DECISIONS.md` one other line was ever removed: this run's own
+word-count correction (deeb1c6), which replaced it.
+
+`tests/decisions.test.ts` (new) holds the 19 lines word for word and the
+file's decision lines in date order; the first test failed before the
+change.
+
+Figures: `grep -c '^2026-12-12' DECISIONS.md`, 0 before and 6 after; `grep -n
+"Clean up's description" DECISIONS.md`, nothing before and line 241 after.
