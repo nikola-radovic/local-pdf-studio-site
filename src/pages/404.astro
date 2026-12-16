@@ -1,7 +1,9 @@
 ---
 /**
  * Not found: served for any missing address. Laid out as the other pages: the
- * headline and lead at the top, then the live jobs as a section.
+ * headline and lead at the top, then the live jobs as a section: the heading
+ * at the left edge and the jobs under it as small cards that are links, as a
+ * job page's Related links are.
  */
 import JobList from '../components/JobList.astro';
 import ProductName from '../components/ProductName.astro';
@@ -28,8 +30,10 @@ const jobs = liveJobPages();
   {
     jobs.length > 0 && (
       <section class="section" aria-labelledby="jobs-heading">
-        <div class="container block">
-          <h2 id="jobs-heading">What <ProductName /> does</h2>
+        <div class="container">
+          <div class="section-head">
+            <h2 id="jobs-heading">What <ProductName /> does</h2>
+          </div>
           <JobList pages={jobs} />
         </div>
       </section>

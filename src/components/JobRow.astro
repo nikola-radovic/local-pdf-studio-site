@@ -1,20 +1,21 @@
 ---
 /**
- * One row of the home page's job list, read like a line in a table of contents:
- * the job's name in the serif and in ink, linking to its page (the whole row
- * takes the click, and turns the name to the link colour); one sentence on the
- * result; and the job's after sheet, small, at the row's right edge. No card,
- * no icon.
+ * One job in the home page's job list, drawn as a card that is a link: filled
+ * with the desk colour, no border, the whole card the link. Top to bottom: the
+ * job's icon in its tile, with an arrow at the right; the job's name in the
+ * serif; one sentence on the result. The name is the link (so a screen reader
+ * hears the job's name alone), stretched over the card; the name and the arrow
+ * turn to the link colour on hover, and the focus ring goes round the card.
  *
  * Everything comes from the page's registry entry: `label`, `path`,
- * `jobRow.result`, `jobRow.sheetAlt` and the `previewSheet` picture, so a page
- * that goes live shows here without the home page being edited. A live job
- * page without its `jobRow` fails the build; one without `previewSheet` gets a
- * row without a picture. Used inside a `<ul>`.
+ * `jobRow.result` and `jobRow.icon`, the icon the extension draws on that
+ * tool's button, so a page that goes live shows here without the home page
+ * being edited. A live job page without its `jobRow` fails the build. Used
+ * inside a `<ul>`. (The part kept its first name, the job row, which the
+ * registry and the tests use.)
  */
-import type { ImageMetadata } from 'astro';
 import type { PageEntry } from '../config/pages.ts';
-import DocumentSheet from './DocumentSheet.astro';
+import Icon from './Icon.astro';
 import Words from './Words.astro';
 
 interface JobRowProps {
@@ -23,77 +24,41 @@ interface JobRowProps {
 
 const { page } = Astro.props as JobRowProps;
 
-/**
- * The after sheets, keyed by repository path, so a registry `previewSheet`
- * finds its picture. Astro deletes an original only once it has drawn a
- * picture from it, so the build also carries the untouched originals of the
- * sheets no live row shows yet (no page requests them).
- */
-const afterSheets = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/captures/*/after-sheet.{png,jpg,jpeg,webp}',
-  { eager: true },
-);
-
 const row = page.jobRow;
 if (!row) {
-  throw new Error(
-    `${page.id}: a live job page needs its jobRow in the registry (the home page's row sentence and sheet description).`,
-  );
-}
-const sheet = page.previewSheet ? afterSheets[`/${page.previewSheet}`]?.default : undefined;
-if (page.previewSheet && !sheet) {
-  throw new Error(`${page.id}: previewSheet ${page.previewSheet} is not an after sheet in src/assets/captures/.`);
+  throw new Error(`${page.id}: a live job page needs its jobRow in the registry (the home page's card sentence and icon).`);
 }
 ---
 
-<li class:list={['job-row', { 'job-row-sheet': sheet }]} data-part="job-row">
-  <div class="job-text">
-    <h3 class="job-name"><a href={page.path}>{page.label}</a></h3>
-    <p><Words text={row.result} /></p>
+<li class="card card-link job-card" data-part="job-row">
+  <div class="job-card-top">
+    <span class="icon-tile"><Icon name={row.icon} /></span>
+    <span class="job-card-arrow"><Icon name="arrow-right" /></span>
   </div>
-  {
-    sheet && (
-      <div class="job-sheet">
-        <DocumentSheet src={sheet} alt={row.sheetAlt} sizes="(min-width: 48em) 6rem, 4.5rem" />
-      </div>
-    )
-  }
+  <h3 class="job-name"><a class="card-target" href={page.path}>{page.label}</a></h3>
+  <p class="narrow-text job-card-text"><Words text={row.result} /></p>
 </li>
 
 <style>
-  .job-row {
-    position: relative;
-    display: grid;
-    gap: 0.5rem var(--gutter);
-    align-items: start;
-    padding-block: 1.25rem;
-    border-top: var(--hairline);
+  .job-card {
+    gap: 0.5rem;
   }
 
-  /*
-   * A row's bottom padding spaces it from the next row's hairline. The last
-   * row has no row under it, so the section's own space is the whole gap.
-   */
-  .job-row:last-child {
-    padding-bottom: 0;
+  .job-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
   }
 
-  .job-row-sheet {
-    grid-template-columns: minmax(0, 1fr) 4.5rem;
+  .job-card-arrow {
+    color: var(--ink-soft);
+    transition: color var(--transition-colour);
   }
 
-  /* From 48em the sheet stands at the row's right edge: the content side's, from 60em. */
-  @media (min-width: 48em) {
-    .job-row-sheet {
-      grid-template-columns: minmax(0, var(--measure)) 6rem;
-      justify-content: space-between;
-    }
-  }
-
-  .job-text {
-    display: grid;
-    gap: 0.375rem;
-    max-width: var(--measure);
+  .job-card:hover .job-card-arrow,
+  .job-card:focus-within .job-card-arrow {
+    color: var(--link);
   }
 
   .job-name {
@@ -103,26 +68,7 @@ if (page.previewSheet && !sheet) {
     line-height: var(--leading-job);
   }
 
-  .job-name a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  /*
-   * The name's link covers the row, so the sentence and the sheet take the
-   * click too. Above the sheet, which is positioned itself (for its bracket).
-   */
-  .job-name a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-  }
-
-  .job-row:hover .job-name a,
-  .job-name a:focus-visible {
-    color: var(--link);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+  .job-card-text {
+    color: var(--ink-soft);
   }
 </style>

@@ -36,14 +36,7 @@ const READ_ON = '2026-12-10';
 /** The department's name as canada.ca writes it, with the short form after it. */
 const SPELLED_OUT = 'Immigration, Refugees and Citizenship Canada (IRCC)';
 
-/**
- * A step picture shown on a phone draws its words at 80 % of their size or more
- * at 390 px: its 1x width (half its pixels) fits 350 px / 0.8 (CLAUDE.md,
- * "Measure before a page is done").
- */
-const PHONE_PICTURE_MAX_PIXELS = Math.floor((350 / 0.8) * 2);
-/** The two crops cut inside a panel's own edge (MANIFEST.md), in pixels. */
-const MENU_CROP = { width: 560, height: 466 };
+/** The crop cut inside the toast's own edge (MANIFEST.md), in pixels. */
 const TOAST_CROP = { width: 710, height: 62 };
 
 /** Products and tools this page must not name or speak for (the request: the safety answer is about this tool only). */
@@ -211,35 +204,43 @@ describe('the built Canada visa page', () => {
     );
   });
 
-  it('shows the scan before and after, the coral mark on the after sheet, and the message after Save', () => {
+  it('shows the saved scan once beside a size gauge whose coral 2 MB line is the mark', () => {
     const top = block(page(), 'top');
     const figures = Array.from(top.querySelectorAll('figure'));
-    expect(figures.length, 'a figure at the top').toBeGreaterThan(0);
+    expect(figures.length, 'one figure at the top').toBe(1);
+    const figure = figures[0];
     const sheets = Array.from(top.querySelectorAll('[data-part="sheet"]'));
-    expect(sheets.length, 'two sheets: the scan as opened and as saved').toBe(2);
-    expect(text(top.querySelector('[data-part="before-after"]')), 'each sheet is labelled').toMatch(/Before.*After/i);
-    const [before, after] = sheets;
-    expect(before?.querySelector('[data-part="mark"]'), 'no mark on the before sheet').toBeNull();
-    const mark = after?.querySelector('[data-part="mark"]');
-    expect(mark, 'the coral mark sits on the after sheet').not.toBeNull();
-    expect(text(mark), 'with its short label').not.toBe('');
-    for (const sheet of sheets) {
-      const src = sheet.querySelector('img')?.getAttribute('src') ?? '';
-      expect(src, 'a JPEG sheet falls back to JPEG, not to a PNG several times its size').toMatch(/\.jpe?g(?:\?|$)/);
-    }
-    const toast = Array.from(top.querySelectorAll('img')).find((image) =>
-      /Saved scan\.pdf/.test(image.getAttribute('alt') ?? ''),
+    expect(sheets.length, 'one sheet: the page looks the same before and after, so it is shown once').toBe(1);
+    expect(pixels(sheets[0]?.querySelector('img')), 'the whole saved page (after-sheet.jpg)').toEqual({ width: 1584, height: 1224 });
+    const src = sheets[0]?.querySelector('img')?.getAttribute('src') ?? '';
+    expect(src, 'a JPEG sheet falls back to JPEG, not to a PNG several times its size').toMatch(/\.jpe?g(?:\?|$)/);
+    const gauge = figure?.querySelector('[data-part="size-gauge"]');
+    expect(gauge, 'the size gauge').not.toBeNull();
+    const rows = Array.from(gauge?.querySelectorAll('li') ?? []).map((row) => text(row));
+    expect(rows, 'the file as opened and as saved, each with its bytes (MANIFEST.md)').toEqual([
+      'scan.pdf, as opened 4,972,735 bytes',
+      'scan.pdf, as saved 1,496,134 bytes',
+    ]);
+    const bars = Array.from(gauge?.querySelectorAll('.gauge-bar') ?? []).map((bar) =>
+      Number.parseFloat(/width:\s*([\d.]+)%/.exec(bar.getAttribute('style') ?? '')?.[1] ?? 'NaN'),
     );
-    expect(toast, 'a picture of the message after Save, described with its words').toBeDefined();
-    expect(pixels(toast), 'the message is cut inside its own border (saved-toast.png)').toEqual(TOAST_CROP);
+    expect(bars, 'each bar is its bytes over 5,000,000').toEqual([99.455, 29.923]);
+    const mark = figure?.querySelector('[data-part="mark"]');
+    expect(mark, 'the 2 MB line is the mark').not.toBeNull();
+    expect(text(mark), 'with its label').toBe('2 MB limit');
+    expect(mark?.getAttribute('style'), 'at 2,000,000 of 5,000,000 bytes').toContain('left: 40.000%');
     for (const image of Array.from(top.querySelectorAll('img'))) {
       expect(image.getAttribute('loading'), `${image.getAttribute('alt')}: in the first screen, loaded at once`).toBe(
         'eager',
       );
     }
-    expect(text(top.querySelector('[data-part="before-after"] figcaption')), 'the caption gives both sizes').toMatch(
+    expect(text(figure?.querySelector('figcaption')), 'the caption gives both sizes').toMatch(
       /4,972,735 bytes to 1,496,134 bytes/,
     );
+  });
+
+  it('keeps the message after Save in the captures folder, cut inside its own border, though the top no longer shows it', () => {
+    expect(pngSize(join(ROOT, 'src/assets/captures/compress-visa-canada/saved-toast.png'))).toEqual(TOAST_CROP);
   });
 
   it('answers "in short" in three to five steps and 60 words at most', () => {
@@ -276,23 +277,21 @@ describe('the built Canada visa page', () => {
     expect(route, 'step 5: the right-click route').toMatch(/right-click/i);
     expect(route, "in the README's words: the menu entry").toContain('Fit a PDF for an upload on this page');
     expect(route, 'and the button that puts the file in').toContain('Put it in the upload field');
-    const picture = Array.from(steps.querySelectorAll('img')).find((image) =>
-      /Fit under/.test(image.getAttribute('alt') ?? ''),
-    );
-    expect(picture, 'a picture of the Save menu with Fit under set').toBeDefined();
-    expect(pixels(picture), 'cut inside the menu panel’s own edge (save-menu-fit-under.png)').toEqual(MENU_CROP);
+    expect(steps.querySelector('img'), 'no picture in the steps: they are text only').toBeNull();
     expect(steps.querySelector('[data-install-button="steps"]'), 'an install button after the steps').not.toBeNull();
   });
 
-  it('gives each step picture a width that draws its words at 80 % or more at 390 px', () => {
-    const wrong: string[] = [];
-    for (const item of Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'))) {
-      const shown = item.querySelector('.step-picture-phone img') ?? item.querySelector('.step-picture img');
-      if (!shown) continue;
-      const { width } = pixels(shown);
-      if (width > PHONE_PICTURE_MAX_PIXELS) wrong.push(`${shown.getAttribute('alt')}: ${width} px wide`);
-    }
-    expect(wrong, `each picture shown on a phone is at most ${PHONE_PICTURE_MAX_PIXELS} px wide`).toEqual([]);
+  it('steps are text only: no step has a picture, and each keeps its number, heading and text', () => {
+    const items = Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'));
+    expect(items.length).toBe(5);
+    items.forEach((item, index) => {
+      expect(item.querySelector('img, picture, figure'), `step ${index + 1} has no picture`).toBeNull();
+      expect(text(item.querySelector('.step-number')), `step ${index + 1}: its number`).toBe(String(index + 1));
+      expect(text(item.querySelector('h3')), `step ${index + 1}: its heading, with the number for screen readers`).toMatch(
+        new RegExp(`^Step ${index + 1}: \\S`),
+      );
+      expect(text(item.querySelector('[data-part="step-body"]')), `step ${index + 1}: its text`).not.toBe('');
+    });
   });
 
   it("links and dates each IRCC help answer where the page quotes it, read on 10 December 2026", () => {
@@ -522,7 +521,7 @@ describe('the built Canada visa page', () => {
 });
 
 describe('the way to the Canada visa page', () => {
-  it('is its row in the home page\'s "Pick your job" list, in registry order, with its sentence and sheet', () => {
+  it('is its card in the home page\'s "Pick your job" list, in registry order, with its sentence and icon', () => {
     const home = join(DIST, 'index.html');
     const doc = existsSync(home) ? parseHtml(readFileSync(home, 'utf8')) : null;
     const rows = Array.from(doc?.querySelectorAll('#jobs li[data-part="job-row"]') ?? []);
@@ -534,8 +533,9 @@ describe('the way to the Canada visa page', () => {
     expect(row, `a row linking ${PAGE.path}`).toBeDefined();
     expect(text(row?.querySelector('a')), "the row's link is the page's label").toBe(PAGE.label);
     expect(text(row), 'the row says what the job gives').toContain(plainText(PAGE.jobRow?.result ?? '(no row sentence)'));
-    expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows the saved diploma, described').toBe(
-      PAGE.jobRow?.sheetAlt,
+    expect(row?.querySelector('img'), 'a job card shows no sheet picture').toBeNull();
+    expect(row?.querySelector('svg[data-icon]')?.getAttribute('data-icon'), "the card shows this job's icon").toBe(
+      PAGE.jobRow?.icon,
     );
   });
 

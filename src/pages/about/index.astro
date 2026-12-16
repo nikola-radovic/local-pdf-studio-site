@@ -13,10 +13,11 @@
  *   README, line 126 (version 1.6.1). The version stays as it is until a new one
  *   comes through the Chrome Web Store: README, line 132 ("The extension version
  *   is static until updated via the Web Store"). It does not say "only".
- * - The Network panel: Chrome's guides, read on 10 December 2026: "Open Chrome
- *   DevTools" ("right-click an element on a page and select Inspect") and
- *   "Inspect network activity" ("DevTools only logs network activity while
- *   it's open").
+ * - The Network panel: Chrome's guide "Open Chrome DevTools", read on
+ *   10 December 2026 ("right-click an element on a page and select Inspect").
+ *   The card names no other Chrome fact: "Inspect network activity" said the
+ *   panel logs only while open, and that sentence went when each check became
+ *   a card with one link (the owner, 15 December 2026).
  * - The six saves: src/assets/captures/MANIFEST.md, the request log of the
  *   PDF's tab during each job page's save (none, one, one, none, two, one),
  *   each the extension's own file, nothing to any other host; the log covers
@@ -40,7 +41,8 @@
 import InstallBand from '../../components/InstallBand.astro';
 import PolicyText from '../../components/PolicyText.astro';
 import ProductName from '../../components/ProductName.astro';
-import Step from '../../components/Step.astro';
+import Check from '../../components/Check.astro';
+import Icon from '../../components/Icon.astro';
 import Words from '../../components/Words.astro';
 import { site } from '../../config/site.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -50,17 +52,16 @@ import { policySource } from '../../policy/source.ts';
 
 const page = getPage('about');
 
-/** Chrome's guides to opening its developer tools and to the Network panel, and the day they were read. */
+/** Chrome's guide to opening its developer tools, and the day it was read. */
 const CHROME = {
   open: 'https://developer.chrome.com/docs/devtools/open',
-  network: 'https://developer.chrome.com/docs/devtools/network',
   readOn: '2026-12-10',
 } as const;
 ---
 
 <BaseLayout page={page}>
   <section class="page-top" data-block="top">
-    <div class="container top-grid">
+    <div class="container top-grid about-top">
       <h1><Words text={page.headline} /></h1>
       <div class="top-text">
         <p class="lead measure">
@@ -68,108 +69,230 @@ const CHROME = {
           policy, and whether that could change.
         </p>
       </div>
+      <div class="check-stack" aria-hidden="true">
+        <div class="card stack-card">
+          <span class="icon-tile"><Icon name="wifi-off" /></span>
+          <p class="stack-title">Turn off Wi-Fi, then save a PDF.</p>
+          <p class="stack-line">It keeps working.</p>
+        </div>
+        <div class="card stack-card">
+          <span class="icon-tile"><Icon name="activity" /></span>
+          <p class="stack-title">Watch the Network panel while you save.</p>
+          <p class="stack-line">None went to any other address.</p>
+        </div>
+        <div class="card stack-card">
+          <span class="icon-tile"><Icon name="key-round" /></span>
+          <p class="stack-title">Read what each permission is for.</p>
+          <p class="stack-line">Section 6, word for word.</p>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="section" data-block="who-makes-it" aria-labelledby="who-makes-it">
-    <div class="container block">
+    <div class="container section-head">
       <h2 id="who-makes-it">Who makes it</h2>
-      <div class="prose measure">
+      <div class="reading">
         <p>
-          <ProductName /> is made by {site.maker.name}. Write to <a href={`mailto:${site.maker.email}`}
-            >{site.maker.email}</a
-          > with a question, a problem or a doubt about anything on this page.
+          <ProductName /> is made by {site.maker.name}. Write to <span translate="no">{site.maker.email}</span> with
+          a question, a problem or a doubt about anything on this page.
         </p>
         <p>
           The developer does not collect, receive or have access to any of your data, of any kind. There is no
-          account system, no login, no usage tracking and no error reporting service (<a href="/privacy/#collection"
-            >privacy policy, section 1</a
-          >).
+          account system, no login, no usage tracking and no error reporting service.
+        </p>
+        <p class="section-more">
+          <a class="button button-quiet" href="/privacy/#collection">Read the privacy policy</a>
         </p>
       </div>
     </div>
   </section>
 
   <section class="section" data-block="how-to-check" aria-labelledby="how-to-check">
-    <div class="container block">
-      <h2 id="how-to-check">How to check that nothing is uploaded</h2>
-      <p class="measure">On your own computer:</p>
-      <ol class="steps">
-        <Step number={1} heading="Turn off Wi-Fi, then open, edit and save a PDF.">
+    <div class="container">
+      <div class="section-head section-head-stacked">
+        <h2 id="how-to-check">How to check that nothing is uploaded</h2>
+        <p class="reading">On your own computer:</p>
+      </div>
+      <ol class="checks">
+        <Check
+          number={1}
+          icon="wifi-off"
+          heading="Turn off Wi-Fi, then open, edit and save a PDF."
+          link={{ href: '#what-it-contacts', label: 'What the extension can contact' }}
+        >
           <p>
-            It keeps working, because the extension’s code is on your computer. The features that can use the
-            internet are listed under <a href="#what-it-contacts">What the extension can contact</a>, below.
+            <strong class="key">It keeps working</strong>, because the extension’s code is on your computer. The
+            features that can use the internet are listed further down this page.
           </p>
-        </Step>
-        <Step number={2} heading="Watch the Network panel while you save.">
+        </Check>
+        <Check
+          number={2}
+          icon="activity"
+          heading="Watch the Network panel while you save."
+          link={{ href: CHROME.open, label: 'Chrome’s guide to opening its developer tools', readOn: CHROME.readOn }}
+        >
           <p>
             In the tab where the PDF is open, right-click the page and choose <strong>Inspect</strong>, then open
-            the <strong>Network</strong> tab and save the PDF. The panel lists only the requests made while it is open
-            (Chrome’s guides to <a href={CHROME.open}>opening its developer tools</a> and to <a href={CHROME.network}
-              >the Network panel</a
-            >, read on <time datetime={CHROME.readOn}>{formatDay(CHROME.readOn)}</time>).
+            the <strong>Network</strong> tab and save the PDF.
           </p>
           <p>
             When this site’s pictures were taken, the browser logged the requests of the PDF’s tab during six saves,
             one for each job page: five requests in all. Two saves made none, three made one and the spreadsheet
             fill made two. Each was the extension loading one of its own files, from an address that starts with <code
               class="nowrap" translate="no">chrome-extension</code
-            >. None went to any other address. The log covered that tab only.
+            >. <strong class="key">None went to any other address.</strong> The log covered that tab only.
           </p>
-        </Step>
-        <Step number={3} heading="Read what each permission is for.">
+        </Check>
+        <Check
+          number={3}
+          icon="key-round"
+          wide
+          heading="Read what each permission is for."
+          link={{ href: '/privacy/#permissions', label: 'Privacy policy, section 6' }}
+        >
           <p>
-            Section 6 of the <a href="/privacy/#permissions">privacy policy</a> says what each of the extension’s
-            permissions is for. Here it is, word for word:
+            Section 6 of the privacy policy says <strong class="key">what each of the extension’s permissions is
+            for</strong>. Here it is, word for word:
           </p>
           <PolicyText section="permissions" />
-        </Step>
+        </Check>
       </ol>
     </div>
   </section>
 
   <section class="section" data-block="what-it-contacts" aria-labelledby="what-it-contacts">
-    <div class="container block">
+    <div class="container section-head section-head-stacked">
       <h2 id="what-it-contacts">What the extension can contact</h2>
-      <div class="prose">
-        <p class="measure">
-          Section 3 of the <a href="/privacy/#network">privacy policy</a> opens with this paragraph. Here it is, word
-          for word:
+      <div class="reading contact-text">
+        <p>
+          Section 3 of the privacy policy opens with the paragraph below, quoted word for word. This page splits it
+          into shorter paragraphs and sets its main points in bold.
         </p>
-        <PolicyText section="network" opening />
-        <p class="measure">
-          Each case it names is described in full in <a href="/privacy/#all-pdfs">sections 3.1 to 3.5</a> of the
-          policy.
+        <PolicyText
+          section="network"
+          opening
+          breaks={['Text recognition (OCR) is no exception', 'The only network requests it can ever make', 'Translation (Section 3.3) runs']}
+          emphasis={[
+            'forbids loading or executing remote code',
+            'downloads nothing and sends nothing',
+            'the ones you trigger yourself',
+            'the Extension sends no text anywhere',
+          ]}
+        />
+        <p>
+          Each case it names is described in full in sections 3.1 to 3.5 of the policy.
+        </p>
+        <p class="section-more">
+          <a class="button button-quiet" href="/privacy/#network">Read section 3<span class="visually-hidden"> of the privacy policy</span></a>
         </p>
       </div>
     </div>
   </section>
 
   <section class="section" data-block="could-this-change" aria-labelledby="could-this-change">
-    <div class="container block">
+    <div class="container section-head">
       <h2 id="could-this-change">Could this change?</h2>
-      <div class="prose measure">
+      <div class="reading">
         <p>
           Yes, through an update. The version you have stays as it is until a new one comes through the Chrome Web
           Store. The footer of every page gives the version these pages were checked against.
         </p>
         <p>
           The privacy policy is the promise. If it changes in any material way, the new version is published at the
-          same address, this site’s <a href="/privacy/">privacy page</a>, with a new “Last updated” date. Using the
-          extension after an update means accepting the revised policy (<a href="/privacy/#changes"
-            >privacy policy, section 9</a
-          >). The policy now in force was last updated on <time datetime={policySource.lastUpdated}
-            >{formatDay(policySource.lastUpdated)}</time
+          same address, this site’s privacy page, with a new “Last updated” date. Using the extension after an update
+          means accepting the revised policy. The policy now in force was last updated on <time
+            datetime={policySource.lastUpdated}>{formatDay(policySource.lastUpdated)}</time
           >.
+        </p>
+        <p class="section-more">
+          <a class="button button-quiet" href="/privacy/#changes">Read section 9<span class="visually-hidden"> of the privacy policy</span></a>
         </p>
       </div>
     </div>
   </section>
 
-  <section class="section" data-block="end" aria-labelledby="install-band-heading">
+  <section class="section section-ink" data-block="end" aria-labelledby="install-band-heading">
     <div class="container">
       <InstallBand campaign={page.campaign} />
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /*
+   * The top's picture (the owner chose it, 15 December 2026): the page's three
+   * checks as fanned cards beside the headline and lead, in the space a job
+   * page's figure takes. It repeats the checks below, so it is hidden from
+   * screen readers, and it is not a figure: no document changes in it, so it
+   * carries no coral mark. Below 60em the headline takes the width and there is
+   * no space beside it, so the picture is not drawn there.
+   */
+  .check-stack {
+    display: none;
+  }
+
+  @media (min-width: 60em) {
+    .about-top {
+      grid-template-rows: auto 1fr;
+    }
+
+    .about-top > h1 {
+      grid-column: 1 / span 7;
+    }
+
+    .about-top > .top-text {
+      grid-column: 1 / span 6;
+      align-self: start;
+    }
+
+    .check-stack {
+      display: grid;
+      grid-column: 8 / -1;
+      grid-row: 1 / span 2;
+      align-self: start;
+    }
+
+    .stack-card {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1rem;
+      row-gap: 0.25rem;
+      align-items: center;
+      width: 82%;
+      background: var(--paper);
+      box-shadow: var(--shadow-sheet);
+    }
+
+    .stack-card .icon-tile {
+      grid-row: 1 / span 2;
+    }
+
+    .stack-card:nth-child(2) {
+      z-index: 1;
+      justify-self: end;
+      margin-top: -0.75rem;
+    }
+
+    .stack-card:nth-child(3) {
+      z-index: 2;
+      justify-self: center;
+      margin-top: -0.75rem;
+    }
+
+    .stack-title {
+      font-weight: var(--weight-bold);
+    }
+
+    .stack-line {
+      color: var(--ink-soft);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+  }
+
+  /* What the extension can contact: the heading on its own row, the text under it at the container's whole width (the owner's choice). */
+  .contact-text {
+    max-width: none;
+  }
+</style>
 

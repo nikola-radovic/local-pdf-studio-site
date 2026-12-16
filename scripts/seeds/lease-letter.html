@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lease renewal letter</title>
+<style>
+  /*
+   * Source of scripts/seeds/lease-letter.pdf (make-lease-letter.ts prints it
+   * with headless Chrome). A full Letter page of text in Georgia: a lease
+   * renewal letter whose rent paragraph sits near the middle of the page, for
+   * the "Edit PDF text in the same font" captures. Every name and address is
+   * invented, and the postcode is 00000.
+   */
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #ffffff; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #26231f;
+    font-size: 11.5pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 8.5in;
+    height: 11in;
+    padding: 0.9in 1.05in 0.8in;
+    overflow: hidden;
+  }
+  .letterhead {
+    border-bottom: 0.8pt solid #7a5c3b;
+    padding-bottom: 8pt;
+    margin-bottom: 22pt;
+  }
+  .brand { font-size: 19pt; color: #5b4128; line-height: 1.15; }
+  .contact { font-size: 10pt; color: #6d6558; margin-top: 3pt; }
+  .date { margin-bottom: 16pt; }
+  .recipient { margin-bottom: 18pt; }
+  .subject { font-weight: bold; margin-bottom: 12pt; }
+  p { margin-bottom: 11pt; }
+  .close { margin-top: 8pt; }
+  .foot {
+    margin-top: auto;
+    border-top: 0.6pt solid #cdbfae;
+    padding-top: 6pt;
+    font-size: 9pt;
+    color: #6d6558;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="letterhead">
+    <div class="brand">Harbor Lane Property Co.</div>
+    <div class="contact">1840 Harbor Lane, Portland, OR 00000</div>
+  </div>
+  <div class="date">12 November 2026</div>
+  <div class="recipient">Jordan Ellis<br>Apartment 3B<br>1840 Harbor Lane</div>
+  <div class="subject">Your lease renewal for Apartment 3B</div>
+  <p>Dear Jordan,</p>
+  <p>Thank you for another good year at Harbor Lane. Your lease for Apartment 3B ends on 31 January 2027, and we would be glad to renew it for a further twelve months, from 1 February 2027 to 31 January 2028.</p>
+  <p>The monthly rent for the new term will be $1,495, due on the first of each month from 1 February 2027. The deposit you already hold with us carries over, so there is nothing further to pay when you sign.</p>
+  <p>Everything else in your lease stays as it is. Water, heating and refuse collection remain included in the rent, and electricity stays in your own name. Your parking space, number 14, and your storage locker in the basement carry over to the new term.</p>
+  <p>Please sign and return the enclosed renewal by 15 December 2026. You can leave it in the drop box beside the office door or post it to the address above. If you would rather talk it through first, call the office any weekday and ask for Dana.</p>
+  <p>If you decide not to renew, please tell us in writing by the same date, so that we can arrange a move-out inspection with you.</p>
+  <div class="close">Yours sincerely,<br><br>Dana Whitfield<br>Property Manager</div>
+  <div class="foot">Harbor Lane Property Co. · 1840 Harbor Lane, Portland, OR 00000 · Office open weekdays, 9 to 5</div>
+</div>
+</body>
+</html>

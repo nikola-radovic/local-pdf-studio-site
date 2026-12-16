@@ -218,13 +218,19 @@ describe('privacy page: the policy word for word', () => {
     ).toBe(-1);
   });
 
-  it('adds nothing to main but the H1, the copy and the "This website" section', () => {
+  it('adds nothing to main but the H1, the copy, the "This website" section and the list of sections', () => {
     const root = main();
     expect(root).not.toBeNull();
     const section = ownSection();
+    // "On this page" repeats the section headings in their own words (tests/on-this-page.test.ts).
+    const onThisPage = (el: Element): boolean => el.closest('nav[aria-labelledby="on-this-page"]') !== null;
     const extra = root
       ? leafBlocks(root).filter(
-          (el) => el.tagName !== 'H1' && !el.closest('[data-verbatim]') && !(section && section.contains(el)),
+          (el) =>
+            el.tagName !== 'H1' &&
+            !el.closest('[data-verbatim]') &&
+            !(section && section.contains(el)) &&
+            !onThisPage(el),
         )
       : [];
     expect(
@@ -232,7 +238,7 @@ describe('privacy page: the policy word for word', () => {
       'text in main outside the policy and its one new section',
     ).toEqual([]);
     const stray = (root ? textNodes(root) : []).filter(
-      ({ text, parent }) => text.trim() !== '' && !parent.closest(BLOCK),
+      ({ text, parent }) => text.trim() !== '' && !parent.closest(BLOCK) && !parent.closest('script') && !onThisPage(parent),
     );
     expect(
       stray.map(({ text }) => collapse(text)),
@@ -254,8 +260,8 @@ describe('privacy page: the policy word for word', () => {
     const links = block ? Array.from(block.querySelectorAll(`a[href="${NEW_ADDRESS}"]`)) : [];
     expect(links.length, 'the "Published at:" line and section 9’s sentence').toBe(2);
     for (const link of links) expect(collapse(link.textContent)).toBe(NEW_ADDRESS);
-    const dates = block?.querySelector('p');
-    expect(collapse(dates?.textContent), 'the line under the title').toMatch(
+    const dates = block?.querySelector('.policy-dates');
+    expect(collapse(dates?.textContent), 'the dates under the title').toMatch(
       /Published at: https:\/\/localpdfstudio\.com\/privacy\/$/u,
     );
     const changes = doc.querySelector('#changes')?.nextElementSibling;
@@ -264,9 +270,24 @@ describe('privacy page: the policy word for word', () => {
   });
 
   it('shows the policy’s dates, its "Last updated" day among them', () => {
-    const dates = collapse(copy()?.querySelector('p')?.textContent);
+    const dates = collapse(copy()?.querySelector('.policy-dates')?.textContent);
     expect(dates).toContain('Effective date: 2026-04-19');
     expect(dates).toContain(`Last updated: ${policySource.lastUpdated}`);
+  });
+
+  it('sets the three dates as cards, the address’s card a link as a whole', () => {
+    const cards = Array.from(copy()?.querySelectorAll('.policy-dates > li.card') ?? []);
+    expect(
+      cards.map((card) => collapse(card.textContent)),
+      'one card a line, in the copy’s order',
+    ).toEqual(['Effective date: 2026-04-19', `Last updated: ${policySource.lastUpdated}`, `Published at: ${NEW_ADDRESS}`]);
+    expect(cards.map((card) => card.classList.contains('card-link'))).toEqual([false, false, true]);
+    const links = cards[2]?.querySelectorAll('a') ?? [];
+    expect(links.length, 'one link in the address’s card').toBe(1);
+    expect(links[0]?.classList.contains('card-target'), 'it stretches over the card').toBe(true);
+    expect(links[0]?.getAttribute('href')).toBe(NEW_ADDRESS);
+    const lead = copy()?.querySelector('.policy-dates + p');
+    expect(collapse(lead?.textContent), 'the policy’s opening paragraph follows the dates').toMatch(/^Local PDF Studio/u);
   });
 
   it('keeps every section anchor of the old page, on the heading with the same words', () => {

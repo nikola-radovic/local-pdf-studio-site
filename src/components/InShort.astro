@@ -3,11 +3,18 @@
  * The "In short" answer: the whole job in three to five numbered steps and
  * 60 words at most, the part an assistant or a search snippet quotes. The build
  * fails past either limit. A step marks a control name the way `Words` reads
- * it (`**Redact**`). Drawn as a section like the others (heading in the rail,
- * list on the content side), with the steps' serif numbers in deep coral. From
- * 60em the numbers hang in the gutter, so each step's text starts on the
- * content side's line.
+ * it (`**Redact**`).
+ *
+ * Drawn as linked cards (the owner's choice of 16 December 2026): one
+ * outlined card a step, its number in a grey circle above its text, as the
+ * steps below draw theirs, and an arrow between each card and the next,
+ * centred on the cards' height. Four across from 75em with an arrow in each
+ * gap; two from 48em, with an arrow between the two cards of a row; one on
+ * phones, with a downward arrow between each. The numbers are the list's
+ * own, drawn by CSS, so the items' text is the steps' words alone; the
+ * arrows are hidden from screen readers.
  */
+import Icon from './Icon.astro';
 import Words from './Words.astro';
 
 interface InShortProps {
@@ -26,31 +33,89 @@ if (words > MAX_WORDS) {
 }
 ---
 
-<div class="in-short block">
-  <h2>In short</h2>
-  <ol>
-    {steps.map((step) => <li><Words text={step} /></li>)}
+<div class="in-short">
+  <div class="section-head"><h2>In short</h2></div>
+  <ol class="cols cols-4 in-short-list" role="list">
+    {
+      steps.map((step, index) => (
+        <li class="card in-short-card">
+          <span class="in-short-text">
+            <Words text={step} />
+          </span>
+          {index < steps.length - 1 && (
+            <span class="in-short-arrow" aria-hidden="true">
+              <Icon name="arrow-right" />
+            </span>
+          )}
+        </li>
+      ))
+    }
   </ol>
 </div>
 
 <style>
-  ol {
-    display: grid;
-    gap: 0.75rem;
-    max-width: calc(var(--measure) + 1.75rem); /* the text column, plus the numbers' indent */
-    padding-left: 1.75rem;
+  /* The gaps hold the arrows: 3rem between cards. */
+  .in-short-list {
+    gap: 3rem;
+    counter-reset: in-short;
   }
 
-  @media (min-width: 60em) {
-    ol {
-      max-width: var(--measure);
-      padding-left: 0;
+  .in-short-card {
+    gap: 1rem;
+    color: var(--ink);
+    font-size: var(--text-narrow);
+    line-height: var(--leading-narrow);
+    counter-increment: in-short;
+  }
+
+  /* The number is the list's own: a screen reader hears it from the list, so the drawn one is left out of the text. */
+  .in-short-card::before {
+    content: counter(in-short);
+    content: counter(in-short) / '';
+    display: grid;
+    place-items: center;
+    width: var(--icon-tile);
+    height: var(--icon-tile);
+    border-radius: 50%;
+    background: var(--desk);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+  }
+
+  /* Phones: an arrow pointing down, centred in the gap under the card. */
+  .in-short-arrow {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--ink-soft);
+    transform: translateX(-50%) rotate(90deg);
+  }
+
+  /* Two across: an arrow from the first card of a row to the second, centred on their height. */
+  @media (min-width: 48em) {
+    .in-short-arrow {
+      top: 50%;
+      left: 100%;
+      transform: translateY(-50%);
+    }
+
+    .in-short-card:nth-child(even) .in-short-arrow {
+      display: none;
     }
   }
 
-  li::marker {
-    color: var(--step-number);
-    font-family: var(--font-serif);
-    font-weight: var(--weight-serif);
+  /* Four across: an arrow in each gap; none at a row's end, where a fifth step would wrap. */
+  @media (min-width: 75em) {
+    .in-short-card:nth-child(even) .in-short-arrow {
+      display: grid;
+    }
+
+    .in-short-card:nth-child(4n) .in-short-arrow {
+      display: none;
+    }
   }
 </style>

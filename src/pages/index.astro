@@ -11,25 +11,23 @@
  * to the extension's PRIVACY.md in its own terms ("by default"). "Its menus and
  * messages are in English only" is read from the extension itself: it has no
  * `_locales` folder and no `default_locale`. How to open Chrome's Network panel
- * was read in Chrome's two DevTools guides on 11 December 2026. What Chrome
- * downloads for translation and Ask this document was read in Chrome's own
- * guides on 11 December 2026 (`CHROME_AI`).
+ * was read in Chrome's two DevTools guides on 11 December 2026. That Chrome,
+ * not the extension, makes the download translation and Ask this document may
+ * need is the privacy policy's section 3.
  */
-import editedLetter from '../assets/captures/home/edited-letter-with-bar.png';
+import Check from '../components/Check.astro';
 import Control from '../components/Control.astro';
+import EditedLetter from '../components/EditedLetter.astro';
+import Icon from '../components/Icon.astro';
 import InstallBand from '../components/InstallBand.astro';
 import InstallButton from '../components/InstallButton.astro';
 import JobRow from '../components/JobRow.astro';
 import JsonLd from '../components/JsonLd.astro';
-import LimitsList from '../components/LimitsList.astro';
 import ProductName from '../components/ProductName.astro';
-import Screenshot from '../components/Screenshot.astro';
-import Step from '../components/Step.astro';
 import Words from '../components/Words.astro';
-import type { PageId } from '../config/pages.ts';
 import { definition, site } from '../config/site.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDay } from '../lib/dates.ts';
+import type { IconName } from '../lib/icons.ts';
 import { absoluteUrl, getPage, isLive, liveJobPages } from '../lib/registry.ts';
 
 const page = getPage('home');
@@ -39,57 +37,43 @@ const about = getPage('about');
 /**
  * Chrome's guides, read on this day: opening DevTools ("right-click an element
  * on a page and select Inspect") and the Network panel ("DevTools only logs
- * network activity while it's open"). Check 3 links both: the Network guide
- * opens DevTools with a keyboard shortcut and has no right-click and Inspect
- * step.
+ * network activity while it's open"). Check 3's right-click and Inspect step
+ * rests on the first, which its card links; the Network guide opens DevTools
+ * with a keyboard shortcut and has no such step. Checks 1 and 2 link the
+ * privacy policy's sections 3 and 1, which say what they say: the one
+ * download is made by Chrome, not by Extension code; there is no account
+ * system, no login, no usage tracking and no error reporting service.
  */
 const CHROME_OPEN = 'https://developer.chrome.com/docs/devtools/open';
-const CHROME_NETWORK = 'https://developer.chrome.com/docs/devtools/network';
 const CHROME_READ_ON = '2026-12-11';
 
 /**
- * Chrome's guides to its translator and its built-in model, read on this day:
- * "Translation is managed with language packs, downloaded on demand", and "the
- * model is downloaded separately the first time an origin uses the API".
- * Neither says translation works offline once a pack is in (the policy's
- * section 3.3 does), and the get-started guide adds that from Chrome 160 a
- * built-in model unused for 45 days is removed, so the page says neither
- * "offline" nor "once".
- */
-const CHROME_AI = {
-  translator: 'https://developer.chrome.com/docs/ai/translator-api',
-  model: 'https://developer.chrome.com/docs/ai/prompt-api',
-  readOn: '2026-12-11',
-} as const;
-
-/**
- * What else it does, each from the README. An item with a `page` becomes a
- * link to it once that page is live. The list links nothing else, so it gives
- * no Chrome version: that is Chrome's fact, and would need Chrome's page.
+ * What else it does, each from the README, with the icon the extension draws
+ * for that feature. The list links nothing: the one job of it with a page of
+ * its own, text recognition, is linked from its card in "Pick your job"
+ * (Clean up a scan). So it gives no Chrome version either: that is Chrome's
+ * fact, and would need Chrome's page.
  */
 interface OtherJob {
   text: string;
-  page?: PageId;
+  icon: IconName;
 }
 
 const otherJobs: OtherJob[] = [
-  { text: 'Merge PDFs into one, and reorder, rotate or delete their pages' },
-  { text: 'Split a PDF, or cut scanned two-page spreads in half' },
-  { text: 'Sign: draw, type or add a picture of your signature, and use it again in other PDFs' },
-  { text: 'Text recognition (OCR): make a scanned page searchable, in seven languages', page: 'clean-scan' },
-  { text: 'Protect a PDF with a password' },
-  { text: 'Add a text or picture watermark, on every page or on the pages you list' },
-  { text: 'Compare two PDFs word by word' },
-  { text: 'Save a table from a page as a CSV file' },
+  { text: 'Merge PDFs into one, and reorder, rotate or delete their pages', icon: 'combine' },
+  { text: 'Split a PDF, or cut scanned two-page spreads in half', icon: 'scissors' },
+  { text: 'Sign: draw, type or add a picture of your signature, and use it again in other PDFs', icon: 'file-signature' },
+  { text: 'Text recognition (OCR): make a scanned page searchable, in seven languages', icon: 'scan-text' },
+  { text: 'Protect a PDF with a password', icon: 'lock' },
+  { text: 'Add a text or picture watermark, on every page or on the pages you list', icon: 'stamp' },
+  { text: 'Compare two PDFs word by word', icon: 'git-compare' },
+  { text: 'Save a table from a page as a CSV file', icon: 'sheet' },
   {
     text: 'Translate a PDF, shown beside the original, with Chrome’s own on-device translator, into a language written in Latin, Greek or Cyrillic letters',
+    icon: 'languages',
   },
-  { text: 'Read a PDF aloud with your computer’s own voices, in the side reader' },
+  { text: 'Read a PDF aloud with your computer’s own voices, in the side reader', icon: 'headphones' },
 ];
-const otherLinks = otherJobs.map((item) => ({
-  text: item.text,
-  href: item.page && isLive(item.page) ? getPage(item.page).path : undefined,
-}));
 
 const software = {
   '@context': 'https://schema.org',
@@ -119,18 +103,13 @@ const software = {
         <InstallButton campaign={page.campaign} position="top" />
       </div>
       <div class="top-figure">
-        {/* The page runs on below the cut. The bracket's label ends at most at 83.5 % of the picture's height (320 px wide, 20 px root); the fade starts at 85 %. */}
-        <Screenshot
-          eager
-          fade={{ bottom: 0.15 }}
-          mark={{ from: 0.664, to: 0.746, label: 'Edited' }}
-          src={editedLetter}
+        <EditedLetter
           alt="Local PDF Studio’s Edit text bar, reading Original font: Georgia and Verified, above a lease renewal letter from Harbor Lane Property Co. to Jordan Ellis. Its rent paragraph reads $1,450, and every paragraph has a dashed outline."
         >
           A lease renewal letter in <ProductName />, right after an edit: the rent now reads $1,450, set in the letter’s
           own font. The bar above it reads <Control>Original font: Georgia</Control> and <Control>Verified</Control>,
           which means nothing on the page changed outside the edited text.
-        </Screenshot>
+        </EditedLetter>
       </div>
     </div>
   </section>
@@ -138,9 +117,11 @@ const software = {
   {
     jobs.length > 0 && (
       <section id="jobs" class="section" data-block="jobs" aria-labelledby="jobs-heading">
-        <div class="container block">
-          <h2 id="jobs-heading">Pick your job</h2>
-          <ul class="job-rows">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="jobs-heading">Pick your job</h2>
+          </div>
+          <ul class="cols cols-3">
             {jobs.map((job) => (
               <JobRow page={job} />
             ))}
@@ -150,44 +131,56 @@ const software = {
     )
   }
 
-  <section class="section" data-block="why-it-stays" aria-labelledby="why-heading">
-    <div class="container block">
-      <h2 id="why-heading">Why it stays on your computer</h2>
-      <p class="measure">
-        By default <ProductName /> makes no outbound network requests: it contains no code that contacts its
-        developer, an analytics service or any other server on its own. The only requests it can make are ones you start
-        yourself, to fetch a PDF link or a picture you chose, and none of them goes to the developer. Three checks you
-        can run:
-      </p>
-      <ol class="steps">
-        <Step number={1} heading="Turn off Wi-Fi, then open, edit and save a PDF.">
+  <section class="section section-ink" data-block="why-it-stays" aria-labelledby="why-heading">
+    <div class="container">
+      <div class="section-head section-head-stacked">
+        <h2 id="why-heading">Why it stays on your computer</h2>
+        <div class="reading why-intro">
           <p>
-            It keeps working, because its code is on your computer. Two features may need a download that Chrome
-            makes itself: a language pack the first time you translate into that language, and Chrome’s built-in
-            model the first time you use <Control>Ask this document</Control>. Chrome’s guides to <a
-              href={CHROME_AI.translator}>its translator</a
-            > and to <a href={CHROME_AI.model}>its built-in model</a> describe both downloads (read on <time
-              datetime={CHROME_AI.readOn}>{formatDay(CHROME_AI.readOn)}</time
-            >).
+            By default <ProductName /> makes no outbound network requests: it contains no code that contacts its
+            developer, an analytics service or any other server on its own. The only requests it can make are ones you start
+            yourself, to fetch a PDF link or a picture you chose, and none of them goes to the developer. Three checks you
+            can run:
           </p>
-        </Step>
-        <Step number={2} heading="Look for a sign-up or a sign-in: there is none.">
-          <p>There is no account system, no login, no usage tracking and no error reporting service.</p>
-        </Step>
-        <Step number={3} heading="Watch the Network panel while you save.">
+        </div>
+      </div>
+      <ol class="cols cols-3 why-checks">
+        <Check
+          number={1}
+          icon="wifi-off"
+          heading="Turn off Wi-Fi, then open, edit and save a PDF."
+          link={{ href: '/privacy/#network', label: 'Privacy policy, section 3' }}
+        >
           <p>
-            In the tab where the PDF is open, right-click the page, choose <strong>Inspect</strong>, then
-            the <strong>Network</strong> tab, and save the PDF. The panel lists requests only while it is open (Chrome’s
-            guides to <a href={CHROME_OPEN}>opening its developer tools</a> and to <a href={CHROME_NETWORK}
-              >the Network panel</a
-            >, read on <time datetime={CHROME_READ_ON}>{formatDay(CHROME_READ_ON)}</time>).
+            <strong class="key">It keeps working</strong>: its code is on your computer. Translation and <Control
+              >Ask this document</Control
+            > may first need a download, made by Chrome itself.
           </p>
+        </Check>
+        <Check
+          number={2}
+          icon="user-round-x"
+          heading="Look for a sign-up or a sign-in: there is none."
+          link={{ href: '/privacy/#collection', label: 'Privacy policy, section 1' }}
+        >
           <p>
-            When the edited letter at the top of this page was saved, the tab made no request at all. When a redacted
-            letter was saved, it made one: the extension loading one of its own files, from an address that starts
-            with <code class="nowrap" translate="no">chrome-extension</code>. Nothing from that tab went to any other address.
+            There is <strong class="key">no account system, no login, no usage tracking</strong> and no error reporting
+            service.
           </p>
-        </Step>
+        </Check>
+        <Check
+          number={3}
+          icon="activity"
+          heading="Watch the Network panel while you save."
+          link={{ href: CHROME_OPEN, label: 'Chrome’s guide to opening its developer tools', readOn: CHROME_READ_ON }}
+        >
+          <p>
+            Right-click the PDF’s page, choose <strong>Inspect</strong>, then <strong>Network</strong>, and save. In that
+            tab, the edited letter at the top and a redacted letter saved with <strong class="key"
+              >no request except to the extension’s own files</strong
+            >.
+          </p>
+        </Check>
       </ol>
     </div>
   </section>
@@ -200,53 +193,71 @@ const software = {
   }
 
   <section class="section" data-block="what-else" aria-labelledby="else-heading">
-    <div class="container block">
-      <h2 id="else-heading">What else it does</h2>
-      <ul class="two-columns" data-columns="2">
-        {otherLinks.map((item) => <li>{item.href ? <a href={item.href}>{item.text}</a> : item.text}</li>)}
+    <div class="container">
+      <div class="section-head">
+        <h2 id="else-heading">What else it does</h2>
+      </div>
+      <ul class="cols cols-wide feature-rows" data-columns="2">
+        {
+          otherJobs.map((item) => (
+            <li class="feature-row">
+              <span class="icon-tile">
+                <Icon name={item.icon} />
+              </span>
+              <span>{item.text}</span>
+            </li>
+          ))
+        }
       </ul>
     </div>
   </section>
 
   <section class="section" data-block="what-it-does-not-do" aria-labelledby="not-heading">
-    <div class="container block">
-      <h2 id="not-heading">What it does not do</h2>
-      <LimitsList>
-        <li>
-          It does not turn a PDF into a Word document. It exports pages as PNG, JPEG or WebP pictures, or the text as
-          one file.
+    <div class="container">
+      <div class="section-head">
+        <h2 id="not-heading">What it does not do</h2>
+      </div>
+      <ul class="cols cols-3">
+        <li class="card not-card">
+          <span class="icon-tile"><Icon name="x" /></span>
+          <p class="narrow-text">It does not turn a PDF into a Word document. It exports pages as PNG, JPEG or WebP pictures, or the text as one file.</p>
         </li>
-        <li>There is no version for phones. It is a Chrome extension, made for Chrome on a computer.</li>
-        <li>
-          Its menus and messages are in English only. Text recognition reads English, Spanish, Portuguese, French,
-          German, Italian and Russian; text in other scripts, such as Chinese or Arabic, is not read.
+        <li class="card not-card">
+          <span class="icon-tile"><Icon name="x" /></span>
+          <p class="narrow-text">There is no version for phones. It is a Chrome extension, made for Chrome on a computer.</p>
         </li>
-      </LimitsList>
+        <li class="card not-card">
+          <span class="icon-tile"><Icon name="x" /></span>
+          <p class="narrow-text">Its menus and messages are in English only. Text recognition reads English, Spanish, Portuguese, French, German, Italian and Russian; text in other scripts, such as Chinese or Arabic, is not read.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
   <section class="section" data-block="who-makes-it" aria-labelledby="who-heading">
-    <div class="container block">
-      <h2 id="who-heading">Who makes it</h2>
-      <div class="prose measure">
-        <p>
-          <ProductName /> is made by {site.maker.name}, who does not collect, receive or have access to any data from
-          the extension. Write to <a href={`mailto:${site.maker.email}`}>{site.maker.email}</a> with a question or a problem.
-        </p>
-        {
-          isLive('about') && (
-            <p>
-              <a href={about.path}>
-                <Words text={about.headline} />
-              </a>
-            </p>
-          )
-        }
+    <div class="container">
+      <div class="section-head">
+        <h2 id="who-heading">Who makes it</h2>
+        <div class="reading">
+          <p>
+            <ProductName /> is made by {site.maker.name}, who does not collect, receive or have access to any data from
+            the extension. Write to <span translate="no">{site.maker.email}</span> with a question or a problem.
+          </p>
+          {
+            isLive('about') && (
+              <p class="section-more">
+                <a class="button button-quiet" href={about.path}>
+                  Learn more<span class="visually-hidden"> about who makes it</span>
+                </a>
+              </p>
+            )
+          }
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" data-block="end" aria-labelledby="install-band-heading">
+  <section class="section section-ink" data-block="end" aria-labelledby="install-band-heading">
     <div class="container">
       <InstallBand campaign={page.campaign} />
     </div>
@@ -254,44 +265,42 @@ const software = {
 </BaseLayout>
 
 <style>
-  .job-rows {
-    padding: 0;
-    list-style: none;
-  }
-
   /*
-   * Ruled like the limits list, not bulleted, so each item's text starts on
-   * the content side's line: a hairline between two items, none around the
-   * list. Two columns from 75em, read down the first column, then the second,
-   * with the rows level across both; one column below, where two would fall
-   * under 40 characters a line.
+   * What else it does: rows of an icon in its tile and the sentence, no link.
+   * Two columns from 75em, read down the first, then the second, with the rows
+   * level across both; each sentence at the text column's width (480 px at
+   * 17 px), so a line holds about 62 characters and none reaches 70. One column
+   * below 75em.
    */
-  .two-columns {
-    display: grid;
-    max-width: var(--measure);
-    padding: 0;
-    list-style: none;
-  }
-
-  .two-columns li + li {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: var(--hairline);
+  .feature-rows {
+    row-gap: 1.25rem;
   }
 
   @media (min-width: 75em) {
-    .two-columns {
+    .feature-rows {
       grid-auto-flow: column;
       grid-template-rows: repeat(5, auto);
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: calc(2 * var(--gutter));
-      max-width: none;
     }
+  }
 
-    .two-columns li + li:nth-child(6) {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: 0;
-    }
+  .feature-row {
+    display: grid;
+    grid-template-columns: var(--icon-tile) minmax(0, var(--measure));
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .not-card .icon-tile {
+    margin-bottom: 0.25rem;
+  }
+
+  /*
+   * Why it stays on your computer: three checks of one sentence or two, each a
+   * link to the page its words rest on (`Check`'s `link`). The description under
+   * the heading takes the container's whole width (the owner's choice), not the
+   * 60 to 70 character reading column.
+   */
+  .why-intro {
+    max-width: none;
   }
 </style>

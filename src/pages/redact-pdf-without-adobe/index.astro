@@ -6,19 +6,15 @@
  * What it says about Adobe Acrobat was read on Adobe's own page on 9 December
  * 2026, and is linked and dated where it is said.
  */
-import afterSheet from '../../assets/captures/redact/after-sheet.png';
-import beforeSheet from '../../assets/captures/redact/before-sheet.png';
-import finderListFoot from '../../assets/captures/redact/finder-list-foot.png';
-import finderList from '../../assets/captures/redact/finder-list.png';
-import savedMessage from '../../assets/captures/redact/saved-message-cut.png';
-import searchNoMatches from '../../assets/captures/redact/search-no-matches-cut.png';
+import afterSheet from '../../assets/captures/redact/reference-after-sheet.png';
+import beforeSheet from '../../assets/captures/redact/reference-before-sheet.png';
 import BeforeAfter from '../../components/BeforeAfter.astro';
 import Control from '../../components/Control.astro';
+import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
 import ProductName from '../../components/ProductName.astro';
 import Question from '../../components/Question.astro';
-import Screenshot from '../../components/Screenshot.astro';
 import Step from '../../components/Step.astro';
 import JobPageLayout from '../../layouts/JobPageLayout.astro';
 import { getPage } from '../../lib/registry.ts';
@@ -47,24 +43,17 @@ const ADOBE_READ_ON = '2026-12-09';
       eager
       before={{
         src: beforeSheet,
-        alt: 'A one-page tenant reference from Harbor Lane Property Co. about Jordan Ellis, with three email addresses and three phone numbers in its text.',
+        alt: 'A full page of text: a tenant reference from Harbor Lane Property Co. about Jordan Ellis, with an email address near the top, a phone number in the middle and an email address at the foot.',
       }}
       after={{
         src: afterSheet,
-        alt: 'The same letter after Save: six black boxes where the three email addresses and three phone numbers were, and the rest of the letter as it was.',
+        alt: 'The same letter after Save: three black boxes where the two email addresses and the phone number were, and the rest of the page as it was.',
       }}
-      mark={{ from: 0.4, to: 0.68, label: '6 removed' }}
+      arrow="Saved with 3 removed"
     >
-      A tenant reference before and after. <Control>Find personal data</Control> boxed its three email addresses and
-      three phone numbers, and Save removed the text under the boxes.
+      A tenant reference before and after. <Control>Find personal data</Control> boxed its two email addresses and its
+      phone number, near the top, in the middle and at the foot, and Save removed the text under the boxes.
     </BeforeAfter>
-    <Screenshot
-      eager
-      src={searchNoMatches}
-      alt="The find bar on the saved letter: the search jordan.ellis@mail.example and the answer No matches."
-    >
-      The saved file, searched for <code translate="no">jordan.ellis@mail.example</code>: no matches.
-    </Screenshot>
   </Fragment>
 
   <InShort
@@ -81,33 +70,15 @@ const ADOBE_READ_ON = '2026-12-09';
     <Step number={1} heading="Open the PDF in Local PDF Studio.">
       <p>Choose it on <ProductName />’s home screen. Nothing is uploaded: the file stays on your computer.</p>
     </Step>
-    <Step
-      number={2}
-      heading="Draw a box over what must go, or let it find personal data."
-      screenshot={{
-        src: finderList,
-        alt: 'The Find personal data list on the tenant reference: 6 found on 1 page, 6 selected. Three email addresses and three phone numbers, each ticked and on page 1, and the button Mark 6 for redaction.',
-        phone: {
-          src: finderListFoot,
-          alt: 'The foot of the Find personal data list: the buttons Cancel and Mark 6 for redaction.',
-        },
-      }}
-    >
+    <Step number={2} heading="Draw a box over what must go, or let it find personal data.">
       <p>
         Choose <Control>Redact</Control> (or press R) and drag a box over each thing to remove. Or click <Control
           >Find personal data…</Control
-        > in its options bar, untick anything to keep, then click <Control>Mark 6 for redaction</Control>, whose
+        > in its options bar, untick anything to keep, then click <Control>Mark 3 for redaction</Control>, whose
         number counts the items still ticked.
       </p>
     </Step>
-    <Step
-      number={3}
-      heading="Click Save PDF."
-      screenshot={{
-        src: savedMessage,
-        alt: 'The message after Save: Saved tenant-ref.pdf, 6 areas redacted; nothing under them can be copied or searched.',
-      }}
-    >
+    <Step number={3} heading="Click Save PDF.">
       <p>
         What lay under each box is removed from the file, and the text outside the boxes stays searchable (see
         Questions for what else goes). Save removes a letter when a box touches the middle of its body, so a box that
@@ -123,46 +94,67 @@ const ADOBE_READ_ON = '2026-12-09';
   </Fragment>
 
   <Fragment slot="what-you-get">
-    <p>
-      In the tenant reference shown above, <Control>Find personal data</Control> found 6 items on 1&nbsp;page: three email
-      addresses and three phone numbers. After Save, a search of the saved file finds none of the six, where the
-      original held each once.
-    </p>
-    <p>
-      The rest of the letter is still text, in its own fonts: “Jordan Ellis” is found twice in the saved file, as in
-      the original, because names are not looked for. The file went from 34,040&nbsp;bytes to 29,176&nbsp;bytes.
-    </p>
-    <p>
-      During Save, the browser tab made one request: the extension loading one of its own files. Nothing went to any
-      other address.
-    </p>
+    <InfoCard icon="scan-search" heading="None of the three is left.">
+      <p>
+        In the tenant reference shown above, <Control>Find personal data</Control> found 3 items on 1&nbsp;page: two email
+        addresses and a phone number. After Save, <strong class="key">a search of the saved file finds none of the
+        three</strong>, where the original held each once.
+      </p>
+    </InfoCard>
+    <InfoCard icon="type" heading="The rest is still text.">
+      <p>
+        The rest of the letter is still text, <strong class="key">in its own fonts</strong>: “Jordan Ellis” is found twice
+        in the saved file, as in the original, because names are not looked for. The file went from 44,351&nbsp;bytes to
+        38,037&nbsp;bytes.
+      </p>
+    </InfoCard>
+    <InfoCard icon="activity" heading="One request, to its own file.">
+      <p>
+        During Save, the browser tab made one request: the extension loading one of its own files. <strong class="key"
+          >Nothing went to any other address.</strong
+        >
+      </p>
+    </InfoCard>
   </Fragment>
 
   <LimitsList slot="limits">
-    <li>
-      <Control>Find personal data</Control> looks for email addresses, phone numbers, IBANs and card numbers by their
-      pattern, and does not find every form of them. It does not look for names, postal addresses or identity numbers, so read the page
-      yourself and draw a box over anything else.
-    </li>
-    <li>
-      When what lies under a box cannot be removed exactly, that page is saved as a picture instead, and the message
-      after Save names it. Before writing, Save also clears out of the file whatever its pages do not draw. A file too
-      large or unusual for that to finish in time is saved with every page as a picture, and the message says so.
-    </li>
-    <li>
-      The saved file still shows how wide each removed stretch of text was. Where that alone could give a name away,
-      save with <Control>Flatten</Control> set to <Control>Everything</Control>, which saves every page as a picture.
-    </li>
-    <li>
-      Under <Control>Export as</Control> in the Save
-      menu, <Control>Images…</Control>, <Control>Text…</Control> and <span class="nowrap"><Control>Booklet or N-up…</Control></span> do not
-      apply redactions yet, nor do <Control>Compare with another PDF…</Control>, <Control>Translate</Control> and text
-      recognition. What they make still holds the text under the boxes.
-    </li>
-    <li>
-      <Control>Redact</Control> removes what lies under its boxes, not the author’s name in the file’s properties or a
-      note elsewhere: for those, see <a href={personalInfo.path}>{personalInfo.label}</a>.
-    </li>
+    <InfoCard icon="info" heading="It finds patterns, not names.">
+      <p>
+        <Control>Find personal data</Control> looks for email addresses, phone numbers, IBANs and card numbers by their
+        pattern, and does not find every form of them. It does not look for names, postal addresses or identity numbers,
+        so <strong class="key">read the page yourself and draw a box over anything else</strong>.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Some pages are saved as pictures.">
+      <p>
+        When what lies under a box cannot be removed exactly, <strong class="key">that page is saved as a picture
+        instead</strong>, and the message after Save names it. Before writing, Save also clears out of the file whatever
+        its pages do not draw. A file too large or unusual for that to finish in time is saved with every page as a
+        picture, and the message says so.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="The width of removed text shows.">
+      <p>
+        The saved file still shows <strong class="key">how wide each removed stretch of text was</strong>. Where that alone
+        could give a name away, save with <Control>Flatten</Control> set to <Control>Everything</Control>, which saves every
+        page as a picture.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Exports keep the covered text.">
+      <p>
+        Under <Control>Export as</Control> in the Save
+        menu, <Control>Images…</Control>, <Control>Text…</Control> and <span class="nowrap"><Control>Booklet or N-up…</Control></span> <strong
+          class="key">do not apply redactions yet</strong
+        >, nor do <Control>Compare with another PDF…</Control>, <Control>Translate</Control> and text recognition. What
+        they make still holds the text under the boxes.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="The file’s own details stay." link={{ href: personalInfo.path, label: personalInfo.label }}>
+      <p>
+        <Control>Redact</Control> removes what lies under its boxes, not <strong class="key">the author’s name in the
+        file’s properties or a note elsewhere</strong>.
+      </p>
+    </InfoCard>
   </LimitsList>
 
   <Fragment slot="why-not">

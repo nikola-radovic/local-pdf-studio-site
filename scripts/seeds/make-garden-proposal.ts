@@ -7,7 +7,12 @@
  * in it is fictional; the email address ends in `.example` and the phone number
  * is in the 555-01xx range.
  *
- *   node scripts/seeds/make-garden-proposal.ts
+ *   node scripts/seeds/make-garden-proposal.ts        (garden-proposal.pdf)
+ *   node scripts/seeds/make-garden-proposal.ts full   (garden-proposal-full.pdf)
+ *
+ * `full` writes the same proposal as a full page of text, with sections on the
+ * planting, the schedule and the first year's care, carrying the same hidden
+ * things. Without it the script writes garden-proposal.pdf as it always has.
  */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,6 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { PdfWriter, fileId, pdfText, ref, stream } from './pdf-writer.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const FULL = process.argv[2] === 'full';
+if (process.argv[2] !== undefined && !FULL) throw new Error(`Unknown variant: ${process.argv[2]}`);
+const NAME = FULL ? 'garden-proposal-full' : 'garden-proposal';
 
 const pdf = new PdfWriter();
 const catalog = pdf.reserve();
@@ -38,45 +46,124 @@ text('Lindqvist Design Studio', 72, 720, 20, true, green);
 text('Garden design and planting', 72, 702, 10, false, soft);
 content.push('0.16 0.36 0.27 RG 0.75 w 72 690 m 540 690 l S');
 
-text('Proposal for Harbor Lane Property Co.', 72, 656, 14, true);
-text('Courtyard planting for Building B, 4 December 2026', 72, 638, 10, false, soft);
+// The page's own text. Each variant sets where the hidden line and the form field sit.
+let hiddenY: number;
+let approvedY: number;
 
-lines(
-  [
-    'We propose to replant the courtyard of Building B with low, evergreen beds along',
-    'both paths, four multi-stem trees by the benches, and a gravel strip that keeps',
-    'water away from the walls. The work takes eight working days in March.',
-  ],
-  72,
-  604,
-);
+if (!FULL) {
+  text('Proposal for Harbor Lane Property Co.', 72, 656, 14, true);
+  text('Courtyard planting for Building B, 4 December 2026', 72, 638, 10, false, soft);
 
-text('Price', 72, 540, 12, true);
-lines(
-  [
-    'Plants, gravel and edging: $5,150',
-    'Planting and two visits in the first summer: $6,750',
-    'Total, fixed: $11,900',
-  ],
-  72,
-  520,
-);
+  lines(
+    [
+      'We propose to replant the courtyard of Building B with low, evergreen beds along',
+      'both paths, four multi-stem trees by the benches, and a gravel strip that keeps',
+      'water away from the walls. The work takes eight working days in March.',
+    ],
+    72,
+    604,
+  );
 
-// A line of internal cost, then a black box the page paints over it: the kind of
-// "redaction" that hides the words on screen and leaves them in the file.
-const hiddenY = 456;
-text('Our cost on this job is $8,750, a margin of 26 percent.', 72, hiddenY, 11);
-content.push(`0 g 70 ${hiddenY - 4} 300 15 re f`);
+  text('Price', 72, 540, 12, true);
+  lines(
+    [
+      'Plants, gravel and edging: $5,150',
+      'Planting and two visits in the first summer: $6,750',
+      'Total, fixed: $11,900',
+    ],
+    72,
+    520,
+  );
 
-text('Questions', 72, 412, 12, true);
-lines(
-  ['Dana Whitfield, Lindqvist Design Studio', 'dana.whitfield@lindqvist-design.example', '(212) 555-0142'],
-  72,
-  392,
-);
+  // A line of internal cost, then a black box the page paints over it: the kind of
+  // "redaction" that hides the words on screen and leaves them in the file.
+  hiddenY = 456;
+  text('Our cost on this job is $8,750, a margin of 26 percent.', 72, hiddenY, 11);
+  content.push(`0 g 70 ${hiddenY - 4} 300 15 re f`);
 
-text('Approved by', 72, 318, 11);
-content.push('0.45 G 0.75 w 160 312 180 22 re S');
+  text('Questions', 72, 412, 12, true);
+  lines(
+    ['Dana Whitfield, Lindqvist Design Studio', 'dana.whitfield@lindqvist-design.example', '(212) 555-0142'],
+    72,
+    392,
+  );
+
+  approvedY = 312;
+  text('Approved by', 72, 318, 11);
+  content.push('0.45 G 0.75 w 160 312 180 22 re S');
+} else {
+  text('Proposal for Harbor Lane Property Co.', 72, 656, 14, true);
+  text('Courtyard planting for Building B, 4 December 2026', 72, 638, 10, false, soft);
+
+  lines(
+    [
+      'We propose to replant the courtyard of Building B with low, evergreen beds along',
+      'both paths, four multi-stem trees by the benches, and a gravel strip that keeps',
+      'water away from the walls. The work takes eight working days in March.',
+    ],
+    72,
+    604,
+  );
+
+  text('What we will plant', 72, 548, 12, true);
+  lines(
+    [
+      'Low beds of lavender, hebe and dwarf box along both paths, with bulbs between',
+      'them for colour in spring. Four multi-stem birches stand by the benches, and the',
+      'gravel strip along the walls is edged in steel so that it keeps its line.',
+    ],
+    72,
+    528,
+  );
+
+  text('Schedule', 72, 472, 12, true);
+  lines(
+    [
+      'Week 1: clear the old beds, lay the drainage and set the steel edging.',
+      'Week 2: plant the trees, the beds and the bulbs, then spread the gravel.',
+      'The courtyard stays open; one path at a time is closed while we work on it.',
+    ],
+    72,
+    452,
+  );
+
+  text('Price', 72, 396, 12, true);
+  lines(
+    [
+      'Plants, gravel and edging: $5,150',
+      'Planting and two visits in the first summer: $6,750',
+      'Total, fixed: $11,900',
+    ],
+    72,
+    376,
+  );
+
+  // The same internal cost line under a black box the page paints over it.
+  hiddenY = 312;
+  text('Our cost on this job is $8,750, a margin of 26 percent.', 72, hiddenY, 11);
+  content.push(`0 g 70 ${hiddenY - 4} 300 15 re f`);
+
+  text('Care in the first year', 72, 268, 12, true);
+  lines(
+    [
+      'We water and weed every two weeks from April to September, and we replace any',
+      'plant that fails in the first year at no cost.',
+    ],
+    72,
+    248,
+  );
+
+  text('Questions', 72, 200, 12, true);
+  lines(
+    ['Dana Whitfield, Lindqvist Design Studio', 'dana.whitfield@lindqvist-design.example', '(212) 555-0142'],
+    72,
+    180,
+  );
+
+  approvedY = 100;
+  text('Approved by', 72, approvedY + 6, 11);
+  content.push(`0.45 G 0.75 w 160 ${approvedY} 180 22 re S`);
+}
 
 const approver = 'Jordan Ellis';
 const fieldLook = pdf.add(
@@ -87,7 +174,7 @@ const fieldLook = pdf.add(
 );
 const field = pdf.add(
   `<< /Type /Annot /Subtype /Widget /FT /Tx /T (approved_by) /TU ${pdfText('Approved by')} ` +
-    `/V ${pdfText(approver)} /Rect [160 312 340 334] /F 4 /P ${ref(page)} /DA (/Helv 11 Tf 0 g) ` +
+    `/V ${pdfText(approver)} /Rect [160 ${approvedY} 340 ${approvedY + 22}] /F 4 /P ${ref(page)} /DA (/Helv 11 Tf 0 g) ` +
     `/AP << /N ${ref(fieldLook)} >> >>`,
 );
 
@@ -100,7 +187,7 @@ const noteIcon = pdf.add(
   ),
 );
 const note = pdf.add(
-  `<< /Type /Annot /Subtype /Text /Rect [380 452 400 472] /F 28 /P ${ref(page)} /Name /Comment ` +
+  `<< /Type /Annot /Subtype /Text /Rect [380 ${hiddenY - 4} 400 ${hiddenY + 16}] /F 28 /P ${ref(page)} /Name /Comment ` +
     `/C [1 0.82 0.2] /T ${pdfText('Dana Whitfield')} ` +
     `/Contents ${pdfText('Take the cost line out before this goes to the client.')} ` +
     `/M (D:20261204093000Z) /Open false /AP << /N ${ref(noteIcon)} >> >>`,
@@ -136,5 +223,5 @@ const info = pdf.add(
     `/Creator ${pdfText('Local PDF Studio website seed')} /CreationDate (D:20261204090000Z) >>`,
 );
 
-writeFileSync(join(here, 'garden-proposal.pdf'), pdf.toBytes(catalog, info, fileId('garden-proposal')));
-console.log('garden-proposal.pdf written');
+writeFileSync(join(here, `${NAME}.pdf`), pdf.toBytes(catalog, info, fileId(NAME)));
+console.log(`${NAME}.pdf written`);

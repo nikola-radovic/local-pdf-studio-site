@@ -6,29 +6,20 @@
  * and its note under "Differs from the plan", and every figure to the
  * manifest. No other product is named.
  *
- * The top figure is this page's own: the rent paragraph of the lease renewal
- * letter before and after, cut from the two sheets so the paragraph is drawn
- * at its own size from about 540 px, the coral mark on the two lines the edit
- * changed (the new rent, and "is" moved up a line), and the bar's font name,
- * cut so it is drawn at its own size at 390 px. The two paragraphs stack:
- * side by side, each would be drawn at about a third of its size on a phone.
+ * The top figure is the whole lease renewal letter before and after the rent
+ * was retyped, side by side (BeforeAfter), the coral arrow between them as the
+ * mark, and the rent highlighted on both pages by the site's own coral wash: the run and
+ * its figures are "The full-page lease letter" in the manifest.
  */
-import afterParagraph from '../../assets/captures/edit-text/after-paragraph.png';
-import beforeParagraph from '../../assets/captures/edit-text/before-paragraph.png';
-import editorOpenPhone from '../../assets/captures/edit-text/editor-open-phone.png';
-import editorOpen from '../../assets/captures/edit-text/editor-open.png';
-import fontBarPhone from '../../assets/captures/edit-text/font-bar-phone.png';
-import fontNameBar from '../../assets/captures/edit-text/font-name-bar.png';
-import outlinedParagraphsPhone from '../../assets/captures/edit-text/outlined-paragraphs-phone.png';
-import outlinedParagraphs from '../../assets/captures/edit-text/outlined-paragraphs.png';
-import verifiedBar from '../../assets/captures/edit-text/verified-bar.png';
+import afterSheet from '../../assets/captures/edit-text/lease-after-sheet.png';
+import beforeSheet from '../../assets/captures/edit-text/lease-before-sheet.png';
+import BeforeAfter from '../../components/BeforeAfter.astro';
 import Control from '../../components/Control.astro';
-import DocumentSheet from '../../components/DocumentSheet.astro';
+import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
 import ProductName from '../../components/ProductName.astro';
 import Question from '../../components/Question.astro';
-import Screenshot from '../../components/Screenshot.astro';
 import Step from '../../components/Step.astro';
 import JobPageLayout from '../../layouts/JobPageLayout.astro';
 import { getPage } from '../../lib/registry.ts';
@@ -36,18 +27,12 @@ import { getPage } from '../../lib/registry.ts';
 const page = getPage('edit-text');
 
 /**
- * The paragraph pictures are 1040 x 160 px at double density (MANIFEST.md), so
- * they are drawn at most 520 px wide; on narrower screens they fill the column.
+ * The rent on both 1224 x 1584 sheets: the wash runs x 576 to 659 and y 731 to
+ * 766, inside the word gaps on either side of the figure's ink (x 582 to 654,
+ * y 738 to 759; "be" ends at 573 and "due" starts at 661) and clear of the
+ * next line's ink, which starts at y 772 (MANIFEST.md).
  */
-const PARAGRAPH_WIDTH = afterParagraph.width / 2;
-const PARAGRAPH_SIZES = `(min-width: 36em) ${PARAGRAPH_WIDTH}px, calc(100vw - 2rem)`;
-
-/**
- * The after paragraph's lines are at rows 24 to 48, 62 to 86 and 100 to 124 of
- * its 160. The bracket runs from row 22 to row 88: the first line (the rent) and
- * the second (now ending in "is"). Its label hangs beside the short third line.
- */
-const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
+const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584 };
 ---
 
 <JobPageLayout
@@ -60,38 +45,27 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
     a look-alike font is used, and missing letters are named.
   </p>
 
-  <figure slot="figure" class="paragraph-edit" data-part="paragraph-edit" style={`--paragraph-width: ${PARAGRAPH_WIDTH}px`}>
-    <div class="side">
-      <p class="label side-label">Before</p>
-      <DocumentSheet
-        eager
-        src={beforeParagraph}
-        sizes={PARAGRAPH_SIZES}
-        alt="The rent paragraph before the edit: The monthly rent for the new term will be $1,495, due on the first of each month from 1 February 2027. The deposit you already hold with us carries over, so there is nothing further to pay when you sign."
-      />
-    </div>
-    <div class="side">
-      <p class="label side-label">After</p>
-      <DocumentSheet
-        eager
-        src={afterParagraph}
-        sizes={PARAGRAPH_SIZES}
-        mark={EDIT_MARK}
-        alt="The same paragraph after the edit, in the same Georgia: the rent reads $1,450, and the word “is” has moved up to the end of the second line, which now runs a little past the others."
-      />
-    </div>
-    <Screenshot
-      eager
-      src={fontNameBar}
-      alt="Part of the Edit text bar after Done: Original font: Georgia, and Verified with a green tick."
-    />
-    <figcaption class="caption">
-      The rent paragraph of a lease renewal letter, before and after $1,495 was retyped as $1,450: the new figure is in
-      the letter’s own Georgia, and “is” moved up a line. The bar names the font, <Control
-        >Original font: Georgia</Control
-      >, and reads <Control>Verified</Control> once the page is checked.
-    </figcaption>
-  </figure>
+  <BeforeAfter
+    slot="figure"
+    eager
+    arrow="Rent retyped"
+    before={{
+      src: beforeSheet,
+      highlights: [RENT],
+      alt: 'A lease renewal letter from Harbor Lane Property Co. to Jordan Ellis, a full page of text in Georgia, as opened. The rent paragraph, in the middle of the page, reads $1,495.',
+    }}
+    after={{
+      src: afterSheet,
+      highlights: [RENT],
+      alt: 'The same letter after the edit, saved: the rent reads $1,450 in the same Georgia, and no line break has moved.',
+    }}
+  >
+    A lease renewal letter before and after its rent, highlighted on both pages, was retyped from $1,495 to $1,450. <Control
+      >Edit text</Control
+    > named the font, <Control>Original font: Georgia</Control>, and read <Control>Verified</Control> after <Control
+      >Done</Control
+    >; no line break moved.
+  </BeforeAfter>
 
   <InShort
     slot="in-short"
@@ -104,39 +78,13 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
   />
 
   <Fragment slot="steps">
-    <Step
-      number={1}
-      heading="Open the PDF and choose Edit text."
-      screenshot={{
-        src: outlinedParagraphs,
-        alt: 'Edit text chosen on the lease renewal letter: dashed outlines round its heading, Dear Jordan, and each of its three paragraphs.',
-        phone: {
-          src: outlinedParagraphsPhone,
-          alt: 'The top of the same view: dashed outlines round the heading, Dear Jordan, and the first two paragraphs.',
-          // Cut through the paragraphs' lines on the right; the heading's outline ends at 87 % of the width.
-          fade: { right: 0.08 },
-        },
-      }}
-    >
+    <Step number={1} heading="Open the PDF and choose Edit text.">
       <p>
         Choose the file on <ProductName />’s home screen, then <Control>Edit text</Control>: it outlines the page’s
         own paragraphs with dashed lines. On a scanned page, it reads English only, and outlines the scan line by line.
       </p>
     </Step>
-    <Step
-      number={2}
-      heading="Click the paragraph you want to change."
-      screenshot={{
-        src: editorOpen,
-        alt: 'The rent paragraph open for typing, with $1,450 typed in, a red frame round it, and a small bar under it: Editing, Done and Cancel.',
-        phone: {
-          src: editorOpenPhone,
-          alt: 'The left part of the rent paragraph open for typing, with $1,450 typed in, and the bar Editing, Done and Cancel.',
-          // Cut through the lines on the right; "$1,450," ends at 96 % of the width.
-          fade: { right: 0.04 },
-        },
-      }}
-    >
+    <Step number={2} heading="Click the paragraph you want to change.">
       <p>
         Each paragraph says beforehand whether new words can use the document’s own font. Click a paragraph, and it
         opens for typing, with <Control>Done</Control> and <Control>Cancel</Control> under it.
@@ -148,18 +96,7 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
         its own line spacing, alignment and indents.
       </p>
     </Step>
-    <Step
-      number={4}
-      heading="Local PDF Studio checks the page before it keeps the edit."
-      screenshot={{
-        src: verifiedBar,
-        alt: 'Part of the Edit text bar after Done: Original font: Georgia, Verified with a green tick, Undo, and Restore original.',
-        phone: {
-          src: fontBarPhone,
-          alt: 'The middle of the same bar: Verified with a green tick, Undo, and Restore original.',
-        },
-      }}
-    >
+    <Step number={4} heading="Local PDF Studio checks the page before it keeps the edit.">
       <p>
         The page is drawn before and after the edit, and the edit is kept only when every pixel outside the paragraph
         is the same; the bar then reads <Control>Verified</Control>. Save the PDF to keep the change in the file.
@@ -168,54 +105,75 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
   </Fragment>
 
   <Fragment slot="what-you-get">
-    <p>
-      In the lease renewal letter above, the rent was retyped from $1,495 to $1,450. Before the edit, 13 of the
-      letter’s 14 outlined blocks of text read <Control>Original font: Georgia</Control>, and the heading
-      read <Control>Original font: Georgia Bold</Control>.
-    </p>
-    <p>
-      A search of the saved file finds $1,450 once and $1,495 nowhere. The page uses the same four Georgia fonts it used
-      before, and no other font was added.
-    </p>
-    <p>
-      The paragraph was set again from its first line, so one line break moved: “is” went up from the start of the third
-      line to the end of the second. That line now ends 540.6&nbsp;points from the page’s left edge, about 12&nbsp;points
-      past the other lines, which end at 528.7&nbsp;points. The letter’s other 15 lines are where they were, to within
-      0.1&nbsp;points.
-    </p>
-    <p>
-      The file went from 57,230&nbsp;bytes to 52,100&nbsp;bytes. During Save, the browser tab the letter was open in
-      made no request.
-    </p>
+    <InfoCard icon="scan-text" heading="The fonts were named before the edit.">
+      <p>
+        In the lease renewal letter above, the rent was retyped from $1,495 to $1,450. Before the edit, <strong
+          class="key">16 of the letter’s 17 outlined blocks of text</strong
+        > read <Control>Original font: Georgia</Control>, and the heading
+        read <Control>Original font: Georgia Bold</Control>.
+      </p>
+    </InfoCard>
+    <InfoCard icon="text-search" heading="The old rent is gone.">
+      <p>
+        A search of the saved file finds $1,450 once and $1,495 nowhere. The page uses the same five Georgia fonts it
+        used before, and <strong class="key">no other font was added</strong>.
+      </p>
+    </InfoCard>
+    <InfoCard icon="ruler" heading="No line break moved.">
+      <p>
+        The paragraph was set again from its first line, and each word stayed on its line. That line now ends
+        518.4&nbsp;points from the page’s left edge, 0.6&nbsp;points further than before, and the next one sits
+        0.4&nbsp;points lower. <strong class="key">The letter’s other 24 lines are where they were</strong>, to within
+        0.1&nbsp;points.
+      </p>
+    </InfoCard>
+    <InfoCard icon="activity" heading="No request was made.">
+      <p>
+        The file went from 74,105&nbsp;bytes to 67,446&nbsp;bytes. During Save, <strong class="key">the browser tab the
+        letter was open in made no request</strong>.
+      </p>
+    </InfoCard>
   </Fragment>
 
   <LimitsList slot="limits">
-    <li>
-      A PDF may carry only the letters its text uses. When its font is a standard one that the file names but does not
-      hold, new words use it too. When you type a letter the file lacks, a look-alike font that
-      comes with the extension is used, and the missing letters are named.
-    </li>
-    <li>
-      Turn on <Control>Use my installed fonts</Control> in <Control>Settings</Control>, under <Control>Editor</Control>;
-      it is off at first, and Chrome asks your permission once. Then your own installed copy of the font takes the
-      look-alike’s place, and the bar names it. A copy that cannot be used leaves the look-alike in place, and the bar says why.
-    </li>
-    <li>
-      Some text cannot be edited yet, and its paragraph says so beforehand. That includes text at a slant other than a
-      quarter turn, mirrored text, vertical writing, right-to-left scripts and some decorative text: outlined, clipped
-      or invisible letters, or letters filled with a pattern.
-    </li>
-    <li>
-      On a scanned page, <Control>Edit text</Control> reads English only, though <Control>Recognize text</Control>,
-      which makes a scan searchable, reads seven languages. A changed line can grow only into the free
-      paper beside it, and a longer one is refused rather than wrapped. Some kinds of scan are not rewritten yet,
-      and <Control>Edit text</Control> says so on such a page.
-    </li>
-    <li>
-      The check after <Control>Done</Control> covers the page outside the paragraph, not the paragraph’s own line breaks.
-      In the lines it sets again, the gaps between words are evened out and the fine spacing of some letter pairs
-      (kerning) is not kept. A paragraph that grows stops only at other text below it, not at a rule or a picture.
-    </li>
+    <InfoCard icon="info" heading="A file may hold only some letters.">
+      <p>
+        A PDF may carry only the letters its text uses. When its font is a standard one that the file names but does
+        not hold, new words use it too. When you type a letter the file lacks, <strong class="key">a look-alike font
+        that comes with the extension is used</strong>, and the missing letters are named.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Your own fonts are off at first.">
+      <p>
+        Turn on <Control>Use my installed fonts</Control> in <Control>Settings</Control>, under <Control>Editor</Control>;
+        it is off at first, and Chrome asks your permission once. Then <strong class="key">your own installed copy of
+        the font takes the look-alike’s place</strong>, and the bar names it. A copy that cannot be used leaves the
+        look-alike in place, and the bar says why.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Some kinds of text cannot be edited.">
+      <p>
+        Some text cannot be edited yet, and <strong class="key">its paragraph says so beforehand</strong>. That includes
+        text at a slant other than a quarter turn, mirrored text, vertical writing, right-to-left scripts and some
+        decorative text: outlined, clipped or invisible letters, or letters filled with a pattern.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Scans are edited in English only.">
+      <p>
+        On a scanned page, <Control>Edit text</Control> reads English only, though <Control>Recognize text</Control>,
+        which makes a scan searchable, reads seven languages. <strong class="key">A changed line can grow only into
+        the free paper beside it</strong>, and a longer one is refused rather than wrapped. Some kinds of scan are not
+        rewritten yet, and <Control>Edit text</Control> says so on such a page.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Line breaks and spacing can change.">
+      <p>
+        The check after <Control>Done</Control> covers the page outside the paragraph, <strong class="key">not the
+        paragraph’s own line breaks</strong>. In the lines it sets again, the gaps between words are evened out and the
+        fine spacing of some letter pairs (kerning) is not kept. A paragraph that grows stops only at other text below
+        it, not at a rule or a picture.
+      </p>
+    </InfoCard>
   </LimitsList>
 
   <Fragment slot="why-not">
@@ -273,20 +231,3 @@ const EDIT_MARK = { from: 22 / 160, to: 88 / 160, label: 'Retyped' };
     </Question>
   </Fragment>
 </JobPageLayout>
-
-<style>
-  .paragraph-edit {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .side {
-    display: grid;
-    gap: 0.5rem;
-    max-width: var(--paragraph-width);
-  }
-
-  .side-label {
-    color: var(--ink-soft);
-  }
-</style>

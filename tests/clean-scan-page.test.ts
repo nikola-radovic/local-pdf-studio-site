@@ -39,13 +39,6 @@ const QUESTIONS = [
   'Will the file get smaller?',
 ];
 
-/**
- * A step picture shown on a phone draws its words at 80 % of their size or more
- * at 390 px: 350 px are drawn at the 20 px root, so its 1x width (half its
- * pixels) fits 350 px / 0.8 (CLAUDE.md, "Measure before a page is done").
- */
-const PHONE_PICTURE_MAX_PIXELS = Math.floor((350 / 0.8) * 2);
-
 const CAPTURES = join(ROOT, 'src/assets/captures/clean-scan');
 /**
  * The tighter cuts made from their own 2x captures (MANIFEST.md, clean-scan),
@@ -81,10 +74,6 @@ const sentenceList = (value: string): string[] =>
     .filter((sentence) => sentence !== '');
 const sentences = (value: string): number => (value.trim().match(/[.!?](?=["”’)]?(?:\s|$))/g) ?? []).length;
 const words = (value: string): number => value.split(/\s+/).filter((word) => word !== '').length;
-const pixels = (image: Element | null | undefined): { width: number; height: number } => ({
-  width: Number(image?.getAttribute('width') ?? 0),
-  height: Number(image?.getAttribute('height') ?? 0),
-});
 
 function pngSize(path: string): { width: number; height: number } | null {
   const bytes = readFileSync(path);
@@ -223,7 +212,7 @@ describe('the Clean up a scan page in the registry', () => {
     expect(PAGE.status, 'the page goes live in the registry in the same change').toBe('live');
     expect(PAGE.path).toBe('/clean-up-scanned-pdf/');
     expect(PAGE.previewSheet, 'the link preview and the home row show the cleaned notice').toBe(
-      'src/assets/captures/clean-scan/after-sheet.jpg',
+      'src/assets/captures/clean-scan/full-after-sheet.jpg',
     );
     expect(existsSync(join(ROOT, PAGE.previewSheet ?? '-'))).toBe(true);
     expect(PAGE.published ?? '', 'the article entry needs the day the page went live').toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -282,7 +271,7 @@ describe('the built Clean up a scan page', () => {
     expect(ownText(page()), 'where people search for it, after its plain words').toMatch(/text recognition \(OCR\)/i);
   });
 
-  it('shows the scan before and after, side by side, with the coral mark on the after sheet', () => {
+  it('shows the scan before and after, side by side, the coral arrow between them and the search hits on the after sheet', () => {
     const top = block(page(), 'top');
     const pair = top.querySelector('[data-part="before-after"]');
     expect(pair, 'the before-and-after pair is the top figure').not.toBeNull();
@@ -291,10 +280,18 @@ describe('the built Clean up a scan page', () => {
     expect(sheets.length, 'two sheets: the scan as opened and as saved').toBe(2);
     expect(text(pair), 'each sheet is labelled').toMatch(/Before.*After/i);
     const [before, after] = sheets;
-    expect(before?.querySelector('[data-part="mark"]'), 'no mark on the before sheet').toBeNull();
-    const mark = after?.querySelector('[data-part="mark"]');
-    expect(mark, 'the coral mark sits on the after sheet').not.toBeNull();
-    expect(text(mark), 'with its short label').not.toBe('');
+    for (const sheet of sheets) expect(sheet.querySelector('[data-part="mark"]'), 'no mark on a sheet').toBeNull();
+    const mark = pair?.querySelector('[data-part="mark"]');
+    expect(mark, 'the coral arrow between the sheets is the mark').not.toBeNull();
+    expect(text(mark), 'with its label for screen readers').not.toBe('');
+    expect(before?.querySelectorAll('[data-part="highlight"]').length, 'nothing to find on the scan as opened').toBe(0);
+    expect(
+      after?.querySelectorAll('[data-part="highlight"]').length,
+      'the three places Find in document found boiler (manifest: 1 of 3)',
+    ).toBe(3);
+    expect(after?.querySelector('img')?.getAttribute('alt'), 'the description says what the highlights mark').toMatch(
+      /boiler is highlighted/,
+    );
     for (const sheet of sheets) {
       const src = sheet.querySelector('img')?.getAttribute('src') ?? '';
       expect(src, 'a JPEG sheet falls back to JPEG, not to a PNG several times its size').toMatch(/\.jpe?g(?:\?|$)/);
@@ -331,44 +328,24 @@ describe('the built Clean up a scan page', () => {
     expect(recognize, 'step 2: Recognize text').toContain('Recognize text');
     expect(recognize, 'in the Document tools menu (manifest)').toContain('Document tools');
     for (const name of ['Straighten', 'Whiten paper', 'Greyscale']) expect(tick, `step 3: ${name}`).toContain(name);
-    expect(run, 'step 4: the result in the dialog’s words (manifest)').toContain('136 words');
+    expect(run, 'step 4: the result in the dialog’s words (manifest)').toContain('237 words');
     expect(run).toContain('Cleaned 1 scanned page');
     expect(search, 'step 5: search the cleaned page').toContain('Find in document');
     expect(search, 'and save to keep it').toContain('Save PDF');
     expect(block(page(), 'steps').querySelector('[data-install-button="steps"]'), 'an install button after the steps').not.toBeNull();
   });
 
-  it('shows the tick boxes, the result and the search hit, each picture readable on a 390 px phone', () => {
-    const [, , tick, run, search] = steps(page());
-    const wide = (item: Element | undefined): Element | null =>
-      item?.querySelector('.step-picture-wide img') ?? item?.querySelector('.step-picture img') ?? null;
-    const phone = (item: Element | undefined): Element | null => item?.querySelector('.step-picture-phone img') ?? null;
-    expect(pixels(wide(tick)), 'step 3: the whole Clean up row with its line (clean-up-ticks.png)').toEqual({
-      width: 1104,
-      height: 136,
+  it('steps are text only: no step has a picture, and each keeps its number, heading and text', () => {
+    const items = Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'));
+    expect(items.length).toBe(5);
+    items.forEach((item, index) => {
+      expect(item.querySelector('img, picture, figure'), `step ${index + 1} has no picture`).toBeNull();
+      expect(text(item.querySelector('.step-number')), `step ${index + 1}: its number`).toBe(String(index + 1));
+      expect(text(item.querySelector('h3')), `step ${index + 1}: its heading, with the number for screen readers`).toMatch(
+        new RegExp(`^Step ${index + 1}: \\S`),
+      );
+      expect(text(item.querySelector('[data-part="step-body"]')), `step ${index + 1}: its text`).not.toBe('');
     });
-    expect(pixels(phone(tick)), `step 3 on a phone: ${CROPS.ticksPhone.file}`).toEqual({
-      width: CROPS.ticksPhone.width,
-      height: CROPS.ticksPhone.height,
-    });
-    expect(pixels(wide(run)), `step 4: ${CROPS.result.file}, one cut for every width`).toEqual({
-      width: CROPS.result.width,
-      height: CROPS.result.height,
-    });
-    expect(phone(run), 'step 4 needs no phone cut').toBeNull();
-    expect(pixels(wide(search)), 'step 5: the cleaned page at 150 % (search-hit.png)').toEqual({ width: 1488, height: 512 });
-    expect(pixels(phone(search)), `step 5 on a phone: ${CROPS.searchPhone.file}`).toEqual({
-      width: CROPS.searchPhone.width,
-      height: CROPS.searchPhone.height,
-    });
-    const tooWide: string[] = [];
-    for (const item of steps(page())) {
-      const shown = item.querySelector('.step-picture-phone img') ?? item.querySelector('.step-picture img');
-      if (!shown) continue;
-      const { width } = pixels(shown);
-      if (width > PHONE_PICTURE_MAX_PIXELS) tooWide.push(`${shown.getAttribute('alt')}: ${width} px wide`);
-    }
-    expect(tooWide, `each picture shown on a phone is at most ${PHONE_PICTURE_MAX_PIXELS} px wide`).toEqual([]);
   });
 
   it('cuts each tighter picture from its own capture, inside the panel or page it shows, and records it in the manifest', () => {
@@ -437,14 +414,14 @@ describe('the built Clean up a scan page', () => {
       /white page/i,
     );
     const size = question(doc, 'Will the file get smaller?');
-    expect(size, 'the measured sizes, whichever way they went (manifest)').toMatch(/from 241,781 bytes to 184,071 bytes/);
+    expect(size, 'the measured sizes, whichever way they went (manifest)').toMatch(/from 299,511 bytes to 257,169 bytes/);
     expect(size, 'which way: smaller').toMatch(/smaller/i);
   });
 
   it('gives what you get with figures from the captures manifest only', () => {
     const got = text(block(page(), 'what-you-get'));
-    expect(got, 'the run: from its first size to its saved size').toMatch(/241,781 bytes[^.]*184,071 bytes/);
-    expect(got, 'the words it recognized').toMatch(/136 words/);
+    expect(got, 'the run: from its first size to its saved size').toMatch(/299,511 bytes[^.]*257,169 bytes/);
+    expect(got, 'the words it recognized').toMatch(/237 words/);
     const figures = got.match(/\d[\d,.]*\d|\d/g) ?? [];
     const entry = manifestEntry();
     expect(figures.filter((figure) => !entry.includes(figure)), 'every figure is read from the manifest').toEqual([]);
@@ -544,7 +521,7 @@ describe('the way to the Clean up a scan page', () => {
     return existsSync(file) ? parseHtml(readFileSync(file, 'utf8')) : null;
   };
 
-  it('is its row in the home page\'s "Pick your job" list, in registry order, with its sentence and sheet', () => {
+  it('is its card in the home page\'s "Pick your job" list, in registry order, with its sentence and icon', () => {
     const doc = home();
     const rows = Array.from(doc?.querySelectorAll('#jobs li[data-part="job-row"]') ?? []);
     expect(
@@ -555,14 +532,18 @@ describe('the way to the Clean up a scan page', () => {
     expect(row, `a row linking ${PAGE.path}`).toBeDefined();
     expect(text(row?.querySelector('a')), "the row's link is the page's label").toBe(PAGE.label);
     expect(text(row), 'the row says what the job gives').toContain(plainText(PAGE.jobRow?.result ?? '(no row sentence)'));
-    expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows the cleaned notice, described').toBe(
-      PAGE.jobRow?.sheetAlt,
+    expect(row?.querySelector('img'), 'a job card shows no sheet picture').toBeNull();
+    expect(row?.querySelector('svg[data-icon]')?.getAttribute('data-icon'), "the card shows this job's icon").toBe(
+      PAGE.jobRow?.icon,
     );
   });
 
-  it('is the home page\'s "What else it does" item on text recognition', () => {
-    const link = home()?.querySelector(`main [data-block="what-else"] a[href="${PAGE.path}"]`);
-    expect(text(link), 'the text recognition item links to this page').toMatch(/Text recognition/);
+  it('is linked from its job card, not from the home page\'s "What else it does" item on text recognition', () => {
+    const whatElse = home()?.querySelector('main [data-block="what-else"]');
+    const item = Array.from(whatElse?.querySelectorAll('li') ?? []).find((li) => /Text recognition/.test(text(li)));
+    expect(item, 'What else it does still names text recognition').toBeDefined();
+    expect(whatElse?.querySelector('a'), 'the list holds no link').toBeNull();
+    expect(home()?.querySelector(`#jobs li[data-part="job-row"] a[href="${PAGE.path}"]`), 'its card links it').not.toBeNull();
   });
 
   it("is the footer's Jobs column on the home page, the 404 page and the page itself", () => {

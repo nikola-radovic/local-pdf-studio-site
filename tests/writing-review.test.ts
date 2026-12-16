@@ -54,8 +54,12 @@ function step(doc: Document, number: number): { heading: string; body: string } 
 const inShort = (doc: Document): string[] =>
   Array.from(block(doc, 'in-short').querySelectorAll('ol > li')).map((item) => text(item));
 
-/** The limits list's own items, in order; an item's nested list stays inside it. */
-const limits = (doc: Document): Element[] => Array.from(block(doc, 'limits').querySelectorAll('ul.limits > li'));
+/**
+ * The limits list's own items, in order, each card's text under its title (`.card-text`; the
+ * owner made each limit a card on 15 December 2026); an item's nested list stays inside it.
+ */
+const limits = (doc: Document): Element[] =>
+  Array.from(block(doc, 'limits').querySelectorAll('ul.limits > li')).map((li) => li.querySelector('.card-text') ?? li);
 
 const paragraphs = (doc: Document, name: string): string[] =>
   Array.from(block(doc, name).querySelectorAll('p')).map((paragraph) => text(paragraph));
@@ -219,9 +223,9 @@ describe('Edit PDF text in the same font', () => {
 
   it('E4: What you get 1 sets no colon after a name that holds one', () => {
     const [first = ''] = paragraphs(doc, 'what-you-get');
-    expect(first, 'not "named its font: 13 Original font:"').not.toMatch(/named its font: 13/);
+    expect(first, 'not "named its font: 16 Original font:"').not.toMatch(/named its font: \d/);
     expect(first).toContain(
-      'Before the edit, 13 of the letter’s 14 outlined blocks of text read Original font: Georgia, and the heading read Original font: Georgia Bold.',
+      'Before the edit, 16 of the letter’s 17 outlined blocks of text read Original font: Georgia, and the heading read Original font: Georgia Bold.',
     );
   });
 
@@ -331,7 +335,7 @@ describe('Clean up a scan', () => {
 
   it('S4: step 4 gives its two facts as two sentences (MANIFEST.md)', () => {
     expect(step(doc, 4).body).toBe(
-      'The button names how many pages it will read. The notice took about 3 seconds, and then the dialog read “Recognized text on 1 page · 136 words” and “Cleaned 1 scanned page”.',
+      'The button names how many pages it will read. The notice took about 3 seconds, and then the dialog read “Recognized text on 1 page · 237 words” and “Cleaned 1 scanned page”.',
     );
   });
 
@@ -418,7 +422,7 @@ describe('About', () => {
     expect(lead(doc), 'the maker is named once, under Who makes it').toBe(
       'This page gives three checks you can run yourself, then what the extension can contact, from its privacy policy, and whether that could change.',
     );
-    const intro = text(block(doc, 'how-to-check').querySelector('.block > p'));
+    const intro = text(block(doc, 'how-to-check').querySelector('.section-head > p'));
     expect(intro, '"three checks you can run yourself" is the lead’s').toBe('On your own computer:');
   });
 });

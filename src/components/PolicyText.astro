@@ -8,12 +8,16 @@
  * With `section`, it shows only that section's body (About quotes section 6),
  * and with `opening` too, only the section's first paragraph (About quotes
  * section 3's), from the same processed HTML, so the quote and the policy
- * cannot drift apart.
+ * cannot drift apart. `breaks` starts a new paragraph before each of its
+ * phrases and `emphasis` sets each of its phrases in bold (About's section 3
+ * quote, the owner's request of 15 December 2026): the words stay the
+ * policy's, and a phrase the copy no longer holds fails the build.
  *
- * The whole policy is laid out like the site's sections from 60em: its opening
- * (the dates and the first paragraph) under the page's headline, each numbered
- * section's heading in the rail, and its text on the content side, where its
- * own subheadings stay.
+ * The whole policy is one column: each section's heading above its text. The
+ * privacy page sets it beside its "On this page" list (OnThisPage.astro). Its
+ * three dates are cards, the address's a link card that is the link as a
+ * whole (the owner's choice of 15 December 2026), and the paragraph after
+ * them is set as a lead. A dates line in another shape fails the build.
  *
  * It sets markup from a string, as only JsonLd and InstallStateScript otherwise
  * do (eslint.config.js): the string is never an argument, only this
@@ -23,15 +27,35 @@ import { policyHtml, policyOpening, policySection } from '../lib/policy.ts';
 import { absoluteUrl, getPage } from '../lib/registry.ts';
 import { compiledContent } from '../policy/PRIVACY.md';
 import { policySource } from '../policy/source.ts';
+import Icon from './Icon.astro';
 
 interface PolicyTextProps {
   /** An anchor id of the policy (`POLICY_ANCHORS`): show only that section's body. */
   section?: string;
   /** With `section`: show only the section's opening paragraph. */
   opening?: boolean;
+  /** Phrases of the copy that each start a new paragraph (after the space before them). */
+  breaks?: string[];
+  /** Phrases of the copy to set in bold. */
+  emphasis?: string[];
 }
 
-const { section, opening = false } = Astro.props as PolicyTextProps;
+const { section, opening = false, breaks = [], emphasis = [] } = Astro.props as PolicyTextProps;
+
+/** The copy with each phrase of `emphasis` in bold and a new paragraph before each phrase of `breaks`. */
+function reshape(html: string): string {
+  let out = html;
+  for (const phrase of emphasis) {
+    if (out.split(phrase).length !== 2) throw new Error(`PolicyText: "${phrase}" is not in the copy once.`);
+    out = out.replace(phrase, `<strong>${phrase}</strong>`);
+  }
+  for (const phrase of breaks) {
+    const at = out.indexOf(` ${phrase}`);
+    if (at < 0 || out.indexOf(` ${phrase}`, at + 1) >= 0) throw new Error(`PolicyText: "${phrase}" is not in the copy once.`);
+    out = `${out.slice(0, at)}</p>\n<p>${out.slice(at + 1)}`;
+  }
+  return out;
+}
 
 const page = getPage('privacy');
 const whole = policyHtml(await compiledContent(), {
@@ -39,11 +63,66 @@ const whole = policyHtml(await compiledContent(), {
   oldAddress: policySource.publishedAt,
   address: absoluteUrl(page.path),
 });
-const html =
-  section === undefined ? whole : opening ? policyOpening(whole, section) : policySection(whole, section);
+const html = reshape(
+  section === undefined ? whole : opening ? policyOpening(whole, section) : policySection(whole, section),
+);
+
+interface PolicyDate {
+  label: string;
+  text: string;
+  /** The address's own link: its card is the link. */
+  href?: string;
+}
+
+/** The whole policy's first paragraph, its three dates, as cards: one line each, "<strong>Label:</strong> value". */
+function splitDates(source: string): { dates: PolicyDate[]; rest: string } {
+  const first = /^<p>([\s\S]*?)<\/p>\n?/u.exec(source);
+  const lines = first?.[1]?.split('\n') ?? [];
+  const dates = lines.map((line): PolicyDate => {
+    const parts = /^<strong>([^<&>]+)<\/strong> (.+)$/u.exec(line);
+    const label = parts?.[1];
+    const value = parts?.[2] ?? '';
+    const link = /^<a href="([^"&<>]+)">([^<&>]+)<\/a>$/u.exec(value);
+    if (!label) throw new Error(`PolicyText: the dates line "${line}" has no bold label.`);
+    if (link) return { label, text: link[2] ?? '', href: link[1] };
+    if (/[<&>]/u.test(value)) throw new Error(`PolicyText: the dates line "${line}" holds markup.`);
+    return { label, text: value };
+  });
+  if (!first || dates.length !== 3) throw new Error('PolicyText: the policy no longer opens with its three dates.');
+  return { dates, rest: source.slice(first[0].length) };
+}
+
+const opened = section === undefined ? splitDates(html) : undefined;
 ---
 
-<div class:list={['policy', { 'policy-whole': section === undefined }]} data-verbatim set:html={html} />
+{
+  opened ? (
+    <div class="policy policy-whole" data-verbatim>
+      <ul class="policy-dates">
+        {opened.dates.map((date) =>
+          date.href ? (
+            <li class="card card-link policy-date">
+              <div class="policy-date-top">
+                <strong>{date.label}</strong>
+                <span class="card-arrow">
+                  <Icon name="arrow-right" />
+                </span>
+              </div>{' '}
+              <a class="card-target" href={date.href}>{date.text}</a>
+            </li>
+          ) : (
+            <li class="card policy-date">
+              <strong>{date.label}</strong>{' '}<span>{date.text}</span>
+            </li>
+          ),
+        )}
+      </ul>
+      <Fragment set:html={opened.rest} />
+    </div>
+  ) : (
+    <div class="policy" data-verbatim set:html={html} />
+  )
+}
 
 <style>
   /* The copy's own markup comes from a string, so its elements are reached through :global(). */
@@ -54,6 +133,77 @@ const html =
 
   .policy > :global(*) {
     max-width: var(--measure);
+  }
+
+  /* The whole policy (privacy page) takes its column's full width, by the owner's choice of 15 December 2026. */
+  .policy-whole > :global(*) {
+    max-width: none;
+  }
+
+  /*
+   * The three dates: one card each, the address's a link card. One column on
+   * the narrowest screens, two from 30em with the address on a row of its
+   * own, three from 75em, where the address takes half the row.
+   */
+  .policy .policy-dates {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .policy-date {
+    gap: 0.25rem;
+    padding: 1.25rem 1.5rem;
+    font-size: var(--text-narrow);
+    line-height: var(--leading-narrow);
+  }
+
+  .policy-date strong {
+    display: block;
+    color: var(--ink-soft);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+  }
+
+  .policy-date-top {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  /* The paragraph after the dates: the policy's own opening, as a lead. */
+  .policy-whole > .policy-dates + :global(p) {
+    margin-top: 1rem;
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+  }
+
+  @media (min-width: 30em) {
+    .policy .policy-dates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .policy-date.card-link {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 75em) {
+    .policy .policy-dates {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+    }
+
+    .policy-date.card-link {
+      grid-column: auto;
+    }
+  }
+
+  /* Quoted beside its heading (About), in 18 px prose: it takes that column's width. */
+  :global(.reading) > .policy > :global(*) {
+    max-width: none;
   }
 
   /* The table takes the container's width; on narrow screens its box scrolls. */
@@ -106,39 +256,6 @@ const html =
   @media (min-width: 48em) {
     .policy :global(kbd) {
       white-space: nowrap;
-    }
-  }
-
-  @media (min-width: 60em) {
-    .policy-whole {
-      grid-column: 1 / -1;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gutter);
-      align-items: baseline;
-    }
-
-    .policy-whole > :global(*) {
-      grid-column: 5 / -1;
-    }
-
-    /* The opening, before the first section's heading: under the headline. */
-    .policy-whole > :global(:not(h2, h2 ~ *)) {
-      grid-column: 1 / span 8;
-    }
-
-    .policy-whole > :global(h2) {
-      grid-column: 1 / span 4;
-      margin-right: calc(2 * var(--gutter));
-    }
-
-    /* A section's first item sits level with its heading. */
-    .policy-whole > :global(h2 + *) {
-      margin-top: 2rem;
-    }
-
-    /* A section's list hangs its bullets in the gutter, so its text starts on the content side's line. */
-    .policy-whole > :global(ul) {
-      padding-left: 0;
     }
   }
 </style>

@@ -8,6 +8,8 @@
  * live page is not built.
  */
 
+import type { IconName } from '../lib/icons.ts';
+
 export type PageId =
   | 'home'
   | 'fill-from-excel'
@@ -53,9 +55,10 @@ export interface PageEntry {
    */
   published?: string;
   /**
-   * A job page's row in the home page's job list, written when the page goes
+   * A job page's card in the home page's job list, written when the page goes
    * live (the build fails without it): one sentence on the result, and the
-   * description of the after sheet (`previewSheet`) the row shows small.
+   * job's icon, the one the extension draws on that tool's button. The related
+   * links show the icon too.
    */
   jobRow?: JobRow;
 }
@@ -63,8 +66,14 @@ export interface PageEntry {
 export interface JobRow {
   /** One sentence on what the job gives, traced to the extension's README. */
   result: string;
-  /** The after sheet's description (alt text), read on its own beside the job's name. */
+  /**
+   * The after sheet's description (alt text), from when the job's row showed
+   * its after sheet small. No page shows that picture now: the job card shows
+   * the job's icon instead (DECISIONS.md, 2026-12-15).
+   */
   sheetAlt: string;
+  /** The job's icon: the extension's own icon for that tool (`src/components/icons/icons.json`). */
+  icon: IconName;
 }
 
 export const pages: readonly PageEntry[] = [
@@ -101,6 +110,7 @@ export const pages: readonly PageEntry[] = [
         'Save a list as CSV (comma-separated values), match its columns to a form’s fields, and each row becomes its own filled PDF.',
       sheetAlt:
         'A key receipt filled from row 2 of a tenant list: Priya Nair, apartment 2A, 2 keys, 1 December 2026, and the parking fob box ticked.',
+      icon: 'file-spreadsheet',
     },
   },
   {
@@ -115,12 +125,13 @@ export const pages: readonly PageEntry[] = [
     campaign: 'redact',
     related: ['remove-personal-info', 'edit-text'],
     status: 'live',
-    previewSheet: 'src/assets/captures/redact/after-sheet.png',
+    previewSheet: 'src/assets/captures/redact/reference-after-sheet.png',
     published: '2026-12-09',
     jobRow: {
       result: 'Draw a box over what must go and save: the words under it are removed from the file, not just covered.',
       sheetAlt:
-        'A tenant reference after Save, with six black boxes where its three email addresses and three phone numbers were.',
+        'A tenant reference after Save, with three black boxes where its two email addresses and its phone number were.',
+      icon: 'eye-off',
     },
   },
   {
@@ -135,13 +146,14 @@ export const pages: readonly PageEntry[] = [
     campaign: 'edit-text',
     related: ['fill-from-excel', 'redact'],
     status: 'live',
-    previewSheet: 'src/assets/captures/edit-text/after-sheet.png',
+    previewSheet: 'src/assets/captures/edit-text/lease-after-sheet.png',
     published: '2026-12-09',
     jobRow: {
       result:
         'Click a paragraph and retype it: the new words keep the document’s own font when the file holds their letters.',
       sheetAlt:
-        'A lease renewal letter from Harbor Lane Property Co. after the edit: its rent paragraph now reads $1,450, in the letter’s own Georgia.',
+        'A full page of a lease renewal letter from Harbor Lane Property Co. after the edit: its rent, in the middle of the page, now reads $1,450, in the letter’s own Georgia.',
+      icon: 'text-cursor-input',
     },
   },
   {
@@ -163,6 +175,7 @@ export const pages: readonly PageEntry[] = [
         'Pick a size to fit under and read the estimate before you save: the PDF’s photos are stored more tightly, and the menu says when that is not enough.',
       sheetAlt:
         'A scanned diploma from the Harbor Lane Institute of Design, awarded to Jordan Ellis, after Save with Fit under set to 2 MB.',
+      icon: 'shrink',
     },
   },
   {
@@ -177,13 +190,14 @@ export const pages: readonly PageEntry[] = [
     campaign: 'clean-scan',
     related: ['compress-visa-canada', 'edit-text'],
     status: 'live',
-    previewSheet: 'src/assets/captures/clean-scan/after-sheet.jpg',
+    previewSheet: 'src/assets/captures/clean-scan/full-after-sheet.jpg',
     published: '2026-12-10',
     jobRow: {
       result:
         'A crooked grey scan comes out level on white paper, with a text layer you can search, select and copy.',
       sheetAlt:
         'A notice from Harbor Lane Property Co. about a boiler service, after Straighten and Whiten paper: level, on white paper.',
+      icon: 'scan-text',
     },
   },
   {
@@ -198,13 +212,14 @@ export const pages: readonly PageEntry[] = [
     campaign: 'remove-personal-info',
     related: ['redact', 'compress-visa-canada'],
     status: 'live',
-    previewSheet: 'src/assets/captures/remove-personal-info/after-sheet.png',
+    previewSheet: 'src/assets/captures/remove-personal-info/full-after-sheet.png',
     published: '2026-12-10',
     jobRow: {
       result:
         'See what a PDF carries besides its page, such as the author’s name or text under a black box, and save a clean copy without it.',
       sheetAlt:
         'The clean copy of a garden proposal from Lindqvist Design Studio: the black box still drawn, the note beside it gone.',
+      icon: 'scan-search',
     },
   },
   {

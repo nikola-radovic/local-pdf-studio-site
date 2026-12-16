@@ -47,9 +47,7 @@ function sourced(el: Element, prefix: string): boolean {
 }
 
 const CHROME_TRANSLATOR = 'https://developer.chrome.com/docs/ai/translator-api';
-const CHROME_MODEL = 'https://developer.chrome.com/docs/ai/prompt-api';
 const CHROME_DEVTOOLS_OPEN = 'https://developer.chrome.com/docs/devtools/open';
-const CHROME_NETWORK = 'https://developer.chrome.com/docs/devtools/network';
 
 describe('the install note shown to Firefox and Safari', () => {
   it('names no browser the extension was never run in, on any page', () => {
@@ -80,49 +78,63 @@ describe('the home page', () => {
     expect(unsourced, 'a Chrome version is Chrome’s fact: its Translator guide, linked and dated, in the same item').toEqual([]);
   });
 
-  it('says what Chrome downloads in check 1 with Chrome’s two guides, and nothing they do not say', () => {
-    const downloads = Array.from(page('').querySelectorAll('[data-block="why-it-stays"] p')).find((p) =>
-      /language pack/iu.test(text(p)),
+  /**
+   * Each of the home page's checks is a card linked to the page its words rest
+   * on (the owner, 15 December 2026, "link each individual card to the
+   * corresponding docs"): checks 1 and 2 to the privacy policy's sections 3
+   * and 1, check 3 to Chrome's guide, with the day it was read.
+   */
+  const why = (): Element | null => page('').querySelector('[data-block="why-it-stays"]');
+  const checks = (): Element[] => Array.from(why()?.querySelectorAll('ol > li[data-part="step"]') ?? []);
+  const policySection = (id: string): string => text(page('privacy').getElementById(id)?.parentElement);
+
+  it('says what Chrome downloads in check 1, linked to the policy section that says it, and nothing it does not say', () => {
+    const check = checks()[0];
+    expect(text(check), 'check 1 says the download is Chrome’s, not the extension’s').toMatch(/download, made by Chrome itself/u);
+    expect(check?.querySelector('a.card-target')?.getAttribute('href'), 'check 1 links the policy’s section 3').toBe(
+      '/privacy/#network',
     );
-    expect(downloads, 'check 1 names the language pack').toBeDefined();
-    if (!downloads) return;
-    expect(sourced(downloads, CHROME_TRANSLATOR), 'the language pack: Chrome’s Translator guide, linked and dated').toBe(true);
-    expect(sourced(downloads, CHROME_MODEL), 'the model’s download: Chrome’s Prompt API guide, linked and dated').toBe(true);
+    expect(policySection('network'), 'section 3 says the download is made by Chrome').toMatch(
+      /the one download involved is made by Chrome, not by Extension code\. So does Ask this document/u,
+    );
+    expect(text(check), 'section 3 does not say translation works offline, so the page does not say it').not.toMatch(
+      /offline/iu,
+    );
     expect(
-      text(downloads),
-      'Chrome’s Translator guide does not say translation works offline once a pack is in, so the page does not say it',
-    ).not.toMatch(/offline/iu);
-    expect(
-      text(downloads),
+      text(check),
       'Chrome removes a built-in model unused for 45 days (its get-started guide), so the download is not once',
     ).not.toMatch(/\bonce\b/iu);
   });
 
-  it('gives check 3’s right-click and Inspect step with Chrome’s guide that says it, in the tab where the PDF is open', () => {
-    const checks = Array.from(page('').querySelectorAll('[data-block="why-it-stays"] ol > li[data-part="step"]'));
-    const inspect = Array.from(checks[2]?.querySelectorAll('p') ?? []).find((p) => /Inspect/u.test(text(p)));
-    expect(inspect, 'check 3 gives the right-click and Inspect step').toBeDefined();
-    if (!inspect) return;
+  it('links check 2 to the policy section that says there is no account', () => {
+    const check = checks()[1];
+    expect(check?.querySelector('a.card-target')?.getAttribute('href'), 'check 2 links the policy’s section 1').toBe(
+      '/privacy/#collection',
+    );
+    expect(policySection('collection'), 'section 1 says what the card says').toMatch(
+      /There is no account system, no login, no usage tracking, and no error reporting service\./u,
+    );
+  });
+
+  it('gives check 3’s right-click and Inspect step with Chrome’s guide linked and dated in the card', () => {
+    const check = checks()[2];
+    expect(text(check), 'check 3 gives the right-click and Inspect step, on the PDF’s page').toMatch(
+      /Right-click the PDF’s page, choose Inspect, then Network/u,
+    );
+    if (!check) return;
     expect(
-      sourced(inspect, CHROME_DEVTOOLS_OPEN),
-      'right-click and Inspect is in Chrome’s "Open Chrome DevTools" guide; its Network guide opens DevTools with Control+Shift+J and has no such step, so the step needs the first guide, linked and dated',
+      sourced(check, CHROME_DEVTOOLS_OPEN),
+      'right-click and Inspect is in Chrome’s "Open Chrome DevTools" guide, so the card links it and gives the day it was read',
     ).toBe(true);
     expect(
-      sourced(inspect, CHROME_NETWORK),
-      '"lists requests only while it is open" is Chrome’s Network guide ("DevTools only logs network activity while it\'s open"), linked and dated',
-    ).toBe(true);
-    expect(
-      text(inspect),
+      text(check),
       'this website is also called Local PDF Studio, so "the Local PDF Studio page" can be read as the page the visitor is on',
     ).not.toMatch(/Local PDF Studio page/u);
-    expect(text(inspect), 'the step says where to right-click: in the tab where the PDF is open, as About’s step 2 does').toMatch(
-      /tab where the PDF is open/u,
-    );
-    const glued = Array.from(inspect.querySelectorAll('strong, a, time')).flatMap((el) => {
-      const before = el.previousSibling?.textContent ?? '';
-      const after = el.nextSibling?.textContent ?? '';
+    const glued = Array.from(check.querySelectorAll('strong, a, time')).flatMap((inner) => {
+      const before = inner.previousSibling?.textContent ?? '';
+      const after = inner.nextSibling?.textContent ?? '';
       return /[\p{L}\p{N}]$/u.test(before) || /^[\p{L}\p{N}]/u.test(after)
-        ? [`${before.slice(-12)}[${text(el)}]${after.slice(0, 12)}`]
+        ? [`${before.slice(-12)}[${text(inner)}]${after.slice(0, 12)}`]
         : [];
     });
     expect(

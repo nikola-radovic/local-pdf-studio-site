@@ -20,6 +20,11 @@ const built = existsSync(FILE) ? parseHtml(readFileSync(FILE, 'utf8')) : null;
 /** Section 6's blocks, in order, without "See it work" (the demo video waits for clearance). */
 const BLOCKS = ['top', 'jobs', 'why-it-stays', 'what-else', 'what-it-does-not-do', 'who-makes-it', 'end'];
 const NETWORK_PANEL = join(ROOT, 'src/assets/captures/home/network-panel.png');
+/** The top picture's description before it was drawn in HTML, kept as the drawing's text alternative. */
+const TOP_DESCRIPTION =
+  'Local PDF Studio’s Edit text bar, reading Original font: Georgia and Verified, above a lease renewal letter from Harbor Lane Property Co. to Jordan Ellis. Its rent paragraph reads $1,450, and every paragraph has a dashed outline.';
+const TOP_CAPTION =
+  'A lease renewal letter in Local PDF Studio, right after an edit: the rent now reads $1,450, set in the letter’s own font. The bar above it reads Original font: Georgia and Verified, which means nothing on the page changed outside the edited text.';
 
 function page(): Document {
   expect(built, 'the home page must be built at / (dist/index.html)').not.toBeNull();
@@ -156,16 +161,29 @@ describe('the built home page', () => {
     expect(store?.getAttribute('data-umami-event-position')).toBe('top');
   });
 
-  it('shows the edited rent letter with its font bar at the top, loaded at once', () => {
+  it('draws the edited rent letter under its font bar at the top, with the picture description it had', () => {
     const figure = block(page(), 'top').querySelector('figure');
-    const img = figure?.querySelector('img');
-    const alt = img?.getAttribute('alt') ?? '';
-    expect(alt, 'the figure is the letter under the bar reading "Original font: Georgia" and "Verified"').toContain(
-      'Original font: Georgia',
+    expect(figure?.querySelector('img'), 'the top figure is drawn in HTML, not a picture file').toBeNull();
+    const drawing = figure?.querySelector('[role="img"]');
+    expect(drawing?.getAttribute('aria-label'), 'its text alternative is the description the picture had').toBe(
+      TOP_DESCRIPTION,
     );
-    expect(alt).toContain('Verified');
-    expect(img?.getAttribute('loading'), 'the figure is in the first screen').toBe('eager');
-    expect(text(figure?.querySelector('figcaption')), 'the caption says what changed').toContain('$1,450');
+    expect(drawing?.hasAttribute('data-verbatim'), "a drawing of the extension's screen is copied text").toBe(true);
+    expect(drawing?.getAttribute('translate'), 'and is kept from page translation').toBe('no');
+    const bar = text(drawing?.querySelector('.drawn-bar'));
+    for (const label of ['Edit text', 'Original font: Georgia', 'Verified']) {
+      expect(bar, `the bar reads ${label}`).toContain(label);
+    }
+    expect(text(drawing?.querySelector('del')), 'the old rent, struck through').toBe('$1,495');
+    const mark = drawing?.querySelector('ins[data-part="mark"]');
+    expect(text(mark), 'the new rent is the mark, with "Edited" as its hidden label').toBe('$1,450 Edited');
+    expect(text(mark?.querySelector('.visually-hidden'))).toBe('Edited');
+    const boxes = Array.from(drawing?.querySelectorAll('.drawn-box') ?? []);
+    expect(
+      boxes.length === (drawing?.querySelectorAll('.drawn-sheet p').length ?? -1) && boxes.length > 0,
+      'every paragraph has its dashed outline, as the description says',
+    ).toBe(true);
+    expect(text(figure?.querySelector('figcaption')), 'the caption, word for word').toBe(TOP_CAPTION);
   });
 
   it('lists the live job pages as rows, in registry order, under the address the header jumps to', () => {
@@ -182,10 +200,12 @@ describe('the built home page', () => {
       const job = live[index];
       expect(text(row.querySelector(`a[href="${job.path}"]`)), `${job.id}: the row links its label`).toBe(job.label);
       expect(text(row), `${job.id}: the row says what the job gives`).toContain(job.jobRow?.result ?? '(no row sentence)');
-      const img = row.querySelector('img');
-      expect(img?.getAttribute('alt'), `${job.id}: the row shows its after sheet, described`).toBe(job.jobRow?.sheetAlt);
-      expect(img?.getAttribute('loading'), 'row pictures load late').toBe('lazy');
+      expect(row.querySelector('img'), `${job.id}: a job card shows no sheet picture`).toBeNull();
+      const icons = Array.from(row.querySelectorAll('svg[data-icon]')).map((svg) => svg.getAttribute('data-icon'));
+      expect(icons, `${job.id}: the card shows its job's icon, then the arrow`).toEqual([job.jobRow?.icon, 'arrow-right']);
     });
+    const jobIcons = live.map((job) => job.jobRow?.icon);
+    expect(new Set(jobIcons).size, 'each job has its own icon').toBe(jobIcons.length);
     for (const planned of pages.filter((entry) => entry.status !== 'live')) {
       expect(jobs.querySelector(`a[href="${planned.path}"]`), `${planned.id} is planned: no row`).toBeNull();
     }
@@ -207,27 +227,28 @@ describe('the built home page', () => {
     }
   });
 
-  it("keeps each code address in a check on one line inside the step's 210 px column at 320 px with the 20 px root", () => {
-    // Measured in Chrome with a 20 px root (agent-browser 0.34.0, the dev server, 11 December 2026):
-    // at 320 px a step's text column (.step-text) is 210 px wide, and chrome-extension://, 19
-    // characters of the mono stack in a step's body text, is 228.44 px on one line. The stack draws
-    // every character at one width, so a token's width is its length times 228.44 / 19.
-    const COLUMN = 210;
-    const perCharacter = 228.44 / 19;
-    const codes = Array.from(page().querySelectorAll('main li[data-part="step"] code'));
-    expect(codes.length, 'check 3 names the address its save loaded a file from').toBeGreaterThan(0);
-    for (const code of codes) {
-      const token = text(code);
-      expect(code.closest('.nowrap'), `"${token}" is kept on one line: a code address never breaks`).not.toBeNull();
-      const width = Math.round(token.length * perCharacter * 10) / 10;
-      expect(
-        width,
-        `"${token}" in a step is ${width} px at the 20 px root, wider than the step's ${COLUMN} px column at 320 px, so it runs past the column`,
-      ).toBeLessThanOrEqual(COLUMN);
-    }
+  it('gives each check a short text in soft ink, its key phrase in ink, and one link over the card; check 3 says what the saves sent', () => {
+    // The owner, 15 December 2026: cards with an icon, a title and a short text, the
+    // phrase that matters emphasised, each card linked to the page its words rest on.
+    // A code address in a check, if one comes back, stays on one line: at 320 px with
+    // the 20 px root a card's text column is narrower than chrome-extension://
+    // (228.44 px, measured 11 December).
     const checks = Array.from(block(page(), 'why-it-stays').querySelectorAll('ol > li[data-part="step"]'));
-    expect(text(checks[2]), 'check 3 still names the start of the extension’s own addresses, no word glued to it').toMatch(
-      /from an address that starts with chrome-extension\. Nothing from that tab went to any other address\./u,
+    expect(checks).toHaveLength(3);
+    for (const [index, check] of checks.entries()) {
+      const links = Array.from(check.querySelectorAll('a'));
+      expect(links, `check ${index + 1} has one link`).toHaveLength(1);
+      expect(links[0].classList.contains('card-target'), `check ${index + 1}: the link covers the card`).toBe(true);
+      expect(text(links[0]), `check ${index + 1}: the link names where it goes`).not.toBe('');
+      expect(check.querySelector('.icon-tile svg[data-icon]'), `check ${index + 1} has its icon`).not.toBeNull();
+      expect(text(check.querySelector('strong.key')), `check ${index + 1} emphasises one phrase`).not.toBe('');
+      for (const code of Array.from(check.querySelectorAll('code'))) {
+        expect(code.closest('.nowrap'), `"${text(code)}" is kept on one line`).not.toBeNull();
+      }
+    }
+    expect(block(page(), 'why-it-stays').querySelector('.why-sources'), 'no source line under the cards').toBeNull();
+    expect(text(checks[2]), 'check 3: what the two saves sent, in that tab').toMatch(
+      /In that tab, the edited letter at the top and a redacted letter saved with no request except to the extension’s own files\./u,
     );
   });
 
@@ -260,6 +281,20 @@ describe('the built home page', () => {
     expect(text(who.querySelector('h2'))).toBe('Who makes it');
     expect(text(who)).toContain(site.maker.name);
     expect(Boolean(who.querySelector('a[href="/about/"]')), 'a link to About exactly when it is live').toBe(isLive('about'));
+  });
+
+  it('gives Who makes it one link, a Learn more button to About, and the address as text', () => {
+    // The owner, 15 December 2026: no links in the text, a button under it.
+    const who = block(page(), 'who-makes-it');
+    const links = Array.from(who.querySelectorAll('a'));
+    expect(links.map((a) => a.getAttribute('href')), 'the one link is the button to About').toEqual(
+      isLive('about') ? ['/about/'] : [],
+    );
+    if (isLive('about')) {
+      expect(links[0].classList.contains('button'), 'it is a button').toBe(true);
+      expect(text(links[0]), 'its name says where it goes').toBe('Learn more about who makes it');
+    }
+    expect(text(who), 'the address is still given, as text').toContain(site.maker.email);
   });
 
   it('ends with the install band and its store button', () => {

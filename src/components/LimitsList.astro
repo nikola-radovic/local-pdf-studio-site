@@ -1,27 +1,11 @@
 ---
 /**
- * The limits list: when the job does not work, in plain words, one `<li>` each
- * (the default slot). Ruled, not bulleted: a hairline between two limits and
- * none around the list, so a long limit reads as one unit.
+ * The limits list: when the job does not work, in plain words, one limit
+ * (`InfoCard`, the default slot) a ruled row, not a card (the owner's choice
+ * of 16 December 2026): base.css draws the rows (`.limits`).
  */
 ---
 
 <ul class="limits">
   <slot />
 </ul>
-
-<style>
-  .limits {
-    display: grid;
-    max-width: var(--measure);
-    padding: 0;
-    list-style: none;
-  }
-
-  /* Its own items only: a limit's nested list (Remove personal information's limit 4) keeps its bullets. */
-  .limits > :global(li + li) {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: var(--hairline);
-  }
-</style>

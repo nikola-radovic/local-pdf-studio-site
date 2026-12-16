@@ -1,26 +1,40 @@
 ---
 /**
  * The before-and-after pair: two sheets side by side at every width (never a
- * slider), labelled Before and After, the bracket on the after sheet, and a
- * caption (the default slot) saying what changed, as wide as the pair.
+ * slider), labelled Before and After, and a caption (the default slot) saying
+ * what changed, as wide as the pair. The figure's coral mark is either the
+ * bracket on the after sheet (`mark`) or, with `arrow`, a coral arrow between
+ * the sheets, centred on their height, whose label is read by screen readers
+ * only: nothing is written on the picture. Each side may carry `highlights`
+ * (DocumentSheet's coral washes), such as the words an edit changed.
  */
 import type { ImageMetadata } from 'astro';
-import DocumentSheet, { type SheetMark } from './DocumentSheet.astro';
+import DocumentSheet, { type SheetMark, type SheetHighlight } from './DocumentSheet.astro';
 
 interface SheetPicture {
   src: ImageMetadata;
   alt: string;
+  /** Coral washes on this sheet, in fractions of it. */
+  highlights?: SheetHighlight[];
 }
 
 interface BeforeAfterProps {
   before: SheetPicture;
   after: SheetPicture;
-  mark: SheetMark;
+  /** The bracket on the after sheet. Give it or `arrow`, not both. */
+  mark?: SheetMark;
+  /** A coral arrow between the sheets as the mark, with this label for screen readers. */
+  arrow?: string;
   /** In the first screen: both sheets load at once. */
   eager?: boolean;
 }
 
-const { before, after, mark, eager = false } = Astro.props as BeforeAfterProps;
+const { before, after, mark, arrow, eager = false } = Astro.props as BeforeAfterProps;
+
+if ((mark === undefined) === (arrow === undefined)) {
+  throw new Error('BeforeAfter: give the bracket (mark) or the arrow, one of the two.');
+}
+if (arrow !== undefined && arrow.trim() === '') throw new Error('BeforeAfter: the arrow needs its label.');
 
 /*
  * Each sheet is half the figure: half the page on phones and tablets, and from
@@ -31,14 +45,24 @@ const sizes = '(min-width: 75em) 368px, (min-width: 60em) calc(33.33vw - 32px), 
 ---
 
 <figure class="before-after" data-part="before-after">
-  <div class="pair">
+  <div class:list={['pair', { 'pair-arrow': arrow }]}>
     <div class="side">
       <p class="label side-label">Before</p>
-      <DocumentSheet src={before.src} alt={before.alt} sizes={sizes} eager={eager} />
+      <DocumentSheet src={before.src} alt={before.alt} sizes={sizes} eager={eager} highlights={before.highlights} />
     </div>
+    {
+      arrow && (
+        <span class="pair-mark" data-part="mark">
+          <svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false">
+            <path d="M2 12h34M28 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <span class="visually-hidden">{arrow}</span>
+        </span>
+      )
+    }
     <div class="side">
       <p class="label side-label">After</p>
-      <DocumentSheet src={after.src} alt={after.alt} sizes={sizes} eager={eager} mark={mark} />
+      <DocumentSheet src={after.src} alt={after.alt} sizes={sizes} eager={eager} mark={mark} highlights={after.highlights} />
     </div>
   </div>
   <figcaption class="caption"><slot /></figcaption>
@@ -64,5 +88,58 @@ const sizes = '(min-width: 75em) 368px, (min-width: 60em) calc(33.33vw - 32px), 
 
   .side-label {
     color: var(--ink-soft);
+  }
+
+  /*
+   * With the arrow: the sheets keep equal columns with the arrow's between
+   * them, and each side shares the pair's two rows (label, sheet), so the
+   * arrow sits on the sheets' middle, not the labels'. Positioned, so its
+   * hidden label stays inside it.
+   */
+  .pair-arrow {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  /* The sides take the pair's row gap with its rows; a gap of their own would shift the sheets off the arrow's row. */
+  .pair-arrow .side {
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+  }
+
+  /* Each in its own column: an item with a fixed row is placed first, so the arrow would take the first. */
+  .pair-arrow .side:first-child {
+    grid-column: 1;
+  }
+
+  .pair-arrow .side:last-child {
+    grid-column: 3;
+  }
+
+  .pair-mark {
+    position: relative;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    color: var(--coral);
+    line-height: 0;
+  }
+
+  .pair-mark svg {
+    width: 1.5rem;
+    height: auto;
+  }
+
+  @media (min-width: 48em) {
+    .pair-arrow {
+      column-gap: 1rem;
+    }
+
+    .pair-mark svg {
+      width: 2.5rem;
+    }
   }
 </style>

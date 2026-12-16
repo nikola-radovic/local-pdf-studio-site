@@ -17,7 +17,7 @@ type Registry = typeof import('../src/config/pages.ts');
 /**
  * A job page the registry still has planned, taken by its status (never by
  * name, so the day it goes live the tests take the next one), and the change
- * its page run would make: live, with its row and its after sheet. Once every
+ * its page run would make: live, with its row and its icon. Once every
  * job page is live, the last one stands in: every render sets it planned first
  * (`BASE`), so the tests keep their meaning.
  */
@@ -36,6 +36,7 @@ const GOES_LIVE: Partial<PageEntry> = {
   jobRow: {
     result: 'One sentence on what the job gives, from the page run.',
     sheetAlt: 'The after sheet of the page that went live.',
+    icon: 'stamp',
   },
 };
 
@@ -81,11 +82,11 @@ describe('the home job list, driven by the registry', () => {
     expect(row?.textContent, "the row says what the job gives, from the page's registry entry").toContain(
       GOES_LIVE.jobRow?.result,
     );
-    if (PLANNED_SHEET) {
-      expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows its after sheet, described').toBe(
-        GOES_LIVE.jobRow?.sheetAlt,
-      );
-    }
+    expect(row?.querySelector('img'), 'a job card shows no sheet picture').toBeNull();
+    expect(
+      row?.querySelector('svg[data-icon]')?.getAttribute('data-icon'),
+      "the card shows the icon from the page's registry entry",
+    ).toBe(GOES_LIVE.jobRow?.icon);
   });
 
   it('leaves planned job pages out', async () => {
@@ -121,20 +122,25 @@ describe('the home job list, driven by the registry', () => {
     ).not.toBeNull();
   });
 
-  it('links an item of What else it does once its page is live', async () => {
+  it('links no item of What else it does, whatever the registry says; the scan page has its card', async () => {
     // The test sets the page's status both ways, so it holds whatever the real registry says.
     const planned = await renderHome({ 'clean-scan': { status: 'planned' } });
-    expect(planned.querySelector('main [data-block="what-else"] a[href="/clean-up-scanned-pdf/"]')).toBeNull();
+    expect(planned.querySelector('main [data-block="what-else"] a'), 'the list holds no link').toBeNull();
     const live = await renderHome({
       'clean-scan': {
         status: 'live',
         previewSheet: 'src/assets/captures/clean-scan/after-sheet.jpg',
-        jobRow: { result: 'A crooked grey scan comes out straight and white.', sheetAlt: 'A cleaned notice.' },
+        jobRow: {
+          result: 'A crooked grey scan comes out straight and white.',
+          sheetAlt: 'A cleaned notice.',
+          icon: 'scan-text',
+        },
       },
     });
+    expect(live.querySelector('main [data-block="what-else"] a'), 'the list holds no link').toBeNull();
     expect(
-      live.querySelector('main [data-block="what-else"] a[href="/clean-up-scanned-pdf/"]'),
-      'text recognition links to the scan page once it is live',
+      live.querySelector('#jobs li[data-part="job-row"] a[href="/clean-up-scanned-pdf/"]'),
+      'the scan page is linked from its job card',
     ).not.toBeNull();
   });
 });

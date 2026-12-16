@@ -21,14 +21,6 @@ const built = existsSync(FILE) ? parseHtml(readFileSync(FILE, 'utf8')) : null;
 /** Section 5's nine blocks, in order. Related shows because a related job is live. */
 const BLOCKS = ['top', 'in-short', 'steps', 'what-you-get', 'limits', 'why-not', 'questions', 'related', 'end'];
 const POSITIONS = ['top', 'steps', 'end'] as const;
-/**
- * A step picture shown on a phone draws its words at 80 % of their size or more
- * at 390 px: its 1x width (half its pixels) fits 350 px / 0.8, the column at
- * Chrome's Large font size (CLAUDE.md, "Measure before a page is done").
- */
-const PHONE_PICTURE_MAX_PIXELS = Math.floor((350 / 0.8) * 2);
-/** The bar picture is drawn at its full size at 390 px: its 1x width fits the 342 px column. */
-const BAR_MAX_PIXELS = 342 * 2;
 /** Products this page must not name (the request: no other product on this page). */
 const OTHER_PRODUCTS =
   /\b(?:Adobe|Acrobat|Microsoft|Excel|Google Docs|Google Sheets|Foxit|Smallpdf|iLovePDF|Sejda|Preview app|Arial|Calibri|Cambria|Times New Roman|Helvetica|Courier New|Liberation|Carlito|Caladea|Gelasio)\b/;
@@ -105,7 +97,7 @@ describe('the Edit text page in the registry', () => {
     expect(PAGE.status, 'the page goes live in the registry in the same change').toBe('live');
     expect(PAGE.path).toBe('/edit-pdf-text-same-font/');
     expect(PAGE.previewSheet, 'the link preview and the home row show the edited letter').toBe(
-      'src/assets/captures/edit-text/after-sheet.png',
+      'src/assets/captures/edit-text/lease-after-sheet.png',
     );
     expect(existsSync(join(ROOT, PAGE.previewSheet ?? '-'))).toBe(true);
     expect(PAGE.published ?? '', 'the article entry needs the day the page went live').toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -166,29 +158,32 @@ describe('the built Edit text page', () => {
     ).toBe(true);
   });
 
-  it('shows one paragraph before and after, the coral mark on the after one, and the bar naming the font', () => {
+  it('shows the whole letter before and after, the rent highlighted on both, and the coral arrow between them', () => {
     const top = block(page(), 'top');
-    const figure = top.querySelector('figure');
-    expect(figure, 'a figure at the top').not.toBeNull();
+    const figures = top.querySelectorAll('figure');
+    expect(figures.length, 'one figure at the top').toBe(1);
+    const figure = figures[0];
     const sheets = Array.from(figure?.querySelectorAll('[data-part="sheet"]') ?? []);
-    expect(sheets.length, 'two sheets: the paragraph before and after').toBe(2);
+    expect(sheets.length, 'two sheets: the letter before and after').toBe(2);
     for (const sheet of sheets) {
-      const { width, height } = pixels(sheet.querySelector('img'));
-      expect(width / height, 'cropped to the paragraph, not the whole letter (1224 x 1584)').toBeGreaterThan(3);
+      expect(pixels(sheet.querySelector('img')), 'the whole page, not a cut of it').toEqual({ width: 1224, height: 1584 });
+      const highlight = sheet.querySelector('[data-part="highlight"]');
+      expect(highlight, 'the rent is highlighted on each sheet').not.toBeNull();
+      expect(highlight?.getAttribute('aria-hidden'), 'the wash is drawn, not read').toBe('true');
+      expect(sheet.querySelector('[data-part="mark"]'), 'the mark is the arrow between the sheets').toBeNull();
     }
+    expect(
+      sheets.map((sheet) => sheet.querySelector('[data-part="highlight"]')?.getAttribute('style')),
+      'the same spot on both sheets',
+    ).toEqual(Array(2).fill(sheets[0]?.querySelector('[data-part="highlight"]')?.getAttribute('style')));
+    const [before, after] = sheets.map((sheet) => sheet.querySelector('img')?.getAttribute('alt') ?? '');
+    expect(before, 'the before sheet is described with the old rent').toContain('$1,495');
+    expect(after, 'the after sheet is described with the new rent').toContain('$1,450');
     expect(text(figure), 'each sheet is labelled').toMatch(/Before.*After/i);
-    const [before, after] = sheets;
-    expect(before?.querySelector('[data-part="mark"]'), 'no mark on the before paragraph').toBeNull();
-    const mark = after?.querySelector('[data-part="mark"]');
-    expect(mark, 'the coral mark sits on the after paragraph').not.toBeNull();
-    expect(text(mark), 'with its short label').not.toBe('');
-    const bar = Array.from(figure?.querySelectorAll('img') ?? []).find((image) =>
-      /Original font: Georgia/.test(image.getAttribute('alt') ?? ''),
-    );
-    expect(bar, 'a picture of the bar, described with the font it names').toBeDefined();
-    expect(pixels(bar).width, 'the bar picture is cut so the font name is drawn at full size at 390 px').toBeLessThanOrEqual(
-      BAR_MAX_PIXELS,
-    );
+    const mark = figure?.querySelector('[data-part="mark"]');
+    expect(mark, 'the coral arrow between the sheets').not.toBeNull();
+    expect(text(mark), 'with its label for screen readers').not.toBe('');
+    expect(figure?.querySelector('[data-part="mark"] svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(text(figure?.querySelector('figcaption')), 'the caption names the font').toContain('Original font: Georgia');
     for (const image of Array.from(figure?.querySelectorAll('img') ?? [])) {
       expect(image.getAttribute('loading'), `${image.getAttribute('alt')}: in the first screen, loaded at once`).toBe(
@@ -235,15 +230,17 @@ describe('the built Edit text page', () => {
     expect(button, 'an install button after the steps').not.toBeNull();
   });
 
-  it('gives each step picture a phone crop when the whole capture would draw its words under 80 % at 390 px', () => {
-    const wrong: string[] = [];
-    for (const item of Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'))) {
-      const shown = item.querySelector('.step-picture-phone img') ?? item.querySelector('.step-picture img');
-      if (!shown) continue;
-      const { width } = pixels(shown);
-      if (width > PHONE_PICTURE_MAX_PIXELS) wrong.push(`${shown.getAttribute('alt')}: ${width} px wide`);
-    }
-    expect(wrong, `each picture shown on a phone is at most ${PHONE_PICTURE_MAX_PIXELS} px wide`).toEqual([]);
+  it('steps are text only: no step has a picture, and each keeps its number, heading and text', () => {
+    const items = Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'));
+    expect(items.length).toBe(4);
+    items.forEach((item, index) => {
+      expect(item.querySelector('img, picture, figure'), `step ${index + 1} has no picture`).toBeNull();
+      expect(text(item.querySelector('.step-number')), `step ${index + 1}: its number`).toBe(String(index + 1));
+      expect(text(item.querySelector('h3')), `step ${index + 1}: its heading, with the number for screen readers`).toMatch(
+        new RegExp(`^Step ${index + 1}: \\S`),
+      );
+      expect(text(item.querySelector('[data-part="step-body"]')), `step ${index + 1}: its text`).not.toBe('');
+    });
   });
 
   it('states every limit section 6 lists, in the README’s terms', () => {
@@ -433,7 +430,7 @@ describe('the built Edit text page', () => {
 });
 
 describe('the way to the Edit text page', () => {
-  it('is its row in the home page\'s "Pick your job" list, in registry order, with its sentence and sheet', () => {
+  it('is its card in the home page\'s "Pick your job" list, in registry order, with its sentence and icon', () => {
     const home = join(DIST, 'index.html');
     const doc = existsSync(home) ? parseHtml(readFileSync(home, 'utf8')) : null;
     const rows = Array.from(doc?.querySelectorAll('#jobs li[data-part="job-row"]') ?? []);
@@ -445,8 +442,9 @@ describe('the way to the Edit text page', () => {
     expect(row, `a row linking ${PAGE.path}`).toBeDefined();
     expect(text(row?.querySelector('a')), "the row's link is the page's label").toBe(PAGE.label);
     expect(text(row), 'the row says what the job gives').toContain(plainText(PAGE.jobRow?.result ?? '(no row sentence)'));
-    expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows the edited letter, described').toBe(
-      PAGE.jobRow?.sheetAlt,
+    expect(row?.querySelector('img'), 'a job card shows no sheet picture').toBeNull();
+    expect(row?.querySelector('svg[data-icon]')?.getAttribute('data-icon'), "the card shows this job's icon").toBe(
+      PAGE.jobRow?.icon,
     );
   });
 

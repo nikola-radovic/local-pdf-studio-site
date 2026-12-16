@@ -104,8 +104,8 @@ describe('Redact a PDF keeps the README’s conditions', () => {
   });
 
   it('item 5: the Mark button counts the ticked items (SensitiveDataDialog.tsx 81)', () => {
-    expect(step(doc, 2), '`Mark ${selectedCount} for redaction`: one unticked reads "Mark 5"').toMatch(
-      /Mark 6 for redaction, whose number counts the items still ticked/,
+    expect(step(doc, 2), '`Mark ${selectedCount} for redaction`: one unticked reads "Mark 2"').toMatch(
+      /Mark 3 for redaction, whose number counts the items still ticked/,
     );
   });
 });
@@ -158,21 +158,23 @@ describe('the other pages keep the README’s conditions', () => {
     );
   });
 
-  it('item 13: the edit’s alt quotes the word that moved', () => {
+  it('item 13: the edit’s alt says plainly what moved (since 16 December 2026, the full-page letter: no line break)', () => {
     const alts = Array.from(built('edit-pdf-text-same-font').querySelectorAll('img')).map(
       (image) => image.getAttribute('alt') ?? '',
     );
     expect(alts.some((alt) => alt.includes('the word is has moved')), 'read aloud, "the word is has" is garbled').toBe(
       false,
     );
-    expect(alts.some((alt) => alt.includes('the word “is” has moved')), 'the word is quoted').toBe(true);
+    expect(alts.some((alt) => alt.includes('no line break has moved')), 'the after sheet says no line break moved').toBe(
+      true,
+    );
   });
 
-  it('item 14: the diploma alts say what the pictures show, not their byte counts', () => {
+  it('item 14: the diploma alt says what the picture shows, not its byte count', () => {
     const sheets = Array.from(
-      block(built('compress-pdf-for-canada-visa'), 'top').querySelectorAll('[data-part="before-after"] img'),
+      block(built('compress-pdf-for-canada-visa'), 'top').querySelectorAll('[data-part="sheet"] img'),
     ).map((image) => image.getAttribute('alt') ?? '');
-    expect(sheets.length, 'the before and after sheets').toBe(2);
+    expect(sheets.length, 'the saved sheet, shown once since 16 December 2026; the gauge gives the bytes').toBe(1);
     for (const alt of sheets) expect(alt, 'the picture shows no byte count; the caption gives it').not.toMatch(/bytes/);
   });
 });

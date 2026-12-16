@@ -1,10 +1,13 @@
 ---
 /**
- * A job page's related jobs that are live, laid out like a section: the heading
- * in the rail, the links on the content side. Renders nothing while none is live.
+ * A job page's related jobs that are live, as a section: the heading at the
+ * page's left edge and, under it, one small card that is a link per job
+ * (`JobLink`). Three to a row from 75em, two from 48em. Renders nothing while
+ * none is live.
  */
 import type { PageEntry } from '../config/pages.ts';
 import { relatedLivePages } from '../lib/registry.ts';
+import JobLink from './JobLink.astro';
 
 interface Props {
   page: PageEntry;
@@ -16,24 +19,16 @@ const related = relatedLivePages(page);
 
 {
   related.length > 0 && (
-    <nav class="related block" aria-labelledby="related-heading">
-      <h2 id="related-heading">Related</h2>
-      <ul>
+    <nav class="related" aria-labelledby="related-heading">
+      <div class="section-head">
+        <h2 id="related-heading">Related</h2>
+      </div>
+      <ul class="cols cols-3">
         {related.map((entry) => (
-          <li>
-            <a href={entry.path}>{entry.label}</a>
-          </li>
+          <JobLink page={entry} />
         ))}
       </ul>
     </nav>
   )
 }
 
-<style>
-  .related ul {
-    display: grid;
-    gap: 0.5rem;
-    padding: 0;
-    list-style: none;
-  }
-</style>

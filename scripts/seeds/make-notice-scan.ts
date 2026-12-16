@@ -5,7 +5,11 @@
  *    page at 200 dots per inch; the page turns the paper 2 degrees and greys it);
  * 2. the JPEG is drawn over the whole of a one-page Letter PDF, with no text.
  *
- *   node scripts/seeds/make-notice-scan.ts
+ *   node scripts/seeds/make-notice-scan.ts                    (notice-scan.html)
+ *   node scripts/seeds/make-notice-scan.ts notice-scan-full   (the full-page notice)
+ *
+ * The name, if given, is the source's base name: <name>.html becomes <name>.pdf,
+ * titled with the page's own <title>.
  *
  * Needs Google Chrome or Chromium; set CHROME_PATH if it is not found.
  */
@@ -17,6 +21,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PdfWriter, fileId, pdfText, ref, stream } from './pdf-writer.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
+const NAME = process.argv[2] ?? 'notice-scan';
+if (!/^[a-z0-9-]+$/.test(NAME)) throw new Error(`Not a seed name: ${NAME}`);
+const SOURCE = join(here, `${NAME}.html`);
+const TITLE = /<title>([^<]*)<\/title>/.exec(readFileSync(SOURCE, 'utf8'))?.[1] ?? NAME;
 const WIDTH = 1700;
 const HEIGHT = 2200;
 
@@ -55,7 +63,7 @@ function jpegFrame(bytes: Uint8Array): { width: number; height: number; componen
 
 const workDir = mkdtempSync(join(tmpdir(), 'lps-notice-scan-'));
 try {
-  const shot = join(workDir, 'notice-scan.jpeg');
+  const shot = join(workDir, `${NAME}.jpeg`);
   execFileSync(
     findChrome(),
     [
@@ -69,7 +77,7 @@ try {
       `--window-size=${WIDTH},${HEIGHT}`,
       '--virtual-time-budget=5000',
       `--screenshot=${shot}`,
-      pathToFileURL(join(here, 'notice-scan.html')).href,
+      pathToFileURL(SOURCE).href,
     ],
     { stdio: 'pipe' },
   );
@@ -100,12 +108,12 @@ try {
   pdf.set(pages, `<< /Type /Pages /Kids [${ref(page)}] /Count 1 >>`);
   pdf.set(catalog, `<< /Type /Catalog /Pages ${ref(pages)} >>`);
   const info = pdf.add(
-    `<< /Title ${pdfText('Notice to residents (scan)')} /Creator ${pdfText('Local PDF Studio website seed')} ` +
+    `<< /Title ${pdfText(TITLE)} /Creator ${pdfText('Local PDF Studio website seed')} ` +
       `/CreationDate (D:20261209120000Z) >>`,
   );
-  const bytes = pdf.toBytes(catalog, info, fileId('notice-scan'));
-  writeFileSync(join(here, 'notice-scan.pdf'), bytes);
-  console.log(`notice-scan.pdf written: ${bytes.length} bytes, ${frame.width} x ${frame.height} JPEG`);
+  const bytes = pdf.toBytes(catalog, info, fileId(NAME));
+  writeFileSync(join(here, `${NAME}.pdf`), bytes);
+  console.log(`${NAME}.pdf written: ${bytes.length} bytes, ${frame.width} x ${frame.height} JPEG`);
 } finally {
   rmSync(workDir, { recursive: true, force: true });
 }

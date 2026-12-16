@@ -1,0 +1,37 @@
+---
+/**
+ * The foot of a stating card that is a link (`Check`, `InfoCard`): the name of
+ * the page its words rest on, with the day an outside page was read. The name
+ * is the link, stretched over the card (`.card-target`), so a screen reader
+ * hears where it goes.
+ */
+import { formatDay } from '../lib/dates.ts';
+
+export interface CardLink {
+  href: string;
+  /** The page's name, as the link's text ("Privacy policy, section 1"). */
+  label: string;
+  /** For a page of another site: the day it was read (YYYY-MM-DD). */
+  readOn?: string;
+}
+
+interface CardSourceProps {
+  link: CardLink;
+}
+
+const { link } = Astro.props as CardSourceProps;
+---
+
+<p class="card-source">
+  <a class="card-target" href={link.href}>
+    {link.label}
+  </a>
+  {
+    link.readOn && (
+      <Fragment>
+        {', read on '}
+        <time datetime={link.readOn}>{formatDay(link.readOn)}</time>
+      </Fragment>
+    )
+  }
+</p>

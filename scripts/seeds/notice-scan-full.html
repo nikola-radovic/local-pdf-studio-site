@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Notice to residents, full page (scan)</title>
+    <style>
+      /* Source of scripts/seeds/notice-scan-full.pdf: the notice of notice-scan.html as a
+         full page of text, the word "boiler" near its top, in its middle and near its foot.
+         `make-notice-scan.ts notice-scan-full` photographs this page with headless
+         Chrome at 1700 x 2200 (a Letter page at 200 dots per inch) and wraps the picture in
+         a one-page PDF. The paper is turned 2 degrees, its grey comes from the scanner, and
+         the grain is an SVG noise filter. The company and the building are invented. */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1700px;
+        height: 2200px;
+        overflow: hidden;
+        background: #bdb9b1;
+      }
+      .paper {
+        position: absolute;
+        inset: -80px;
+        background: #c6c2ba;
+        transform: rotate(2deg);
+      }
+      .page {
+        position: absolute;
+        left: 280px;
+        top: 300px;
+        width: 1300px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 33px;
+        line-height: 1.5;
+        color: #2a2926;
+        filter: blur(0.5px);
+      }
+      .company {
+        font-size: 52px;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      .address {
+        font-size: 28px;
+        color: #4a4842;
+      }
+      .rule {
+        height: 3px;
+        background: #3a3934;
+        margin: 26px 0 60px;
+      }
+      h1 {
+        font-size: 40px;
+        margin: 56px 0 8px;
+      }
+      h2 {
+        font-size: 34px;
+        margin-bottom: 40px;
+      }
+      p {
+        margin-bottom: 34px;
+      }
+      .sign {
+        margin-top: 70px;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(40, 38, 34, 0.22), rgba(40, 38, 34, 0) 7%),
+          radial-gradient(ellipse at 60% 45%, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.1) 80%);
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        filter: url(#grain);
+        opacity: 0.32;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true">
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </svg>
+    <div class="paper">
+      <div class="page">
+        <div class="company">HARBOR LANE PROPERTY CO.</div>
+        <div class="address">1840 Harbor Lane, Portland, OR 00000</div>
+        <div class="rule"></div>
+        <p>3 November 2026</p>
+        <h1>Notice to residents of Building B</h1>
+        <h2>Boiler service on Thursday 12 November</h2>
+        <p>
+          Our engineers will service the heating plant for Building B on Thursday 12 November,
+          between 9 a.m. and 1 p.m. Heating and hot water will be off in every apartment during
+          those hours.
+        </p>
+        <p>
+          Please keep the door to the basement stairs clear on the day, and do not use the laundry
+          room until the work is finished. The washing machines share the same hot water supply.
+        </p>
+        <p>
+          The engineers will also check the radiator valves on each floor. They will knock before
+          entering an apartment, carry a Harbor Lane card with their name on it, and stay no longer
+          than ten minutes.
+        </p>
+        <p>
+          If you would rather not be at home, leave your key with the office by 5 p.m. on Wednesday
+          11 November. Keys are kept in a locked cabinet and returned the same afternoon, once the
+          boiler is running again.
+        </p>
+        <p>
+          When the heating comes back on, the radiators may knock for a few minutes while air
+          leaves the pipes. This is normal and stops on its own.
+        </p>
+        <p>
+          If a radiator is still cold at 3 p.m., or you notice a smell of gas at any time, please
+          call the office straight away. Do not try to reach the boiler room yourself.
+        </p>
+        <p>Thank you for your patience.</p>
+        <p class="sign">Building management<br />Harbor Lane Property Co.</p>
+      </div>
+    </div>
+    <div class="shade"></div>
+    <div class="grain"></div>
+  </body>
+</html>

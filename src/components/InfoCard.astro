@@ -1,0 +1,39 @@
+---
+/**
+ * A card that states something, drawn as the home page's checks are: an icon
+ * in its tile, a short title, and a short text in soft ink with the phrase that
+ * matters in full ink (`<strong class="key">`), so it reads at a glance. The
+ * job pages' "What you get" and "Limits" are made of them. Used inside a `<ul>`.
+ *
+ * `link` makes the whole card a link to the page its words rest on: an arrow
+ * at the top right and the link's name at the card's foot (`CardSource`).
+ */
+import type { IconName } from '../lib/icons.ts';
+import CardSource, { type CardLink } from './CardSource.astro';
+import Icon from './Icon.astro';
+import Words from './Words.astro';
+
+interface InfoCardProps {
+  icon: IconName;
+  heading: string;
+  link?: CardLink;
+}
+
+const { icon, heading, link } = Astro.props as InfoCardProps;
+---
+
+<li class:list={['card', 'info-card', { 'card-link': link }]}>
+  <div class="card-top">
+    <span class="icon-tile"><Icon name={icon} /></span>
+    {
+      link && (
+        <span class="card-arrow">
+          <Icon name="arrow-right" />
+        </span>
+      )
+    }
+  </div>
+  <h3><Words text={heading} /></h3>
+  <div class="card-text"><slot /></div>
+  {link && <CardSource link={link} />}
+</li>

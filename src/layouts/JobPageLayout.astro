@@ -96,37 +96,49 @@ const structuredData = {
   </section>
 
   <section class="section" data-block="steps" aria-labelledby="steps-heading">
-    <div class="container block">
-      <h2 id="steps-heading" class="measure">{stepsHeading}</h2>
-      <ol class="steps"><slot name="steps" /></ol>
-      <InstallButton campaign={page.campaign} position="steps" />
+    <div class="container steps-under">
+      <h2 id="steps-heading">{stepsHeading}</h2>
+      <div class="steps-side">
+        <ol class="steps">
+          <slot name="steps" />
+        </ol>
+        <InstallButton campaign={page.campaign} position="steps" />
+      </div>
     </div>
   </section>
 
   <section class="section" data-block="what-you-get" aria-labelledby="what-you-get-heading">
-    <div class="container block">
-      <h2 id="what-you-get-heading">What you get</h2>
-      <div class="prose measure"><slot name="what-you-get" /></div>
+    <div class="container">
+      <div class="section-head">
+        <h2 id="what-you-get-heading">What you get</h2>
+      </div>
+      <ul class="cols cols-3 facts"><slot name="what-you-get" /></ul>
     </div>
   </section>
 
   <section class="section" data-block="limits" aria-labelledby="limits-heading">
-    <div class="container block">
-      <h2 id="limits-heading">Limits</h2>
+    <div class="container">
+      <div class="section-head">
+        <h2 id="limits-heading">Limits</h2>
+      </div>
       <slot name="limits" />
     </div>
   </section>
 
   <section class="section" data-block="why-not" aria-labelledby="why-not-heading">
-    <div class="container block">
-      <h2 id="why-not-heading" class="measure">{whyNotHeading}</h2>
-      <div class="prose measure"><slot name="why-not" /></div>
+    <div class="container">
+      <div class="section-head">
+        <h2 id="why-not-heading">{whyNotHeading}</h2>
+        <div class="reading"><slot name="why-not" /></div>
+      </div>
     </div>
   </section>
 
   <section class="section" data-block="questions" aria-labelledby="questions-heading">
-    <div class="container block">
-      <h2 id="questions-heading">Questions</h2>
+    <div class="container">
+      <div class="section-head">
+        <h2 id="questions-heading">Questions</h2>
+      </div>
       <div class="questions"><slot name="questions" /></div>
     </div>
   </section>
@@ -141,26 +153,23 @@ const structuredData = {
     )
   }
 
-  <section class="section" data-block="end" aria-labelledby="install-band-heading">
+  <section class="section section-ink" data-block="end" aria-labelledby="install-band-heading">
     <div class="container">
       <InstallBand campaign={page.campaign} />
     </div>
   </section>
 </BaseLayout>
 
+
 <style>
-  .crumbs {
-    padding-top: 1.5rem;
-  }
-
-  /* Questions are ruled like a table of contents: a hairline between two, none around the list. */
-  .questions {
-    display: grid;
-  }
-
-  .questions > :global(.question + .question) {
-    margin-top: 1.75rem;
-    padding-top: 1.75rem;
-    border-top: var(--hairline);
+  /*
+   * A job page's headline takes the container's whole width (the other tops
+   * keep 10 of 12 columns), and its lines fill that width rather than being
+   * balanced to equal length; `pretty` still keeps a last word from standing
+   * alone.
+   */
+  .page-top .top-grid > h1 {
+    grid-column: 1 / -1;
+    text-wrap: pretty;
   }
 </style>

@@ -1,7 +1,12 @@
 ---
-/** The live job pages, in registry order. Renders nothing while no job page is live. */
+/**
+ * The live job pages, in registry order, as small cards that are links
+ * (`JobLink`): three to a row from 75em, two from 48em. Renders nothing while
+ * no job page is live. The not-found page shows it.
+ */
 import type { PageEntry } from '../config/pages.ts';
 import { liveJobPages } from '../lib/registry.ts';
+import JobLink from './JobLink.astro';
 
 interface Props {
   pages?: PageEntry[];
@@ -12,34 +17,10 @@ const { pages = liveJobPages() } = Astro.props;
 
 {
   pages.length > 0 && (
-    <ul class="job-list">
+    <ul class="cols cols-3">
       {pages.map((page) => (
-        <li>
-          <a href={page.path}>{page.label}</a>
-        </li>
+        <JobLink page={page} />
       ))}
     </ul>
   )
 }
-
-<style>
-  /*
-   * At the text column's width. The names are headings in size, so their lines
-   * take a heading's line height: with the body's, the line box ran 6 px past
-   * the last name's letters.
-   */
-  .job-list {
-    display: grid;
-    gap: 0.75rem;
-    max-width: var(--measure);
-    padding: 0;
-    line-height: var(--leading-h3);
-    list-style: none;
-  }
-
-  .job-list a {
-    font-family: var(--font-serif);
-    font-size: var(--text-h3);
-    font-weight: var(--weight-serif);
-  }
-</style>

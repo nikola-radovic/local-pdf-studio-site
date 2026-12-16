@@ -184,7 +184,7 @@ describe('the Redact page in the registry', () => {
   it('is live, with its after sheet for the link preview and the day it went live', () => {
     expect(PAGE.status, 'the page goes live in the registry in the same change').toBe('live');
     expect(PAGE.previewSheet, 'the link preview shows the redacted after sheet').toBe(
-      'src/assets/captures/redact/after-sheet.png',
+      'src/assets/captures/redact/reference-after-sheet.png',
     );
     expect(existsSync(join(ROOT, PAGE.previewSheet ?? '-'))).toBe(true);
     expect(PAGE.published ?? '', 'the article entry needs the day the page went live').toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -234,7 +234,11 @@ describe('the built Redact page', () => {
     expect(pair, 'the before-and-after pair sits in the top block').not.toBeNull();
     expect(pair?.querySelectorAll('[data-part="sheet"] img').length, 'two sheets: before and after').toBe(2);
     expect(text(pair), 'the pair names which sheet is which').toMatch(/Before.*After/i);
-    expect(pair?.querySelector('[data-part="mark"]'), 'a bracket marks what changed on the after sheet').not.toBeNull();
+    const mark = pair?.querySelector('[data-part="mark"]');
+    expect(mark, 'a coral arrow between the sheets is the mark').not.toBeNull();
+    expect(mark?.closest('[data-part="sheet"]'), 'drawn between the sheets, not on one: nothing is written on the picture').toBeNull();
+    expect(text(mark), 'its label, for screen readers').not.toBe('');
+    expect(top.querySelectorAll('figure').length, 'the pair is the top’s only figure: the find bar left it (16 December 2026)').toBe(1);
   });
 
   it('answers "in short" in three to five steps and 60 words at most', () => {
@@ -244,6 +248,29 @@ describe('the built Redact page', () => {
     expect(steps.length, 'three to five numbered steps').toBeGreaterThanOrEqual(3);
     expect(steps.length).toBeLessThanOrEqual(5);
     expect(words(steps.join(' ')), 'the whole answer in 60 words at most').toBeLessThanOrEqual(60);
+  });
+
+  it('draws "in short" as one card a step, an arrow from each to the next that a screen reader skips', () => {
+    const items = Array.from(block(page(), 'in-short').querySelectorAll('ol > li'));
+    expect(items.every((item) => item.classList.contains('card')), 'each step is a card').toBe(true);
+    const arrows = items.map((item) => item.querySelector('.in-short-arrow'));
+    expect(arrows.map((arrow) => arrow !== null), 'an arrow on every card but the last').toEqual(
+      items.map((_, index) => index < items.length - 1),
+    );
+    for (const arrow of arrows) if (arrow) expect(arrow.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('lists the limits as rows, not a grid of cards, each with an icon, a title and its text', () => {
+    const list = block(page(), 'limits').querySelector('ul.limits');
+    expect(list, 'the limits list').not.toBeNull();
+    expect(list?.classList.contains('cols'), 'one row a limit, not the card grid').toBe(false);
+    const items = Array.from(list?.children ?? []);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.querySelector('.icon-tile svg'), 'an icon').not.toBeNull();
+      expect(text(item.querySelector('h3')).length, 'a title').toBeGreaterThan(0);
+      expect(text(item.querySelector('.card-text')).length, 'its text').toBeGreaterThan(0);
+    }
   });
 
   it('gives each step a number, a one-sentence heading and one or two sentences, then an install button', () => {
@@ -305,7 +332,10 @@ describe('the built Redact page', () => {
         CONTROL_NAMES.some((pattern) => pattern.test(label)),
         `${label} is a control name a page uses, so CONTROL_NAMES holds it and the suite keeps it bold`,
       ).toBe(true);
-    const item = Array.from(limits.querySelectorAll('li')).find((li) => /do not apply redactions yet/.test(text(li)));
+    // Each limit is a card (the owner, 15 December 2026): its text, under its title, is `.card-text`.
+    const item = Array.from(limits.querySelectorAll('ul.limits > li .card-text')).find((body) =>
+      /do not apply redactions yet/.test(text(body)),
+    );
     expect(
       text(item),
       'the item reads with a space on each side of every bold name (Astro drops a source line break that sits next to a component)',
@@ -343,8 +373,8 @@ describe('the built Redact page', () => {
     // every character at one width, so a token's width is its length times that figure over 25.
     const COLUMN = 280;
     const perCharacter = { 'body text': 300.6 / 25, 'figure caption': 247.6 / 25 };
+    // The page quotes no address since the find bar left its top (16 December 2026); any it quotes again is held here.
     const codes = Array.from(page().querySelectorAll('main code'));
-    expect(codes.length, 'the top figure still quotes the searched address').toBeGreaterThan(0);
     for (const code of codes) {
       const place = code.closest('figcaption') ? 'figure caption' : 'body text';
       for (const token of text(code).split(' ')) {
@@ -519,24 +549,23 @@ describe('the pictures on the Redact page', () => {
   /*
    * A capture of a panel is cut inside the panel's own edge (DESIGN.md,
    * "Pictures"), so the site's hairline frame is its only edge (CLAUDE.md,
-   * "Screenshot corners"). Read in the PNG the page draws (the `img` fallback, at
-   * the capture's full pixel size): no off-white pixel in its outer 3 rows and
+   * "Screenshot corners"). Read in the capture's PNG, at its full pixel size: no
+   * off-white pixel in its outer 3 rows and
    * columns, where a panel's border, rounded corner or shadow would show, and no
    * run of one off-white colour 40 px or longer along a row or down a column, a
-   * panel's straight border inside it (the glyph strokes of these two cuts reach
+   * panel's straight border inside it (the glyph strokes of this cut reach
    * 20 px). The file it is drawn from is recorded in the manifest with its size.
+   * The saved message's cut left with the step pictures (steps are text only),
+   * and the find bar's left the page's top on 16 December 2026: its cut is kept
+   * in the captures folder, and read there, so it is ready if it is shown again.
    */
-  it('draws the find bar and the saved message cut inside their own edge, so the frame is their only edge', () => {
-    const doc = page();
-    const pictures: [string, Element | null | undefined][] = [
-      ['the find bar (top figure)', block(doc, 'top').querySelector('figure.screenshot img')],
-      ['the saved message (step 3)', block(doc, 'steps').querySelectorAll('[data-part="step"]')[2]?.querySelector('.step-picture img')],
+  it('keeps the find bar cut inside its own edge, so the frame would be its only edge', () => {
+    const pictures: [string, string][] = [
+      ['the find bar', 'src/assets/captures/redact/reference-search-no-matches.png'],
     ];
     const entry = manifestEntry();
-    for (const [name, image] of pictures) {
-      const src = image?.getAttribute('src') ?? '';
-      expect(src, `${name} is drawn from a PNG on this site`).toMatch(/^\/_astro\/[^/]+\.png$/);
-      const raster = readPng(join(DIST, src));
+    for (const [name, src] of pictures) {
+      const raster = readPng(join(ROOT, src));
       expect(offEdges(raster), `${name} (${src}): off-white pixels in its outer 3 rows and columns, a panel's border, corner or shadow`).toEqual(
         { top: 0, bottom: 0, left: 0, right: 0 },
       );
@@ -548,6 +577,21 @@ describe('the pictures on the Redact page', () => {
       expect(entry, `the manifest's redact entry records ${file}`).toContain(`\`${file}\``);
       expect(entry, `and its size, ${raster.width} x ${raster.height}`).toContain(`\`${file}\` | ${raster.width} x ${raster.height} |`);
     }
+  });
+});
+
+describe('the steps on the Redact page', () => {
+  it('are text only: no step has a picture, and each keeps its number, heading and text', () => {
+    const items = Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'));
+    expect(items.length).toBe(4);
+    items.forEach((item, index) => {
+      expect(item.querySelector('img, picture, figure'), `step ${index + 1} has no picture`).toBeNull();
+      expect(text(item.querySelector('.step-number')), `step ${index + 1}: its number`).toBe(String(index + 1));
+      expect(text(item.querySelector('h3')), `step ${index + 1}: its heading, with the number for screen readers`).toMatch(
+        new RegExp(`^Step ${index + 1}: \\S`),
+      );
+      expect(text(item.querySelector('[data-part="step-body"]')), `step ${index + 1}: its text`).not.toBe('');
+    });
   });
 });
 

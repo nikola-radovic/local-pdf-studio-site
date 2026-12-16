@@ -139,11 +139,16 @@ a:hover {
   text-transform: uppercase;
 }
 
+/* A step's number (`Step`): in a grey circle, the icon tile's size, as "In short" draws its numbers. */
 .step-number {
-  color: var(--step-number);
-  font-family: var(--font-serif);
-  font-size: var(--text-step);
-  font-weight: var(--weight-serif);
+  display: grid;
+  place-items: center;
+  width: var(--icon-tile);
+  height: var(--icon-tile);
+  border-radius: 50%;
+  background: var(--desk);
+  color: var(--ink);
+  font-weight: var(--weight-bold);
   line-height: 1;
 }
 
@@ -166,24 +171,349 @@ a:hover {
   column-gap: var(--gutter);
 }
 
-/* Sections are separated by space and a hairline, never a coloured band. */
+/*
+ * Sections are separated by space and a hairline. Two sections stand on the ink
+ * colour instead (`.section-ink`): their painted edge is the section's edge,
+ * and the section after one takes no hairline.
+ */
 .section {
   padding-block: var(--section-space);
   border-top: var(--hairline);
 }
 
 /*
- * The page's two sides from 60em: a rail of 4 of the 12 columns for headings,
- * and a content side of 8 for text and pictures. Every section's heading takes
- * the rail, and its text, lists and pictures start on one line, at column 5:
- * the top's figure and its caption, the steps (their numbers hang into the rail), the
- * lists and the footer's second column. Below 60em everything stacks in one
- * column.
+ * An ink section: drawn with dark mode's own values, by name, so every part
+ * inside it (cards, icon tiles, links, captions) takes them without a rule of
+ * its own. The install button keeps its fill. In dark mode it stands on the
+ * dark desk, one step lighter than the page, and its icon tiles on the page's
+ * colour.
  */
+.section-ink {
+  --paper: var(--dark-paper);
+  --desk: var(--dark-desk);
+  --ink: var(--dark-ink);
+  --ink-soft: var(--dark-ink-soft);
+  --rule: var(--dark-rule);
+  --rule-strong: var(--dark-rule-strong);
+  --link: var(--dark-link);
+  --button-quiet-hover: var(--dark-button-quiet-hover);
+  border-top: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .section-ink {
+    --paper: var(--dark-desk);
+    --desk: var(--dark-paper);
+  }
+}
+
+.section-ink + .section,
+main:has(> .section-ink:last-child) + .site-footer {
+  border-top: 0;
+}
+
+/*
+ * The section pattern: the heading at the page's left edge, then the section's
+ * content under it across the whole container (`.cols-*`). A section that
+ * opens with prose sets it beside the heading, at 18 px, in one `.reading`
+ * block. Below 60em the head stacks: heading, then prose. From 60em the heading
+ * takes 4 of the 12 columns and the prose starts at column 5; from 75em, where
+ * the container stops growing, the heading takes 6 and the prose starts at
+ * column 7, the line a two-column grid's second column starts on. The heading's
+ * first line is level with the prose's first line.
+ */
+.section-head {
+  display: grid;
+  gap: 1.25rem var(--gutter);
+  align-items: baseline;
+}
+
+/* :not() lifts this over the .cols and .checks margin resets. */
+.section-head + :not(.section-head) {
+  margin-top: 2rem;
+}
+
+@media (min-width: 48em) {
+  .section-head + :not(.section-head) {
+    margin-top: 3rem;
+  }
+}
+
+@media (min-width: 60em) {
+  .section-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .section-head > h2 {
+    grid-column: 1 / span 4;
+    margin-right: var(--gutter);
+  }
+
+  .section-head > h2:only-child {
+    grid-column: 1 / span 8;
+    margin-right: 0;
+  }
+
+  .section-head > :not(h2) {
+    grid-column: 5 / -1;
+  }
+}
+
+@media (min-width: 75em) {
+  .section-head > h2 {
+    grid-column: 1 / span 6;
+  }
+
+  .section-head > :not(h2) {
+    grid-column: 7 / -1;
+  }
+}
+
+/*
+ * A stacked head (the home page's "Why it stays on your computer"): the
+ * heading on a row of its own and the prose under it, at every width, both on
+ * the page's left edge.
+ */
+@media (min-width: 60em) {
+  .section-head.section-head-stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-head.section-head-stacked > * {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+}
+
+/* Prose beside its heading: 18 px, held to 60 to 70 characters a line. */
+.reading {
+  display: grid;
+  gap: 1rem;
+  max-width: var(--measure-reading);
+  font-size: var(--text-reading);
+  line-height: var(--leading-reading);
+}
+
+/*
+ * A code name in such prose stays on one line unless it carries its own break
+ * points (`<wbr>`, src/lib/policy.ts). Only About's quoted policy paragraph has
+ * any: `script-src 'self'`, 17 characters, broke at its space at 320 px at the
+ * 20 px root.
+ */
+.reading code:not(:has(wbr)) {
+  white-space: nowrap;
+}
+
+/*
+ * Columns across the container. Text in a card or a narrow column is 16 px,
+ * held to 35 to 50 characters a line (`.narrow-text`): its grids go to two
+ * columns from 48em and to their own count (3 or 4) from 75em. Body text at
+ * 17 px needs 60 to 70 characters, so its grid (`.cols-wide`) goes to two
+ * columns only from 75em, where each column holds the 480 px text column.
+ */
+.cols {
+  display: grid;
+  gap: var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48em) {
+  .cols-3,
+  .cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75em) {
+  .cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cols-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(2 * var(--gutter));
+  }
+}
+
+/* The three checks (`Check`): cards a gutter apart, two to a row from 75em, a wide one across the row. */
+.checks {
+  display: grid;
+  gap: var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 75em) {
+  .checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.narrow-text {
+  max-width: var(--measure-narrow);
+  font-size: var(--text-narrow);
+  line-height: var(--leading-narrow);
+}
+
+/*
+ * Two kinds of card and no third. A card that states something has a hairline
+ * outline and 12 px corners. A card that is a link is filled with the desk
+ * colour, with 16 px corners and no border, and the whole card is the link:
+ * its `.card-target` link stretches over it, above anything positioned inside.
+ * Inside an ink section every card is outlined. Hover and focus change a
+ * colour; nothing moves.
+ */
+.card {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+}
+
+.card-link {
+  border: 0;
+  border-radius: var(--radius-card-link);
+  background: var(--desk);
+}
+
+/* On ink a link card is outlined too, its icon tile on the desk colour, as a stating card's is. */
+.section-ink .card-link {
+  border: 1px solid var(--rule);
+  background: transparent;
+}
+
+.section-ink .card-link .icon-tile {
+  background: var(--desk);
+}
+
+.card-target {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color var(--transition-colour);
+}
+
+.card-target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.card-link:hover .card-target,
+.card-target:focus-visible {
+  color: var(--link);
+}
+
+/* The focus ring goes round the whole card, which is the link's target. */
+@supports selector(:has(*)) {
+  .card-target:focus-visible {
+    outline: none;
+  }
+
+  .card-link:has(.card-target:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* An icon in its tile: on the desk colour, or on the page's colour inside a filled card. */
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-tile);
+  height: var(--icon-tile);
+  border-radius: var(--radius-ui);
+  background: var(--desk);
+  color: var(--ink);
+}
+
+.card-link .icon-tile {
+  background: var(--paper);
+}
+
+/*
+ * A stating card's parts (`Check`, `InfoCard`): the icon's row, with the arrow
+ * at its right when the card is a link; the text, 16 px in soft ink with the
+ * phrase that matters in full ink (`.key`), so the card reads at a glance;
+ * and on a card that is a link, the link's name at its foot (`CardSource`).
+ * The text's row takes the card's spare height, so the names of cards in one
+ * row line up.
+ */
+.info-card,
+.check {
+  gap: 0.5rem;
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.card-arrow {
+  color: var(--ink-soft);
+  transition: color var(--transition-colour);
+}
+
+.card-link:hover .card-arrow,
+.card-link:focus-within .card-arrow {
+  color: var(--link);
+}
+
+/*
+ * A card's text takes the card's whole width (the owner, 15 December 2026),
+ * not the 35 to 50 character narrow measure: DESIGN.md records the exception.
+ */
+.card-text {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  color: var(--ink-soft);
+  font-size: var(--text-narrow);
+  line-height: var(--leading-narrow);
+}
+
+.key {
+  color: var(--ink);
+  font-weight: inherit;
+}
+
+.card-link:has(> .card-source) {
+  grid-template-rows: auto auto 1fr auto;
+}
+
+/* The link's name at the foot takes the card's width too, as its text does. */
+.card-source {
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+svg.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
 
 /*
  * The top of a page: the headline across the page, then lead and button in the
- * rail beside the figure on the content side. A page without a figure keeps its
+ * first 4 of the 12 columns from 60em, beside the figure in the other 8. A page without a figure keeps its
  * lead under the headline, at the text column's width. On phones the order is
  * headline, lead, button, figure. The figure side may hold more than one
  * figure: they stack.
@@ -251,6 +581,8 @@ a:hover {
  * content. From 60em the heading takes the rail and the content the other 8
  * columns, the heading's first line level with the content's first line. The
  * heading keeps 2 gutters clear on its right, where a step's number hangs.
+ * No page uses it now: every section takes the section pattern
+ * (`.section-head`). Kept until the owner decides on it.
  */
 .block {
   display: grid;
@@ -289,21 +621,185 @@ a:hover {
   }
 }
 
-/* Paragraphs of running text in a block. */
+/* Paragraphs of running text in a block. No page uses it now (`.reading` took its place); kept until the owner decides on it. */
 .prose {
   display: grid;
   gap: 1rem;
 }
 
-/* An ordered list of numbered steps (`Step`). */
+/* An ordered list of numbered steps (`Step`): each step's own space below it holds the line to the next. */
 .steps {
   display: grid;
-  gap: 3rem;
   padding: 0;
   list-style: none;
 }
 
-/* Only figure bands use the desk colour. */
+.crumbs {
+  padding-top: 1.5rem;
+}
+
+/*
+ * The job page's own layout (JobPageLayout). It lives here, not in the
+ * layout's own style block, so the job page's component styles stay under
+ * the 4 KB that Astro writes into the page instead of a second stylesheet
+ * file, which added 150 to 151 ms to Lighthouse's largest paint on five job
+ * pages (902 to 1,053 ms on Redact; 15 December).
+ *
+ * The steps under their heading, as the screenshot the owner chose on 16
+ * December 2026: the heading on a row of its own at the page's left edge, the
+ * steps under it at the container's whole width, their circles on that edge,
+ * and the install button on the steps' text line.
+ */
+.steps-under {
+  display: grid;
+  gap: 2rem;
+}
+
+.steps-side {
+  display: grid;
+  gap: 3rem;
+  justify-items: start;
+}
+
+/* From 48em the install button starts on the steps' text line; below, it keeps the full width, so its label stays on one line at 320 px. */
+@media (min-width: 48em) {
+  .steps-under {
+    row-gap: 3rem;
+  }
+
+  .steps-side > :not(.steps) {
+    margin-left: calc(var(--icon-tile) + 1.25rem);
+  }
+}
+
+/*
+ * What you get: one card a fact (`InfoCard`), in the three-column grid
+ * (`.cols-3`). Four facts go two to a row from 75em, not four across.
+ */
+@media (min-width: 75em) {
+  .facts:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*
+ * Limits: one ruled row a limit, not a card (the owner's choice of 16
+ * December 2026), drawn from `InfoCard`'s parts: a hairline above each row,
+ * none under the last, as the questions have. The icon at the left, the title
+ * beside it and the text under the title; from 60em the text moves to the
+ * right of the title and starts on column 5, the line every section's text
+ * starts on. A limit that links to another job page is a row that is the
+ * link, its page's name in the link colour.
+ */
+.limits {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limits > .info-card {
+  grid-template-columns: var(--icon-tile) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  padding: 1.5rem 0;
+  border: 0;
+  border-top: var(--hairline);
+  border-radius: 0;
+  background: none;
+}
+
+.limits > .info-card:last-child {
+  padding-bottom: 0;
+}
+
+/* A linked limit takes no foot row of its own: a link card's (`.card-link:has(> .card-source)`) would add an empty row and its gap. */
+.limits > .info-card.card-link {
+  grid-template-rows: none;
+}
+
+/* The icon in the first row only, and each other part placed in the second column, so no row stands empty. */
+.limits .card-top {
+  margin-bottom: 0;
+}
+
+.limits h3,
+.limits .card-text,
+.limits .card-source {
+  grid-column: 2;
+}
+
+.limits .card-arrow {
+  display: none;
+}
+
+.limits .card-link .icon-tile {
+  background: var(--desk);
+}
+
+/* The title's first line level with the icon's middle. */
+.limits h3 {
+  padding-top: 0.45rem;
+}
+
+.limits .card-source {
+  margin-top: 0;
+}
+
+.limits .card-target {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.limits .card-link:hover .card-target {
+  text-decoration-thickness: 2px;
+}
+
+@media (min-width: 60em) {
+  /* The icon, a gutter, the title, a gutter: four of the 12 columns, so the text starts on column 5. */
+  .limits > .info-card {
+    grid-template-columns:
+      var(--icon-tile)
+      calc((100% - 11 * var(--gutter)) / 3 + 2 * var(--gutter) - var(--icon-tile))
+      minmax(0, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .limits .card-text,
+  .limits .card-source {
+    grid-column: 3;
+  }
+
+  .limits .card-text {
+    grid-row: 1;
+    padding-top: 0.45rem;
+  }
+}
+
+/*
+ * Questions run in two ruled columns from 75em, read down the first, then
+ * the second, each at the text column's width: a hairline above each.
+ */
+.questions > .question {
+  padding-top: 1.5rem;
+  border-top: var(--hairline);
+  break-inside: avoid;
+}
+
+/* A margin, as under a limit (LimitsList): it falls away at the column break. */
+.questions > .question:not(:last-child) {
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 75em) {
+  .questions {
+    columns: 2;
+    column-gap: calc(2 * var(--gutter));
+  }
+}
+
+/* A band of the desk colour behind a figure. No page uses one now; cards that are links use the colour. */
 .band {
   background: var(--desk);
 }
@@ -348,8 +844,10 @@ a:hover {
 }
 
 /*
- * The quiet button: a hairline frame and ink label, for a store link that sits
- * near a full button (the header's). Hover fills it as a full button.
+ * The quiet button: a hairline frame and ink label, for a link that sits near a
+ * full button. Hover fills it with the extension's secondary hover grey (dark
+ * mode and ink sections: its dark one). A section's link to another page of
+ * this site uses it (`.section-more`); store buttons are filled.
  */
 .button-quiet {
   border: 1px solid var(--rule-strong);
@@ -359,7 +857,20 @@ a:hover {
 
 .button-quiet:hover,
 .button-quiet:focus-visible {
-  border-color: var(--button-fill);
+  background: var(--button-quiet-hover);
+  color: var(--ink);
+}
+
+/*
+ * A section's one link to another page of this site, as a button under its
+ * text (home's and About's Who makes it, About's policy sections): outlined
+ * (the quiet button), so an ink band's coral button stays the one filled
+ * button near it. Its label is 17 px, as the store buttons' is; with the text
+ * column's 1rem gap it sits 1.5rem under the text.
+ */
+.section-more {
+  margin-top: 0.5rem;
+  font-size: var(--text-body);
 }
 
 /* Hidden on screen, still read by screen readers. */

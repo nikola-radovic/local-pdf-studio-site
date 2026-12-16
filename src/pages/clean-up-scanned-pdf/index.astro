@@ -5,16 +5,16 @@
  * 1.6.1, its "Recognize text (OCR)" entry) or to the clean-scan entry of
  * src/assets/captures/MANIFEST.md, and every figure to the manifest. No other
  * product is named. "OCR" appears once, in the lead, after its plain words.
+ *
+ * The top is the full-page notice before and after the run ("The full-page
+ * notice" in the manifest), the coral arrow between them as the mark, and the
+ * three places Find in document found `boiler` highlighted on the after page.
  */
-import afterSheet from '../../assets/captures/clean-scan/after-sheet.jpg';
-import beforeSheet from '../../assets/captures/clean-scan/before-sheet.jpg';
-import cleanUpTicksPhone from '../../assets/captures/clean-scan/clean-up-ticks-phone.png';
-import cleanUpTicks from '../../assets/captures/clean-scan/clean-up-ticks.png';
-import resultCleaned from '../../assets/captures/clean-scan/result-cleaned.png';
-import searchHitPhone from '../../assets/captures/clean-scan/search-hit-phone.png';
-import searchHit from '../../assets/captures/clean-scan/search-hit.png';
+import afterSheet from '../../assets/captures/clean-scan/full-after-sheet.jpg';
+import beforeSheet from '../../assets/captures/clean-scan/full-before-sheet.jpg';
 import BeforeAfter from '../../components/BeforeAfter.astro';
 import Control from '../../components/Control.astro';
+import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
 import ProductName from '../../components/ProductName.astro';
@@ -29,11 +29,22 @@ const page = getPage('clean-scan');
 const NBSP = String.fromCharCode(160);
 
 /**
- * The bracket runs down the notice's text, from its letterhead to its signature
- * (ink at y 172 to 973 of 1584 px); the label falls in the blank page below.
- * "Cleaned" is the extension's own word ("Cleaned 1 scanned page").
+ * The three places Find in document found `boiler` on the saved page, in px of
+ * the 1224 x 1584 sheet (MANIFEST.md). Each wash spans its word from the
+ * middle of the gap before it to the middle of the gap after it (the heading's
+ * "Boiler" starts its line), and 3 px above and below the viewer's own hit box.
  */
-const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
+const SHEET = { width: 1224, height: 1584 };
+const BOILER_HITS = [
+  { left: 142, right: 216, top: 441, bottom: 468 },
+  { left: 352, right: 417, top: 937, bottom: 964 },
+  { left: 596, right: 662, top: 1128, bottom: 1155 },
+].map((hit) => ({
+  x: hit.left / SHEET.width,
+  y: hit.top / SHEET.height,
+  width: (hit.right - hit.left) / SHEET.width,
+  height: (hit.bottom - hit.top) / SHEET.height,
+}));
 ---
 
 <JobPageLayout
@@ -50,15 +61,16 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
       eager
       before={{
         src: beforeSheet,
-        alt: `A one-page notice from Harbor Lane Property Co. to the residents of Building B about a boiler service, scanned on grey paper turned 2${NBSP}degrees, with a shadow along its left edge.`,
+        alt: `A full-page notice from Harbor Lane Property Co. to the residents of Building B about a boiler service, scanned on grey paper turned 2${NBSP}degrees, with a shadow along its left edge.`,
       }}
       after={{
         src: afterSheet,
-        alt: 'The same notice after Recognize text with Straighten and Whiten paper ticked: level, on white paper, with a faint grey band left along its left edge.',
+        alt: 'The same notice after Recognize text with Straighten and Whiten paper ticked: level, on white paper, with a faint grey band left along its left edge. The word boiler is highlighted where a search found it: in the heading, in the middle of the page and near its foot.',
+        highlights: BOILER_HITS,
       }}
-      mark={CLEANED_MARK}
+      arrow="Cleaned and searchable"
     >
-      A scanned notice on grey paper, turned 2&nbsp;degrees, before and after <Control>Recognize text</Control> with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked. Its 136&nbsp;words can now be searched and copied.
+      A scanned notice on grey paper, turned 2&nbsp;degrees, before and after <Control>Recognize text</Control> with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked. Its 237&nbsp;words can now be searched and copied: the highlights are where <Control>Find in document</Control> found <code translate="no">boiler</code>.
     </BeforeAfter>
   </Fragment>
 
@@ -79,63 +91,60 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
     <Step number={2} heading="In Document tools, choose Recognize text.">
       <p>The dialog counts the pages with no text, the ones it will read: for the notice, “1&nbsp;page has no text and will be recognized.” Then pick the language the page is written in.</p>
     </Step>
-    <Step
-      number={3}
-      heading="Tick **Straighten**, Whiten paper or **Greyscale**."
-      screenshot={{
-        src: cleanUpTicks,
-        alt: 'The Clean up row of the dialog: Straighten and Whiten paper ticked, Greyscale not. Under them: Ticked, a plain colour or grey scan is redrawn as one cleaned picture; a page with notes or marks is not straightened. Restore original undoes it.',
-        phone: {
-          src: cleanUpTicksPhone,
-          alt: 'The Clean up row of the dialog: Straighten and Whiten paper ticked, Greyscale not.',
-        },
-      }}
-    >
+    <Step number={3} heading="Tick **Straighten**, Whiten paper or **Greyscale**.">
       <p>In the dialog’s <Control>Clean up</Control> row, <Control>Straighten</Control> turns a crooked page level, <Control>Whiten paper</Control> turns grey or yellowed paper white, and <Control>Greyscale</Control> takes out the colour. Each box is off until you tick it, and is remembered for the next run.</p>
     </Step>
-    <Step
-      number={4}
-      heading="Click the Recognize text button, and give each page a few seconds."
-      screenshot={{
-        src: resultCleaned,
-        alt: `The dialog after the run: Recognized text on 1${NBSP}page, 136${NBSP}words. Search, select and copy it now. Save to keep the text layer in the file. Cleaned 1 scanned page.`,
-      }}
-    >
-      <p>The button names how many pages it will read. The notice took about 3&nbsp;seconds, and then the dialog read “Recognized text on 1&nbsp;page · 136&nbsp;words” and “Cleaned 1&nbsp;scanned page”.</p>
+    <Step number={4} heading="Click the Recognize text button, and give each page a few seconds.">
+      <p>The button names how many pages it will read. The notice took about 3&nbsp;seconds, and then the dialog read “Recognized text on 1&nbsp;page · 237&nbsp;words” and “Cleaned 1&nbsp;scanned page”.</p>
     </Step>
-    <Step
-      number={5}
-      heading="Search the cleaned page, then save it."
-      screenshot={{
-        src: searchHit,
-        alt: `The cleaned notice, zoomed in and searched for boiler: the first of three hits, in Boiler service on Thursday 12${NBSP}November, in orange, and the other two in yellow.`,
-        phone: {
-          src: searchHitPhone,
-          alt: 'The top of the cleaned notice, searched for boiler: the hit in Boiler service in orange, and the one in the first line in yellow.',
-        },
-      }}
-    >
+    <Step number={5} heading="Search the cleaned page, then save it.">
       <p><Control>Find in document</Control> searches the new text at once: on the notice, <code translate="no">boiler</code> was found three times. <Control>Save PDF</Control> keeps the cleaned page and its text in the file, and <Control>Restore original</Control> in the dialog undoes the run instead.</p>
     </Step>
   </Fragment>
 
   <Fragment slot="what-you-get">
-    <p>The notice in the pictures above is a one-page scan at 200&nbsp;dots&nbsp;per&nbsp;inch, on grey paper turned 2&nbsp;degrees, with a scanner’s shadow along its left edge. It was run with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked.</p>
-    <p>The page came out level on white paper, and the shadow stayed as a faint grey band along the left edge, now slanted. Text recognition found 136&nbsp;words, the same words in the same order as the notice’s own text.</p>
-    <p>Saved with its new text layer, the file went from 241,781&nbsp;bytes to 184,071&nbsp;bytes. While it saved, the browser tab made no request.</p>
+    <InfoCard icon="image" heading="A grey scan, turned and shadowed.">
+      <p>The notice in the pictures above is a one-page scan at 200&nbsp;dots&nbsp;per&nbsp;inch, on grey paper turned 2&nbsp;degrees, <strong class="key">with a scanner’s shadow along its left edge</strong>. It was run with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked.</p>
+    </InfoCard>
+    <InfoCard icon="sun" heading="The page came out level and white.">
+      <p>The page <strong class="key">came out level on white paper</strong>, and the shadow stayed as a faint grey band along the left edge, now slanted. Text recognition found 237&nbsp;words, the same words in the same order as the notice’s own text.</p>
+    </InfoCard>
+    <InfoCard icon="activity" heading="A smaller file, and no request.">
+      <p>Saved with its new text layer, the file went from 299,511&nbsp;bytes to 257,169&nbsp;bytes. While it saved, <strong class="key">the browser tab made no request</strong>.</p>
+    </InfoCard>
   </Fragment>
 
   <LimitsList slot="limits">
-    <li><Control>Clean up</Control> works on a plain colour or grey scan: one scanned picture that covers at least half the page, with no other picture over it and nothing drawn beside it. The page must show its whole sheet, with no crop saved in the file, and the file must have no layers. Other pages with no text, and scans stored in a way <Control>Clean up</Control> cannot redraw, are still recognized but left as they were; the message after the run counts them.</li>
-    <li>A black-and-white scan, such as a fax, is left as it is: it is never redrawn, so it is not straightened or whitened. Its text is still recognized.</li>
-    <li>A page scanned at under 100&nbsp;dots&nbsp;per&nbsp;inch, across or down the page, is left as it was.</li>
-    <li>A page that carries notes, marks, a crop or form fields is cleaned but not straightened, so the scan does not turn under them. With only <Control>Straighten</Control> ticked, such a page is left as it was.</li>
-    <li><Control>Whiten paper</Control> also lightens a photo on the page. Anything else drawn on a cleaned page, such as a highlight saved into it, becomes part of the cleaned picture.</li>
-    <li><Control>Straighten</Control> turns a page tilted by up to 15&nbsp;degrees. A page tilted by less than 0.1&nbsp;degrees, or with no clear lines of text, is not turned.</li>
-    <li>A page that already has text is skipped: it is not cleaned, and its text is not recognized again.</li>
-    <li>Text is recognized in seven languages: English, Spanish, Portuguese, French, German, Italian and Russian. Languages in other scripts, such as Chinese or Arabic, are not built in.</li>
-    <li>A sideways page reads best turned upright first, and <ProductName /> can rotate pages before you run it.</li>
-    <li>Until you save, the open copy still holds the original scan. <Control>Save PDF</Control> rebuilds the file with the cleaned page in its place.</li>
+    <InfoCard icon="info" heading="It cleans plain scans only.">
+      <p><Control>Clean up</Control> <strong class="key">works on a plain colour or grey scan</strong>: one scanned picture that covers at least half the page, with no other picture over it and nothing drawn beside it. The page must show its whole sheet, with no crop saved in the file, and the file must have no layers. Other pages with no text, and scans stored in a way <Control>Clean up</Control> cannot redraw, are still recognized but left as they were; the message after the run counts them.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Black-and-white scans are not redrawn.">
+      <p>A black-and-white scan, such as a fax, <strong class="key">is left as it is</strong>: it is never redrawn, so it is not straightened or whitened. Its text is still recognized.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Low-resolution scans are left as they were.">
+      <p>A page scanned at under 100&nbsp;dots&nbsp;per&nbsp;inch, across or down the page, <strong class="key">is left as it was</strong>.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Pages with notes are not turned.">
+      <p>A page that carries notes, marks, a crop or form fields <strong class="key">is cleaned but not straightened</strong>, so the scan does not turn under them. With only <Control>Straighten</Control> ticked, such a page is left as it was.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Photos on the page lighten too.">
+      <p><Control>Whiten paper</Control> <strong class="key">also lightens a photo on the page</strong>. Anything else drawn on a cleaned page, such as a highlight saved into it, becomes part of the cleaned picture.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Some tilts are not turned.">
+      <p><Control>Straighten</Control> <strong class="key">turns a page tilted by up to 15&nbsp;degrees</strong>. A page tilted by less than 0.1&nbsp;degrees, or with no clear lines of text, is not turned.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Pages with text are skipped.">
+      <p><strong class="key">A page that already has text is skipped</strong>: it is not cleaned, and its text is not recognized again.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Other scripts are not built in.">
+      <p><strong class="key">Text is recognized in seven languages</strong>: English, Spanish, Portuguese, French, German, Italian and Russian. Languages in other scripts, such as Chinese or Arabic, are not built in.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Turn a sideways page upright first.">
+      <p>A sideways page <strong class="key">reads best turned upright first</strong>, and <ProductName /> can rotate pages before you run it.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="The file changes when you save.">
+      <p>Until you save, <strong class="key">the open copy still holds the original scan</strong>. <Control>Save PDF</Control> rebuilds the file with the cleaned page in its place.</p>
+    </InfoCard>
   </LimitsList>
 
   <Fragment slot="why-not">
@@ -157,7 +166,7 @@ const CLEANED_MARK = { from: 0.1, to: 0.62, label: 'Cleaned' };
       <p>Yes, once the photo is a page of a PDF: a photo on a white page, as <Control>Photos to PDF</Control> makes it, counts as a scan. Only the photo’s own rectangle is cleaned, so its white margins stay, and it is turned within its own frame. Turn a sideways photo upright first (see Limits).</p>
     </Question>
     <Question question="Will the file get smaller?">
-      <p>For the notice above, it got smaller: from 241,781&nbsp;bytes to 184,071&nbsp;bytes, with the text layer and its font added. The cleaned scan is stored in 160,978&nbsp;bytes, where the original took 240,847&nbsp;bytes. Without a <Control>Clean up</Control> tick the scan stays as it was, and the text layer and its font are added to the file.</p>
+      <p>For the notice above, it got smaller: from 299,511&nbsp;bytes to 257,169&nbsp;bytes, with the text layer and its font added. The cleaned scan is stored in 233,051&nbsp;bytes, where the original took 298,566&nbsp;bytes. Without a <Control>Clean up</Control> tick the scan stays as it was, and the text layer and its font are added to the file.</p>
     </Question>
   </Fragment>
 </JobPageLayout>

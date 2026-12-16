@@ -9,17 +9,15 @@
  * said; nothing else is said about either product.
  *
  * The top figure is this page's own: the seed list (scripts/seeds/tenants.csv)
- * as a real table, an arrow, and the filled fields of the three key receipts,
- * cut from their sheets so the values read on a phone.
+ * as a real table across the figure's width, and under it the three key
+ * receipts it filled, drawn in HTML on the same width, one a column: the
+ * form's own words (scripts/seeds/make-key-receipt.ts) down to its last field,
+ * each row's values in its boxes, and each file's name as the run saved it
+ * (MANIFEST.md). A coral arrow leads from the list to each receipt; the
+ * arrows are the figure's mark.
  */
-import filledRow2 from '../../assets/captures/fill-from-excel/filled-fields-row-2.png';
-import filledRow3 from '../../assets/captures/fill-from-excel/filled-fields-row-3.png';
-import filledRow4 from '../../assets/captures/fill-from-excel/filled-fields-row-4.png';
-import matchingFields from '../../assets/captures/fill-from-excel/matching-fields.png';
-import matchingScreen from '../../assets/captures/fill-from-excel/matching-screen.png';
-import saveToFolder from '../../assets/captures/fill-from-excel/save-to-folder.png';
 import Control from '../../components/Control.astro';
-import DocumentSheet from '../../components/DocumentSheet.astro';
+import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
 import ProductName from '../../components/ProductName.astro';
@@ -44,20 +42,27 @@ const READ_ON = '2026-12-09';
 /** The seed list, as the captures filled from it (scripts/seeds/tenants.csv). */
 const COLUMNS = ['Tenant name', 'Apartment', 'Keys issued', 'Date', 'Parking fob'];
 const ROWS = [
-  { row: 2, name: 'Priya Nair', apartment: '2A', keys: '2', fob: 'Yes', sheet: filledRow2 },
-  { row: 3, name: 'Tomas Brandt', apartment: '3C', keys: '3', fob: '', sheet: filledRow3 },
-  { row: 4, name: 'Mei Okafor', apartment: '4B', keys: '2', fob: 'Yes', sheet: filledRow4 },
+  { row: 2, name: 'Priya Nair', apartment: '2A', keys: '2', fob: 'Yes' },
+  { row: 3, name: 'Tomas Brandt', apartment: '3C', keys: '3', fob: '' },
+  { row: 4, name: 'Mei Okafor', apartment: '4B', keys: '2', fob: 'Yes' },
 ];
 const DATE = { iso: '2026-12-01', text: '1 December 2026' };
 
-/**
- * The filled fields of each receipt, cut at x 397 to 597 and y 279 to 703 of
- * its 1224 x 1584 sheet (MANIFEST.md): the four boxes and the check box. The
- * mark runs from the first box's top (y 291) to the check box's foot (y 634).
- */
-const FIELDS_MARK = { from: 0.028, to: 0.837, label: 'Filled' };
-const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
-  `The filled fields of key-receipt row ${entry.row}.pdf: ${entry.name}, ${entry.apartment}, ${entry.keys}, ${DATE.text}, and the parking fob box ${entry.fob === 'Yes' ? 'ticked' : 'not ticked'}.`;
+/** The form's printed words (make-key-receipt.ts): its company line, title, and the labels of its five fields. */
+const FORM = {
+  company: 'HARBOR LANE PROPERTY CO.',
+  title: 'Key receipt',
+  check: 'Parking fob issued',
+};
+const textFields = (entry: (typeof ROWS)[number]): [string, string][] => [
+  ['Tenant name', entry.name],
+  ['Apartment', entry.apartment],
+  ['Keys issued', entry.keys],
+  ['Date', DATE.text],
+];
+const fileName = (entry: (typeof ROWS)[number]): string => `key-receipt row ${entry.row}.pdf`;
+const receiptAlt = (entry: (typeof ROWS)[number]): string =>
+  `${fileName(entry)}, the key receipt filled from row ${entry.row}: ${entry.name}, ${entry.apartment}, ${entry.keys}, ${DATE.text}, and the parking fob box ${entry.fob === 'Yes' ? 'ticked' : 'not ticked'}.`;
 ---
 
 <JobPageLayout
@@ -95,27 +100,49 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
         </tbody>
       </table>
     </div>
-    <svg class="arrow" data-part="arrow" viewBox="0 0 24 40" width="24" height="40" aria-hidden="true" focusable="false">
-      <path d="M12 2v34M4 28l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2"></path>
-    </svg>
-    <div class="filled-forms">
-      {
-        ROWS.map((entry, index) => (
-          <div class="filled-form">
-            <p class="label filled-label">Row {entry.row}</p>
-            <DocumentSheet
-              eager
-              src={entry.sheet}
-              alt={fieldsAlt(entry)}
-              sizes="(min-width: 48em) 9rem, 30vw"
-              mark={index === 0 ? FIELDS_MARK : undefined}
-            />
-          </div>
-        ))
-      }
+    <div class="receipts" role="region" aria-label="The three key receipts" tabindex="0">
+      <ol class="receipt-list" role="list">
+        {
+          ROWS.map((entry) => (
+            <li class="receipt-item">
+              <span class="receipt-arrow" data-part="mark">
+                <svg viewBox="0 0 24 40" width="24" height="40" aria-hidden="true" focusable="false">
+                  <path d="M12 2v34M4 28l8 8 8-8" fill="none" stroke="currentColor" stroke-width="2" />
+                </svg>
+                <span class="visually-hidden">Row {entry.row} filled</span>
+              </span>
+              <div class="receipt" role="img" aria-label={receiptAlt(entry)} data-verbatim translate="no">
+                <span class="receipt-company">{FORM.company}</span>
+                <span class="receipt-title">{FORM.title}</span>
+                <span class="receipt-fields">
+                  {
+                    textFields(entry).map(([label, value]) => (
+                      <>
+                        <span class="receipt-label">{label}</span>
+                        <span class="receipt-box">{value}</span>
+                      </>
+                    ))
+                  }
+                  <span class="receipt-label">{FORM.check}</span>
+                  <span class="receipt-check">
+                    {
+                      entry.fob === 'Yes' && (
+                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                          <path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                        </svg>
+                      )
+                    }
+                  </span>
+                </span>
+              </div>
+              <p class="receipt-name"><code translate="no">{fileName(entry)}</code></p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
     <figcaption class="caption">
-      Three tenants in <code translate="no">tenants.csv</code>, and the fields of the key receipt each row filled. Row 3’s Parking fob cell is blank, so its box stays unticked.
+      Three tenants in <code translate="no">tenants.csv</code>, and the key receipt each row filled, saved as a file of its own. Row 3’s Parking fob cell is blank, so its box stays unticked.
     </figcaption>
   </figure>
 
@@ -143,30 +170,12 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
         On its home screen, choose <Control>Start a job</Control>, then <Control>Fill from a spreadsheet</Control>, and drop or pick one PDF form and one CSV file. Pick <Control>Comma</Control> or <Control>Semicolon</Control> above the fields, whichever separates the list’s cells: the one chosen at first depends on your browser’s language.
       </p>
     </Step>
-    <Step
-      number={3}
-      heading="Match each of the form’s fields to a column."
-      screenshot={{
-        src: matchingScreen,
-        alt: 'The Fill from a spreadsheet dialog: the form key-receipt.pdf with 5 fields, the spreadsheet tenants.csv with 3 rows and 5 columns, the separator Comma, and the five fields, each with the column of the same name chosen. At the foot: Each row is saved as its own PDF; none is replaced, and the button Save to folder.',
-        phone: {
-          src: matchingFields,
-          alt: 'The five fields of the key receipt, each beside the column chosen for it: Tenant name, Apartment, Keys issued, Date and Parking fob. The check box reads Check box: "Yes" ticks it.',
-        },
-      }}
-    >
+    <Step number={3} heading="Match each of the form’s fields to a column.">
       <p>
         A column whose name is exactly the field’s name is chosen for it already. Pick a column for any other field, or leave it at <Control>Not filled</Control> to keep what the form has.
       </p>
     </Step>
-    <Step
-      number={4}
-      heading="Click Save to folder… and pick a folder."
-      screenshot={{
-        src: saveToFolder,
-        alt: 'The buttons Cancel and Save to folder at the foot of the dialog.',
-      }}
-    >
+    <Step number={4} heading="Click Save to folder… and pick a folder.">
       <p>
         Each row is saved there as its own filled PDF, and no file is replaced: a name already taken gets a number, as in <code class="nowrap" translate="no">name (1).pdf</code>. The dialog then lists the saved files, with a note beside any whose row left a field as the form has it.
       </p>
@@ -179,40 +188,62 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
   </Fragment>
 
   <Fragment slot="what-you-get">
-    <p>
-      The key receipt in the pictures has five fields, each named exactly as a column of the list, so every field had its column chosen already (step 3). The run gave three files, <code class="nowrap" translate="no">key-receipt row 2.pdf</code> to <code class="nowrap" translate="no">key-receipt row 4.pdf</code>, each holding its own row’s values.
-    </p>
-    <p>
-      Each filled copy is still a form: four text fields and one check box, as in the blank receipt. The blank form was 3,297&nbsp;bytes, and the copies are 3,902&nbsp;bytes, 3,910&nbsp;bytes and 3,901&nbsp;bytes.
-    </p>
-    <p>
-      Rows 2 and 4 read <code translate="no">Yes</code> under Parking fob, so their boxes are ticked; row 3’s stays unticked, as the pictures show.
-    </p>
+    <InfoCard icon="file-check" heading="Each row gave its own file.">
+      <p>
+        The key receipt in the pictures has five fields, each named exactly as a column of the list, so every field had its column chosen already (step 3). The run gave three files, <code class="nowrap" translate="no">key-receipt row 2.pdf</code> to <code class="nowrap" translate="no">key-receipt row 4.pdf</code>, <strong class="key">each holding its own row’s values</strong>.
+      </p>
+    </InfoCard>
+    <InfoCard icon="text-cursor-input" heading="The fields stay in each copy.">
+      <p>
+        <strong class="key">Each filled copy is still a form</strong>: four text fields and one check box, as in the blank receipt. The blank form was 3,297&nbsp;bytes, and the copies are 3,902&nbsp;bytes, 3,910&nbsp;bytes and 3,901&nbsp;bytes.
+      </p>
+    </InfoCard>
+    <InfoCard icon="circle-check" heading="Check boxes follow the list.">
+      <p>
+        Rows 2 and 4 read <code translate="no">Yes</code> under Parking fob, <strong class="key">so their boxes are ticked</strong>; row 3’s stays unticked, as the pictures show.
+      </p>
+    </InfoCard>
   </Fragment>
 
   <LimitsList slot="limits">
-    <li>
-      It reads a CSV file, not an Excel workbook (<code translate="no">.xlsx</code>), so save the list as CSV first (step 1).
-    </li>
-    <li>
-      A CSV that is not <span class="nowrap">UTF-8</span> is refused, with a message to save it as CSV <span class="nowrap">UTF-8</span>.
-    </li>
-    <li>
-      The first line of the CSV must name the columns. Without that line, the first row is read as the column names, and no copy is made for it.
-    </li>
-    <li>
-      The form must have fields to type in. A form with none, only printed lines and boxes, is not taken: fill it one copy at a time with <Control>Fill and sign</Control> on the home screen.
-    </li>
-    <li>
-      A column is chosen for a field by itself only when its name is exactly the field’s name, with the same capitals and spaces. Pick any other by hand.
-    </li>
-    <li>
-      A check box, a radio button or a list takes a cell only when it reads exactly as the form names the choice, such as <code translate="no">Yes</code> for a check box whose value is Yes. A cell reading <code translate="no">yes</code>, <code translate="no">TRUE</code>, <code translate="no">x</code> or <code translate="no">1</code> leaves that field as the form has it, and the row’s note names the field.
-    </li>
-    <li>
-      Letters outside Western European alphabets, such as Ć, č or Cyrillic, are kept in the field’s value but show as “?” on the page, and the row’s note says so.
-    </li>
-    <li>Only the first 200 columns of the list are offered.</li>
+    <InfoCard icon="info" heading="A workbook is not read.">
+      <p>
+        <strong class="key">It reads a CSV file, not an Excel workbook</strong> (<code translate="no">.xlsx</code>), so save the list as CSV first (step 1).
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Some CSV files are refused.">
+      <p>
+        <strong class="key">A CSV that is not <span class="nowrap">UTF-8</span> is refused</strong>, with a message to save it as CSV <span class="nowrap">UTF-8</span>.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Column names go on the first line.">
+      <p>
+        <strong class="key">The first line of the CSV must name the columns</strong>. Without that line, the first row is read as the column names, and no copy is made for it.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="The form needs fields.">
+      <p>
+        <strong class="key">The form must have fields to type in</strong>. A form with none, only printed lines and boxes, is not taken: fill it one copy at a time with <Control>Fill and sign</Control> on the home screen.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Names must match exactly.">
+      <p>
+        A column is chosen for a field by itself <strong class="key">only when its name is exactly the field’s name</strong>, with the same capitals and spaces. Pick any other by hand.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Choices must match the form.">
+      <p>
+        A check box, a radio button or a list takes a cell <strong class="key">only when it reads exactly as the form names the choice</strong>, such as <code translate="no">Yes</code> for a check box whose value is Yes. A cell reading <code translate="no">yes</code>, <code translate="no">TRUE</code>, <code translate="no">x</code> or <code translate="no">1</code> leaves that field as the form has it, and the row’s note names the field.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Some letters show as question marks.">
+      <p>
+        Letters outside Western European alphabets, such as Ć, č or Cyrillic, are kept in the field’s value but <strong class="key">show as “?” on the page</strong>, and the row’s note says so.
+      </p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Columns are offered up to a limit.">
+      <p><strong class="key">Only the first 200 columns of the list are offered.</strong></p>
+    </InfoCard>
   </LimitsList>
 
   <Fragment slot="why-not">
@@ -255,24 +286,27 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
 
 <style>
   /*
-   * The top figure: the list as a sheet of paper holding a real table, an
-   * arrow, then the filled fields of each receipt, three in a row at every
-   * width (side by side with the table, their values would draw under 12 px).
-   * `min-width: 0` lets the figure narrow inside the top grid; the table then
-   * scrolls inside its own sheet rather than break a word or a date. The sheet
-   * is a named region with a tab stop, so a keyboard can scroll it in every
-   * browser (Safari does not focus a scroll box by itself). Both are named by
-   * `aria-label`: a hidden `<caption>` in a collapsed-border table adds 1 px and
-   * doubles the rule under the header row.
+   * The top figure takes the whole content side, as the home page's does: the
+   * list as a sheet of paper holding a real table across its width, then the
+   * three receipts in three equal columns on the same width, so the table's
+   * edges and the receipts' outer edges line up. Below 48em the receipts sit
+   * in a row that scrolls sideways, one receipt and the edge of the next in
+   * view. Each scroller is a named region with a tab stop, so a keyboard can
+   * scroll it in every browser (Safari does not focus a scroll box by itself).
+   * The table is named by `aria-label`: a hidden `<caption>` in a
+   * collapsed-border table adds 1 px and doubles the rule under the header row.
+   *
+   * A receipt is a picture, so its words are sized to its own width
+   * (container units) as a screenshot's are, with the values never under
+   * 12 px; the box holding the date is sized to hold it at that floor.
    */
   .list-to-forms {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
     min-width: 0;
   }
 
   .list-sheet {
-    justify-self: start;
     max-width: 100%;
     overflow-x: auto;
     background: var(--sheet);
@@ -281,6 +315,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
   }
 
   .list-table {
+    width: 100%;
     border-collapse: collapse;
     color: var(--sheet-ink);
     font-size: 0.75rem;
@@ -302,6 +337,7 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
   }
 
   .list-table .row-number {
+    width: 1%;
     padding-inline: 0.25rem;
     background: color-mix(in srgb, var(--sheet-ink) 6%, var(--sheet));
     color: color-mix(in srgb, var(--sheet-ink) 72%, var(--sheet));
@@ -309,34 +345,115 @@ const fieldsAlt = (entry: (typeof ROWS)[number]): string =>
     text-align: center;
   }
 
-  .arrow {
-    margin-left: 1rem;
-    color: var(--ink-soft);
+  /* Room under the receipts for their shadow, inside the scroller. */
+  .receipts {
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+    scroll-snap-type: x mandatory;
   }
 
-  .filled-forms {
+  .receipt-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 9rem));
+    grid-auto-columns: min(15rem, 80%);
+    grid-auto-flow: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .receipt-item {
+    display: grid;
     gap: 0.5rem;
-  }
-
-  .filled-form {
-    display: grid;
-    gap: 0.375rem;
     align-content: start;
+    container-type: inline-size;
+    scroll-snap-align: start;
   }
 
-  .filled-label {
-    color: var(--ink-soft);
+  /* Positioned, so the arrow's hidden label stays inside the scroller (unpositioned, it widened the page by 292 px at 320 px). */
+  .receipt-arrow {
+    position: relative;
+    justify-self: center;
+    color: var(--coral);
+    line-height: 0;
+  }
+
+  .receipt {
+    display: grid;
+    padding: 6cqi 5cqi 7cqi;
+    border-radius: var(--radius-sheet);
+    background: var(--sheet);
+    box-shadow: var(--shadow-sheet);
+    color: var(--sheet-ink);
+    font-size: max(10px, 4.8cqi);
+    line-height: 1.25;
+  }
+
+  .receipt-company {
+    color: color-mix(in srgb, var(--sheet-ink) 62%, var(--sheet));
+    font-size: max(9px, 3.6cqi);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.04em;
+  }
+
+  .receipt-title {
+    margin: 1.5cqi 0 6cqi;
+    font-size: max(16px, 8cqi);
+    font-weight: var(--weight-bold);
+    line-height: 1.15;
+  }
+
+  .receipt-fields {
+    display: grid;
+    grid-template-columns: 32cqi minmax(0, 1fr);
+    gap: 3cqi;
+    align-items: center;
+  }
+
+  .receipt-box {
+    padding: 1cqi 1.5cqi;
+    border: 1px solid #8f8f8f;
+    font-size: max(12px, 6cqi);
+    white-space: nowrap;
+  }
+
+  .receipt-check {
+    display: grid;
+    width: max(14px, 6.5cqi);
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #8f8f8f;
+  }
+
+  .receipt-check svg {
+    width: 90%;
+    height: 90%;
+  }
+
+  .receipt-name {
+    font-size: var(--text-caption);
+    text-align: center;
+  }
+
+  .receipt-name code {
+    white-space: nowrap;
   }
 
   @media (min-width: 30em) {
     .list-table {
       font-size: 0.875rem;
     }
+  }
 
-    .filled-forms {
-      gap: 1rem;
+  @media (min-width: 48em) {
+    .receipts {
+      overflow-x: visible;
+    }
+
+    .receipt-list {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

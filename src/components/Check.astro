@@ -1,0 +1,93 @@
+---
+/**
+ * One of the three checks a reader can run (the home page's "Why it stays on
+ * your computer" and About's "How to check that nothing is uploaded", drawn
+ * alike): an outlined card that states something, with an icon in its tile
+ * where a number would stand, since the checks are a set, not steps in order.
+ * The heading still starts with "Step N: " for screen readers, as a numbered
+ * step's does (`Step`), so a pointer such as "(step 3)" names what they hear.
+ * Used inside an `<ol>`.
+ *
+ * `wide` takes the whole row from 75em, for a check with a list (About's
+ * permissions): its text keeps the other cards' order, the title, the
+ * sentences under it, then the list, which runs in two columns from 48em and
+ * three from 75em, read down each (the owner, 15 December 2026).
+ *
+ * Its text is a stating card's (`.card-text`): soft ink, the phrase that
+ * matters in full ink (`<strong class="key">`).
+ *
+ * `link` makes the whole card a link to the page its words rest on: an arrow
+ * at the top right, as a job card has, and the link's name at the card's foot
+ * (`CardSource`).
+ */
+import type { IconName } from '../lib/icons.ts';
+import CardSource, { type CardLink } from './CardSource.astro';
+import Icon from './Icon.astro';
+import Words from './Words.astro';
+
+interface CheckProps {
+  number: number;
+  heading: string;
+  icon: IconName;
+  wide?: boolean;
+  link?: CardLink;
+}
+
+const { number, heading, icon, wide = false, link } = Astro.props as CheckProps;
+---
+
+<li class:list={['card', 'check', { 'check-wide': wide, 'card-link': link }]} data-part="step">
+  <div class="card-top">
+    <span class="icon-tile"><Icon name={icon} /></span>
+    {
+      link && (
+        <span class="card-arrow">
+          <Icon name="arrow-right" />
+        </span>
+      )
+    }
+  </div>
+  <h3><span class="visually-hidden">Step {number}: </span><Words text={heading} /></h3>
+  <div class="check-body card-text" data-part="step-body"><slot /></div>
+  {link && <CardSource link={link} />}
+</li>
+
+<style>
+  .check h3 {
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 75em) {
+    .check {
+      padding: 2rem;
+    }
+
+    .check-wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* The quoted list takes the card's whole width, in columns; each item stays whole in its column. */
+  .check-wide :global(.policy) > :global(*) {
+    max-width: none;
+  }
+
+  @media (min-width: 48em) {
+    .check-wide :global(.policy ul) {
+      display: block;
+      columns: 2;
+      column-gap: calc(2 * var(--gutter));
+    }
+
+    .check-wide :global(.policy li) {
+      margin-bottom: 0.75rem;
+      break-inside: avoid;
+    }
+  }
+
+  @media (min-width: 75em) {
+    .check-wide :global(.policy ul) {
+      columns: 3;
+    }
+  }
+</style>

@@ -14,17 +14,48 @@
   --ink-soft: #4a5265; /* secondary text, captions: 7.5 on paper, 6.9 on desk */
   --rule: #e3dfd6; /* hairlines, decoration only */
   --rule-strong: #8a8577; /* borders that carry meaning: 3.5 on paper */
-  --coral: #ff385c; /* marks only (figure bracket, focus ring, logo): 3.4 on paper, never text */
-  --coral-deep: #c8093a; /* button fill under white (5.9) and links (5.7 on paper) */
+  /*
+   * The extension's primary colour, the site's one accent (the owner's choice of
+   * 16 December 2026): links, buttons, step numbers, the figure bracket, the
+   * focus ring. 3.4 on paper and 3.2 on desk, below the 4.5 small text needs.
+   */
+  --coral: #ff385c;
 
   /* Roles */
-  --link: var(--coral-deep);
-  --button-fill: var(--coral-deep);
-  --button-fill-hover: #a3072f; /* 8.0 under white */
+  --link: var(--coral);
+  /*
+   * The extension's own primary button: coral, darker on hover. White on coral
+   * measures 3.5; on the hover colour 4.9. Its edge on an ink section: 5.3.
+   */
+  --button-fill: var(--coral);
+  --button-fill-hover: #e00b41;
   --button-label: #ffffff;
+  --button-quiet-hover: #f2f2f2; /* the extension's secondary hover; ink on it 16.9 */
   --focus-ring: var(--coral);
-  --step-number: var(--coral-deep);
   --sheet-ink: #0b1220; /* text drawn on a sheet stays dark in both modes */
+  /*
+   * The home page's drawn letter and Edit text bar stay light in both modes, as
+   * a sheet does, so they take light values by name. Each is a value above.
+   */
+  --sheet-ink-dim: #8a8577; /* the dimmed paragraphs and the old rent: Rule, strong; 3.7 on sheet, so only inside the drawing, whose text alternative carries its words */
+  --sheet-rule: #e3dfd6; /* the bar's dividers and the dimmed paragraphs' dashed outlines: Rule */
+  --sheet-accent: #ff385c; /* the bar's Edit text label: Coral */
+  --sheet-desk: #f3f1ec; /* the viewer around the drawn sheet: Desk */
+
+  /*
+   * An ink section ("Why it stays on your computer", the last install row) is
+   * drawn with dark mode's own values, by name; the dark-mode block below uses
+   * the same names. In dark mode an ink section takes the dark desk, one step
+   * lighter than the page.
+   */
+  --dark-paper: #0b1220;
+  --dark-desk: #141b2b;
+  --dark-ink: #eef0f4; /* 16.4 on dark paper, 15.1 on dark desk */
+  --dark-ink-soft: #a5adbd; /* 8.3 on dark paper, 7.6 on dark desk */
+  --dark-rule: #283246; /* card outlines on ink: 1.5 and 1.3, decoration only */
+  --dark-rule-strong: #7a8396;
+  --dark-link: #ff385c; /* the extension's dark primary, the same coral: 5.3 on dark paper, 4.9 on dark desk */
+  --dark-button-quiet-hover: #273244; /* the extension's dark secondary hover; dark ink on it 12.0 */
 
   /* Type families */
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -35,8 +66,8 @@
      Fluid sizes run from the 320 px width to the 1440 px width. */
   --text-h1: clamp(2.25rem, 1.8929rem + 1.7857vw, 3.5rem); /* 36 to 56 px */
   --leading-h1: 1.08;
-  --text-h2: clamp(1.625rem, 1.4821rem + 0.7143vw, 2.125rem); /* 26 to 34 px */
-  --leading-h2: 1.15;
+  --text-h2: clamp(1.75rem, 1.5357rem + 1.0714vw, 2.5rem); /* 28 to 40 px */
+  --leading-h2: 1.12;
   --text-h3: 1.1875rem; /* 19 px */
   --leading-h3: 1.3;
   --text-job: 1.5rem; /* 24 px: a job's name in the home page's job row, in the serif */
@@ -45,11 +76,14 @@
   --leading-lead: 1.5;
   --text-body: 1.0625rem; /* 17 px */
   --leading-body: 1.6;
+  --text-reading: 1.125rem; /* 18 px: prose that sits beside its heading */
+  --leading-reading: 1.6;
+  --text-narrow: 1rem; /* 16 px: text in a card or a narrow column */
+  --leading-narrow: 1.55;
   --text-caption: 0.875rem; /* 14 px */
   --leading-caption: 1.45;
   --text-label: 0.8125rem; /* 13 px capitals */
   --tracking-label: 0.08em;
-  --text-step: 2.5rem; /* 40 px */
   --weight-serif: 500;
   --weight-regular: 400;
   --weight-bold: 700;
@@ -59,11 +93,17 @@
   --columns: 12;
   --gutter: 1rem; /* 16 px on phones, 24 px from 48em */
   --measure: 30rem; /* text columns stop at 480 px: 60 to 70 characters of body text */
+  --measure-reading: 32rem; /* 512 px: 60 to 70 characters of 18 px prose */
+  --measure-narrow: 21rem; /* 336 px: 35 to 50 characters of 16 px text in a card or a narrow column */
   --section-space: 4.5rem; /* 72 px on phones, 112 px from 48em */
 
   /* Shape and motion */
   --radius-sheet: 2px;
-  --radius-ui: 8px; /* screenshots and buttons */
+  --radius-ui: 8px; /* screenshots, buttons and icon tiles */
+  --radius-card: 12px; /* a card that states something: a hairline outline */
+  --radius-card-link: 16px; /* a card that is a link: filled with the desk colour, no border */
+  --icon-size: 1.25rem; /* 20 px: an icon, in the text's colour */
+  --icon-tile: 2.5rem; /* 40 px: the square an icon sits in */
   --shadow-sheet: 0 1px 2px rgb(11 18 32 / 0.08), 0 6px 20px rgb(11 18 32 / 0.08); /* the one shadow: sheets only */
   --button-height: 3rem; /* 48 px */
   --button-height-small: 2.5rem; /* 40 px, the header button */
@@ -81,17 +121,16 @@
 /* Dark mode follows the system setting; there is no switch. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0b1220;
-    --desk: #141b2b;
-    --ink: #eef0f4; /* 16.4 on paper */
-    --ink-soft: #a5adbd; /* 8.3 on paper, 7.6 on desk */
-    --rule: #283246; /* hairlines, decoration only */
-    --rule-strong: #7a8396; /* 4.9 on paper, 4.5 on desk */
-    --link: #ff6b86; /* 6.9 on paper */
-    --button-fill: var(--coral);
-    --button-fill-hover: #ff6b86; /* 6.9 under navy */
+    --paper: var(--dark-paper);
+    --desk: var(--dark-desk);
+    --ink: var(--dark-ink); /* 16.4 on paper */
+    --ink-soft: var(--dark-ink-soft); /* 8.3 on paper, 7.6 on desk */
+    --rule: var(--dark-rule); /* hairlines, decoration only */
+    --rule-strong: var(--dark-rule-strong); /* 4.9 on paper, 4.5 on desk */
+    --link: var(--dark-link); /* 5.3 on paper */
+    --button-fill-hover: #ff5475; /* the extension's dark hover: 6.0 under navy */
     --button-label: #0b1220; /* 5.3 on coral */
-    --step-number: #ff6b86; /* deep coral is 3.2 on navy */
+    --button-quiet-hover: var(--dark-button-quiet-hover);
     --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.35);
   }
 }

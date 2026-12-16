@@ -1,0 +1,48 @@
+---
+/**
+ * One icon from Lucide, the set the extension draws its own buttons with
+ * (lucide-react 0.563.0, ISC licence: `icons/LICENSE`), so an icon on this site
+ * is the one the visitor then finds on that tool's button. `icons/icons.json`
+ * holds each drawing as the set's own file has it.
+ *
+ * An inline drawing in the page, in the text's colour, hidden from screen
+ * readers: it stands beside words that carry the meaning, never alone. It goes
+ * on job cards, the three checks, "What else it does", "What it does not do"
+ * and the related links; not on headings, the header, the footer or buttons.
+ * `data-icon` names it, so the tests can tell one job's icon from another's.
+ */
+import type { IconName } from '../lib/icons.ts';
+import icons from './icons/icons.json';
+
+interface IconProps {
+  name: IconName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props as IconProps;
+
+type IconNode = [string, Record<string, string>][];
+const nodes = (icons as unknown as Record<string, IconNode | undefined>)[name];
+if (!nodes) throw new Error(`Icon: no icon named ${name} in icons/icons.json.`);
+
+---
+
+<svg
+  class:list={['icon', className]}
+  data-icon={name}
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  >{nodes.map(([tag, attributes]) => {
+    const Shape = tag;
+    return <Shape {...attributes} />;
+  })}</svg
+>

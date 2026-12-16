@@ -62,22 +62,24 @@ describe('about page: built and named', () => {
 });
 
 describe('about page: who makes it', () => {
-  it('names the maker and links their address, both from the site config', () => {
+  it('names the maker and gives their address as text, both from the site config; the footer links it', () => {
+    // The owner, 15 December 2026: no links in a section's text, as on the home page.
     const section = sectionOf('who-makes-it');
     expect(section, 'a section headed "Who makes it" (#who-makes-it)').not.toBeNull();
     expect(collapse(section?.querySelector('h2')?.textContent)).toBe('Who makes it');
     expect(textOf(section), 'the maker’s name').toContain(site.maker.name);
-    const mail = section?.querySelector(`a[href="mailto:${site.maker.email}"]`);
-    expect(mail, 'a mailto link to the maker’s address').toBeTruthy();
-    expect(collapse(mail?.textContent), 'the link shows the address').toBe(site.maker.email);
+    expect(textOf(section), 'the maker’s address').toContain(site.maker.email);
+    expect(doc.querySelector(`footer a[href="mailto:${site.maker.email}"]`), 'the footer’s mailto link').toBeTruthy();
   });
 
-  it('says, from section 1 of the policy, that the developer receives no data, and links that section', () => {
+  it('says, from section 1 of the policy, that the developer receives no data, with a button to that section', () => {
     const section = sectionOf('who-makes-it');
     const text = textOf(section);
     expect(text).toMatch(/does not collect, receive or have access to/u);
     expect(text).toMatch(/no account system, no login, no usage tracking and no error reporting service/u);
-    expect(section?.querySelector('a[href="/privacy/#collection"]'), 'a link to section 1').toBeTruthy();
+    const links = Array.from(section?.querySelectorAll('a') ?? []);
+    expect(links.map((a) => a.getAttribute('href')), 'one link: the button to section 1').toEqual(['/privacy/#collection']);
+    expect(links[0]?.classList.contains('button'), 'it is a button').toBe(true);
   });
 });
 
@@ -96,18 +98,29 @@ describe('about page: how to check that nothing is uploaded', () => {
   it('says why it works offline and points to what can use the internet', () => {
     const step = steps()[0];
     expect(textOf(step ?? null)).toMatch(/code is on your computer/u);
-    expect(step?.querySelector('a[href="#what-it-contacts"]'), 'a link to "What the extension can contact"').toBeTruthy();
+    expect(step?.querySelector('a.card-target[href="#what-it-contacts"]'), 'the card links "What the extension can contact"').toBeTruthy();
   });
 
-  it('gives the Network panel’s steps, Chrome’s guides with the day they were read, and this site’s own six saves', () => {
+  it('draws each check as the home page’s: one link over the card, its key phrase in ink, no link in the text', () => {
+    for (const [index, step] of steps().entries()) {
+      const links = Array.from(step.querySelectorAll('a'));
+      expect(links.length, `check ${index + 1} has one link`).toBe(1);
+      expect(links[0]?.classList.contains('card-target'), `check ${index + 1}: the link covers the card`).toBe(true);
+      expect(collapse(step.querySelector('strong.key')?.textContent), `check ${index + 1} emphasises one phrase`).not.toBe('');
+    }
+  });
+
+  it('gives the Network panel’s steps, Chrome’s guide with the day it was read, and this site’s own six saves', () => {
     const step = steps()[1] ?? null;
     const text = textOf(step);
     const bold = Array.from(step?.querySelectorAll('strong') ?? []).map((el) => collapse(el.textContent));
     expect(bold, 'the menu entry and the tab, in bold').toEqual(expect.arrayContaining(['Inspect', 'Network']));
-    expect(step?.querySelector('a[href="https://developer.chrome.com/docs/devtools/network"]'), 'Chrome’s Network panel guide').toBeTruthy();
     expect(step?.querySelector('a[href="https://developer.chrome.com/docs/devtools/open"]'), 'Chrome’s guide to opening DevTools').toBeTruthy();
-    expect(step?.querySelector('time[datetime="2026-12-10"]'), 'the day the guides were read').toBeTruthy();
-    expect(text, 'the panel records only while it is open').toMatch(/only[^.]*while it is open/u);
+    expect(step?.querySelector('time[datetime="2026-12-10"]'), 'the day the guide was read').toBeTruthy();
+    expect(
+      text,
+      'no Chrome fact the card’s one guide does not give: "only while it is open" is the Network guide’s, which the card no longer links',
+    ).not.toMatch(/while it is open/u);
     expect(text, 'the six saves of the job pages').toMatch(/six saves/u);
     expect(text, 'five requests in all').toMatch(/five requests/u);
     expect(text, 'none to any other address').toMatch(/None went to any other address/u);
@@ -126,25 +139,41 @@ describe('about page: how to check that nothing is uploaded', () => {
     expect(markup(quote?.innerHTML ?? ''), 'section 6 on About is the same as on /privacy/').toBe(expected);
     expect(textOf(quote)).toMatch(/^None of the Extension[’']s permissions is used to collect or transmit user data\./u);
     expect(quote?.querySelectorAll('[id]').length ?? -1, 'no second copy of a policy anchor').toBe(0);
-    expect(step?.querySelector('a[href="/privacy/#permissions"]'), 'a link to section 6 on the privacy page').toBeTruthy();
+    expect(step?.querySelector('a.card-target[href="/privacy/#permissions"]'), 'the card links section 6 on the privacy page').toBeTruthy();
   });
 });
 
 describe('about page: what the extension can contact', () => {
-  it('quotes the opening paragraph of section 3 word for word, the same markup /privacy/ shows, and links it', () => {
+  it('quotes the opening paragraph of section 3 word for word, in shorter paragraphs with its main points in bold, and links it', () => {
     const section = sectionOf('what-it-contacts');
     expect(collapse(section?.querySelector('h2')?.textContent)).toBe('What the extension can contact');
     const quote = section?.querySelector('[data-verbatim]') ?? null;
     expect(quote, 'the quote sits in an element marked data-verbatim').not.toBeNull();
     const opening = privacy.querySelector('main h2#network')?.nextElementSibling ?? null;
     expect(opening?.tagName, 'section 3 opens with a paragraph on /privacy/').toBe('P');
-    expect(markup(quote?.innerHTML ?? ''), 'section 3’s opening paragraph, as /privacy/ shows it').toBe(
-      markup(opening?.outerHTML ?? ''),
+    // The owner, 15 December 2026: split into paragraphs, the main points emphasised. The words stay the policy's.
+    expect(textOf(quote), 'section 3’s opening paragraph, word for word as /privacy/ shows it').toBe(textOf(opening));
+    const paragraphs = Array.from(quote?.querySelectorAll(':scope > p') ?? []).map((p) => textOf(p));
+    expect(paragraphs.length, 'four paragraphs, each starting on one of its sentences').toBe(4);
+    expect(paragraphs.slice(1).map((p) => p.split(' ').slice(0, 4).join(' '))).toEqual([
+      'Text recognition (OCR) is',
+      'The only network requests',
+      'Translation (Section 3.3) runs',
+    ]);
+    const bold = Array.from(quote?.querySelectorAll('strong') ?? []).map((el) => textOf(el));
+    expect(bold, 'the policy’s own bold, and the main points').toEqual(
+      expect.arrayContaining(['no outbound network connections', 'forbids loading or executing remote code', 'the ones you trigger yourself']),
+    );
+    expect(textOf(section), 'the lead-in says the breaks and the bold are this page’s').toMatch(
+      /splits it into shorter paragraphs and sets its main points in bold/u,
     );
     expect(textOf(quote), 'the policy’s "By default"').toMatch(/^By default the Extension makes no outbound network connections/u);
     expect(quote?.querySelectorAll('[id]').length ?? -1, 'no second copy of a policy anchor').toBe(0);
-    expect(section?.querySelector('a[href="/privacy/#network"]'), 'a link to section 3').toBeTruthy();
-    expect(section?.querySelector('a[href="/privacy/#all-pdfs"]'), 'a link to where the cases start').toBeTruthy();
+    const links = Array.from(section?.querySelectorAll('a') ?? []);
+    expect(links.map((a) => a.getAttribute('href')), 'one link: the button to section 3, which holds 3.1 to 3.5').toEqual([
+      '/privacy/#network',
+    ]);
+    expect(links[0]?.classList.contains('button'), 'it is a button').toBe(true);
   });
 
   it('restates nothing of the policy in its own words: a lead-in and a pointer only', () => {
@@ -152,9 +181,10 @@ describe('about page: what the extension can contact', () => {
     const own = Array.from(section?.querySelectorAll('p, li') ?? [])
       .filter((el) => !el.closest('[data-verbatim]'))
       .map((el) => textOf(el));
-    expect(own, 'the lead-in and the pointer to sections 3.1 to 3.5').toEqual([
-      'Section 3 of the privacy policy opens with this paragraph. Here it is, word for word:',
+    expect(own, 'the lead-in, the pointer to sections 3.1 to 3.5 and the button').toEqual([
+      'Section 3 of the privacy policy opens with the paragraph below, quoted word for word. This page splits it into shorter paragraphs and sets its main points in bold.',
       'Each case it names is described in full in sections 3.1 to 3.5 of the policy.',
+      'Read section 3 of the privacy policy',
     ]);
   });
 });
@@ -169,7 +199,9 @@ describe('about page: could this change?', () => {
     );
     expect(text).toContain('in any material way');
     expect(text).toMatch(/“Last updated”/u);
-    expect(section?.querySelector('a[href="/privacy/#changes"]'), 'a link to section 9').toBeTruthy();
+    const links = Array.from(section?.querySelectorAll('a') ?? []);
+    expect(links.map((a) => a.getAttribute('href')), 'one link: the button to section 9').toEqual(['/privacy/#changes']);
+    expect(links[0]?.classList.contains('button'), 'it is a button').toBe(true);
     expect(section?.querySelector(`time[datetime="${policySource.lastUpdated}"]`), 'the policy’s last updated day').toBeTruthy();
   });
 });
@@ -195,7 +227,9 @@ describe('about page: how a visitor reaches it', () => {
     expect(collapse(footer?.textContent), 'the footer link to the checks').toBe('How to check nothing is uploaded');
     expect(collapse(home.querySelector('footer a[href="/about/"]')?.textContent)).toBe('Who makes it');
     const who = home.querySelector('main [data-block="who-makes-it"] a[href="/about/"]');
-    expect(collapse(who?.textContent), 'the home page’s link').toBe(PAGE.headline);
+    expect(collapse(who?.textContent), 'the home page’s Learn more button (the owner, 15 December 2026)').toBe(
+      'Learn more about who makes it',
+    );
   });
 });
 

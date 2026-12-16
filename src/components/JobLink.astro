@@ -1,0 +1,58 @@
+---
+/**
+ * A small card that is a link to one job page: filled with the desk colour,
+ * the job's icon in its tile (`jobRow.icon`), its name in the serif and an
+ * arrow, the whole card the link (its `.card-target` stretches over it). The
+ * name and the arrow turn to the link colour on hover, and the focus ring goes
+ * round the card. Used inside a `<ul>`: a job page's Related links
+ * (`RelatedPages`) and the not-found page's jobs (`JobList`).
+ */
+import type { PageEntry } from '../config/pages.ts';
+import Icon from './Icon.astro';
+
+interface JobLinkProps {
+  page: PageEntry;
+}
+
+const { page } = Astro.props as JobLinkProps;
+---
+
+<li class="card card-link job-link">
+  {
+    page.jobRow && (
+      <span class="icon-tile">
+        <Icon name={page.jobRow.icon} />
+      </span>
+    )
+  }
+  <a class="card-target job-link-name" href={page.path}>{page.label}</a>
+  <span class="job-link-arrow">
+    <Icon name="arrow-right" />
+  </span>
+</li>
+
+<style>
+  .job-link {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  .job-link-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: var(--weight-serif);
+    line-height: 1.25;
+  }
+
+  .job-link-arrow {
+    color: var(--ink-soft);
+    transition: color var(--transition-colour);
+  }
+
+  .job-link:hover .job-link-arrow,
+  .job-link:focus-within .job-link-arrow {
+    color: var(--link);
+  }
+</style>

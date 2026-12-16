@@ -38,19 +38,6 @@ const QUESTIONS = [
   'Does it change my original?',
 ];
 
-/**
- * A step picture shown on a phone draws its words at 80 % of their size or more
- * at 390 px: 350 px are drawn at the 20 px root, so its 1x width (half its
- * pixels) fits 350 px / 0.8 (CLAUDE.md, "Measure before a page is done").
- */
-const PHONE_PICTURE_MAX_PIXELS = Math.floor((350 / 0.8) * 2);
-/**
- * The top's list cut is held at the default root: 358 px at 390 px draw it at
- * 80 % or more. Its group labels (from x 51) and longest row (to x 920) need 870
- * px of the 2x capture, so 875 px for the 20 px root leaves no margin.
- */
-const TOP_LIST_MAX_PIXELS = Math.floor((358 / 0.8) * 2);
-
 const CAPTURES = join(ROOT, 'src/assets/captures/remove-personal-info');
 /**
  * The cuts made from their own 2x captures (MANIFEST.md, remove-personal-info),
@@ -246,21 +233,12 @@ function steps(doc: Document): Element[] {
   return Array.from(block(doc, 'steps').querySelectorAll('[data-part="step"]'));
 }
 
-/** The `img` drawn from a cut, found by its pixel size (`Picture` writes the file's width and height). */
-function imageOf(scope: Element | null | undefined, crop: { width: number; height: number }): Element | null {
-  return (
-    Array.from(scope?.querySelectorAll('img') ?? []).find(
-      (image) => pixels(image).width === crop.width && pixels(image).height === crop.height,
-    ) ?? null
-  );
-}
-
 describe('the Remove personal information page in the registry', () => {
   it('is live, with its after sheet for the link preview, its home row, the day it went live and a live related job', () => {
     expect(PAGE.status, 'the page goes live in the registry in the same change').toBe('live');
     expect(PAGE.path).toBe('/remove-personal-information-from-pdf/');
     expect(PAGE.previewSheet, 'the link preview and the home row show the clean copy’s page').toBe(
-      'src/assets/captures/remove-personal-info/after-sheet.png',
+      'src/assets/captures/remove-personal-info/full-after-sheet.png',
     );
     expect(existsSync(join(ROOT, PAGE.previewSheet ?? '-'))).toBe(true);
     expect(PAGE.published ?? '', 'the article entry needs the day the page went live').toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -313,54 +291,44 @@ describe('the built Remove personal information page', () => {
     ).toBe(true);
   });
 
-  it('shows the Check before sharing list beside the page it read, then the Author property before and after', () => {
+  it('shows the page it read beside what the file carried, each row left out or kept, with the coral arrow between', () => {
     const top = block(page(), 'top');
-    const figure = top.querySelector('figure');
-    expect(figure?.getAttribute('data-part'), 'one top figure holds the list, the sheet and the properties').toBe(
-      'check-and-clean',
-    );
-    const list = imageOf(figure, CROPS.listHead);
-    expect(list, `the list: ${CROPS.listHead.file}`).not.toBeNull();
-    expect(list?.getAttribute('alt') ?? '', 'described: the text under a box and the properties, ticked').toMatch(
-      /under a box/i,
-    );
+    const figures = Array.from(top.querySelectorAll('figure'));
+    expect(figures.length, 'one top figure').toBe(1);
+    const figure = figures[0];
+    expect(figure?.getAttribute('data-part')).toBe('inside-file');
     const sheets = Array.from(figure?.querySelectorAll('[data-part="sheet"]') ?? []);
     expect(sheets.length, 'one sheet: the proposal as opened').toBe(1);
-    expect(sheets[0]?.querySelector('[data-part="mark"]'), 'no mark on the sheet: nothing on it has changed').toBeNull();
-    const pair = figure?.querySelector('[data-part="properties-pair"]');
-    expect(pair, 'the properties before and after').not.toBeNull();
-    expect(text(pair), 'each picture is labelled').toMatch(/Before.*After/i);
-    // Both cuts are 546 x 178, so the pair's pictures are taken in order, not by size.
-    const [before, after] = Array.from(pair?.querySelectorAll('img') ?? []);
-    expect(pixels(before), `before: ${CROPS.authorBefore.file}`).toEqual({
-      width: CROPS.authorBefore.width,
-      height: CROPS.authorBefore.height,
+    expect(pixels(sheets[0]?.querySelector('img')), 'the whole page (full-before-sheet.png)').toEqual({
+      width: 1224,
+      height: 1584,
     });
-    expect(pixels(after), `after: ${CROPS.authorAfter.file}`).toEqual({
-      width: CROPS.authorAfter.width,
-      height: CROPS.authorAfter.height,
-    });
-    expect(before?.getAttribute('alt') ?? '', `before: ${CROPS.authorBefore.file}, Dana Whitfield`).toContain(
-      'Dana Whitfield',
-    );
-    expect(after?.getAttribute('alt') ?? '', `after: ${CROPS.authorAfter.file}, Not set`).toContain('Not set');
-    const order = [list, sheets[0], before, after];
-    for (let i = 1; i < order.length; i += 1) {
-      expect(
-        Boolean(order[i - 1] && order[i] && (order[i - 1] as Element).compareDocumentPosition(order[i] as Element) & 4),
-        'the list, the sheet, then the properties before and after',
-      ).toBe(true);
+    expect(sheets[0]?.querySelector('[data-part="mark"]'), 'no mark on the sheet: what changed is not on it').toBeNull();
+    const rows = Array.from(figure?.querySelectorAll('.inside-row') ?? []).map((row) => ({
+      what: text(row.querySelector('.inside-name')),
+      value: text(row.querySelector('.inside-value')),
+      state: text(row.querySelector('.inside-state')),
+    }));
+    expect(rows, 'the list’s rows as Check before sharing showed them, and the attached file (manifest)').toEqual([
+      { what: 'Text under a box', value: 'Our cost on this job is $8,750, a margin of 26 percent.', state: 'Left out' },
+      { what: 'Author', value: 'Dana Whitfield', state: 'Left out' },
+      { what: 'Five more properties', value: 'Title, Subject, Keywords, Creator, Created', state: 'Left out' },
+      { what: 'Note by Dana Whitfield', value: 'Take the cost line out before this goes to the client.', state: 'Left out' },
+      { what: 'Attached file', value: 'cost-notes.txt', state: 'Left out' },
+      { what: 'Form field', value: 'approved_by: Jordan Ellis', state: 'Kept' },
+      { what: 'Email address', value: 'dana.whitfield@lindqvist-design.example', state: 'Kept' },
+      { what: 'Phone number', value: '(212) 555-0142', state: 'Kept' },
+    ]);
+    for (const row of Array.from(figure?.querySelectorAll('.inside-row') ?? [])) {
+      expect(text(row), 'the item and its state read apart, not run together').toMatch(/ (?:Left out|Kept)$/);
     }
-    const mark = after?.closest('.shot')?.querySelector('[data-part="mark"]');
-    expect(mark, 'the coral mark sits on the after picture, where the change shows').not.toBeNull();
-    expect(text(mark), 'with its short label').not.toBe('');
-    expect(figure?.querySelectorAll('[data-part="mark"]').length, 'one mark').toBe(1);
+    const marks = Array.from(figure?.querySelectorAll('[data-part="mark"]') ?? []);
+    expect(marks.length, 'one mark: the arrow from the file to the clean copy').toBe(1);
+    expect(marks[0]?.closest('.inside-head'), 'in the list’s head').not.toBeNull();
+    expect(text(marks[0]), 'with its label for screen readers').not.toBe('');
     for (const image of Array.from(figure?.querySelectorAll('img') ?? [])) {
       expect(image.getAttribute('loading'), `${image.getAttribute('alt')}: in the first screen, loaded at once`).toBe('eager');
     }
-    expect(pixels(list).width, `the list cut reads at 390 px: at most ${TOP_LIST_MAX_PIXELS} px wide`).toBeLessThanOrEqual(
-      TOP_LIST_MAX_PIXELS,
-    );
     const caption = text(figure?.querySelector(':scope > figcaption'));
     expect(caption, 'the caption names the control').toContain('Check before sharing');
     expect(caption, 'and what the list counted (manifest)').toMatch(/11 found/);
@@ -422,24 +390,22 @@ describe('the built Remove personal information page', () => {
     expect(tick, 'step 4: the dialog’s own words (manifest)').toContain('Untick anything you want to keep');
     expect(save, 'step 5: Save clean copy').toContain('Save clean copy');
     expect(save, 'a new file, named as the README gives it').toContain('<name>-clean.pdf');
-    const savedAlt = items[4]?.querySelector('img')?.getAttribute('alt') ?? '';
-    expect(savedAlt, 'step 5’s picture names the proposal’s clean copy (manifest)').toContain('garden-proposal-clean.pdf');
+    expect(items[4]?.querySelector('img') ?? null, 'step 5 has no picture: the steps are text only').toBeNull();
     expect(save, 'and the open document stays as it is').toMatch(/open document[^.]*(?:stays as it is|does not change)/i);
     expect(block(page(), 'steps').querySelector('[data-install-button="steps"]'), 'an install button after the steps').not.toBeNull();
   });
 
-  it('shows the ticks and the saved message, each picture readable on a 390 px phone', () => {
-    const [, , , tick, save] = steps(page());
-    expect(imageOf(tick, CROPS.listRows), `step 4: ${CROPS.listRows.file}`).not.toBeNull();
-    expect(imageOf(save, CROPS.saved), `step 5: ${CROPS.saved.file}`).not.toBeNull();
-    const tooWide: string[] = [];
-    for (const item of steps(page())) {
-      const shown = item.querySelector('.step-picture-phone img') ?? item.querySelector('.step-picture img');
-      if (!shown) continue;
-      const { width } = pixels(shown);
-      if (width > PHONE_PICTURE_MAX_PIXELS) tooWide.push(`${shown.getAttribute('alt')}: ${width} px wide`);
-    }
-    expect(tooWide, `each picture shown on a phone is at most ${PHONE_PICTURE_MAX_PIXELS} px wide`).toEqual([]);
+  it('steps are text only: no step has a picture, and each keeps its number, heading and text', () => {
+    const items = Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'));
+    expect(items.length).toBe(5);
+    items.forEach((item, index) => {
+      expect(item.querySelector('img, picture, figure'), `step ${index + 1} has no picture`).toBeNull();
+      expect(text(item.querySelector('.step-number')), `step ${index + 1}: its number`).toBe(String(index + 1));
+      expect(text(item.querySelector('h3')), `step ${index + 1}: its heading, with the number for screen readers`).toMatch(
+        new RegExp(`^Step ${index + 1}: \\S`),
+      );
+      expect(text(item.querySelector('[data-part="step-body"]')), `step ${index + 1}: its text`).not.toBe('');
+    });
   });
 
   it('cuts each picture from its own capture, inside the dialog or toast it shows, and records it in the manifest', () => {
@@ -522,7 +488,7 @@ describe('the built Remove personal information page', () => {
 
   it('gives what you get with figures from the captures manifest only', () => {
     const got = text(block(page(), 'what-you-get'));
-    expect(got, 'the run: from the seed’s size to the clean copy’s').toMatch(/4,136 bytes[^.]*2,125 bytes/);
+    expect(got, 'the run: from the seed’s size to the clean copy’s').toMatch(/5,293 bytes[^.]*2,464 bytes/);
     const figures = got.match(/\d[\d,.]*\d|\d/g) ?? [];
     const entry = manifestEntry();
     expect(figures.filter((figure) => !entry.includes(figure)), 'every figure is read from the manifest').toEqual([]);
@@ -533,14 +499,15 @@ describe('the built Remove personal information page', () => {
     own?.querySelector('[data-block="related"]')?.remove();
     const toRedact = own?.querySelector(`a[href="${REDACT.path}"]`);
     expect(toRedact ?? null, 'this page links Redact in its own text, not only under Related').not.toBeNull();
-    expect(text(toRedact?.closest('p, li')), 'in a sentence saying when Redact is the right one').toMatch(/Redact/);
+    // A limit that points to the other page is a card linked to it (the owner, 15 December 2026): the card's text says when.
+    expect(text(toRedact?.closest('li')?.querySelector('.card-text') ?? toRedact?.closest('p')), 'in a sentence saying when Redact is the right one').toMatch(/Redact/);
     const redactFile = join(DIST, REDACT.path, 'index.html');
     const redact = existsSync(redactFile) ? parseHtml(readFileSync(redactFile, 'utf8')) : null;
     const theirs = redact?.querySelector('main')?.cloneNode(true) as Element | undefined;
     theirs?.querySelector('[data-block="related"]')?.remove();
     const toHere = theirs?.querySelector(`a[href="${PAGE.path}"]`) ?? null;
     expect(toHere, 'the Redact page links this page in its own text, not only under Related').not.toBeNull();
-    expect(text(toHere?.closest('p, li')), 'in a sentence saying when this page is the right one').toMatch(/propert/i);
+    expect(text(toHere?.closest('li')?.querySelector('.card-text') ?? toHere?.closest('p')), 'in a sentence saying when this page is the right one').toMatch(/propert/i);
   });
 
   it('names no other product, never says "free forever", and never calls opening a file uploading', () => {
@@ -636,7 +603,7 @@ describe('the way to the Remove personal information page', () => {
     return existsSync(file) ? parseHtml(readFileSync(file, 'utf8')) : null;
   };
 
-  it('is its row in the home page\'s "Pick your job" list, in registry order, with its sentence and sheet', () => {
+  it('is its card in the home page\'s "Pick your job" list, in registry order, with its sentence and icon', () => {
     const doc = home();
     const rows = Array.from(doc?.querySelectorAll('#jobs li[data-part="job-row"]') ?? []);
     expect(
@@ -647,8 +614,9 @@ describe('the way to the Remove personal information page', () => {
     expect(row, `a row linking ${PAGE.path}`).toBeDefined();
     expect(text(row?.querySelector('a')), "the row's link is the page's label").toBe(PAGE.label);
     expect(text(row), 'the row says what the job gives').toContain(plainText(PAGE.jobRow?.result ?? '(no row sentence)'));
-    expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows the clean copy’s page, described').toBe(
-      PAGE.jobRow?.sheetAlt,
+    expect(row?.querySelector('img'), 'a job card shows no sheet picture').toBeNull();
+    expect(row?.querySelector('svg[data-icon]')?.getAttribute('data-icon'), "the card shows this job's icon").toBe(
+      PAGE.jobRow?.icon,
     );
   });
 

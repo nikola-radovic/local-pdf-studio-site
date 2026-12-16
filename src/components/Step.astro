@@ -1,25 +1,25 @@
 ---
 /**
- * A numbered step: the number in the serif, deep coral; one sentence as the
- * heading; one or two sentences below (the default slot); and, when there is
- * one, a cropped screenshot of the control. Used inside an `<ol>`.
+ * A numbered step: the number in a grey circle at the step's left; one
+ * sentence as the heading, level with the circle; one or two sentences below
+ * (the default slot), at the column's whole width; and, when there is one, a
+ * cropped screenshot of the control. Used inside an `<ol>` (`.steps`), where a
+ * line joins each circle to the next (the owner's choice of 16 December 2026).
  *
  * A screen reader hears the number in the heading, as "Step 4: ...", where
  * heading navigation reaches it too, since the pages point back to steps by
  * number; the drawn number is hidden from it, so it is not read twice.
  *
- * From 60em the number hangs into the page's rail, right-aligned against the
- * gutter, so the step's text starts on the content side's line with every
- * other section's text.
+ * On a job page the steps sit under their heading (`JobPageLayout`), the
+ * circles on the page's left edge.
  *
- * The picture sits under the text, on the page, at up to its own size: from
- * 60em the steps fill the page's content side, which is too narrow to hold a
- * picture beside a 60 to 70 character line. Below 48em the picture spans the
- * step's whole width, number column included. A screenshot too wide to
- * draw its control's words at 80 % of their size at 390 px (CLAUDE.md, "Measure
- * before a page is done") brings a tighter `phone` crop of the same capture,
- * shown below 48em in its place; the hidden one loads late, so it is never
- * fetched.
+ * Steps are text only: no job page gives a step a picture now (DECISIONS.md,
+ * 2026-12-15). The `screenshot` option is kept until the owner decides on it:
+ * the picture sits under the text, on the page, at up to its own size, and
+ * below 48em spans the step's whole width, number column included. A
+ * screenshot too wide to draw its control's words at 80 % of their size at
+ * 390 px brings a tighter `phone` crop of the same capture, shown below 48em in
+ * its place; the hidden one loads late, so it is never fetched.
  */
 import type { ImageMetadata } from 'astro';
 import Screenshot from './Screenshot.astro';
@@ -70,16 +70,33 @@ const phone = screenshot?.phone;
 
 <style>
   .step {
+    position: relative;
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-    gap: 1rem var(--gutter);
+    grid-template-columns: var(--icon-tile) minmax(0, 1fr);
+    gap: 1rem 1.25rem;
     align-items: start;
+    padding-bottom: 2.5rem;
   }
 
+  .step:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The line from this step's circle to the next one's, 0.75rem clear of each. */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--icon-tile) + 0.75rem);
+    bottom: 0.75rem;
+    left: calc(var(--icon-tile) / 2);
+    border-left: var(--hairline);
+  }
+
+  /* The heading's first line sits level with the circle's middle. */
   .step-text {
     display: grid;
     gap: 0.5rem;
-    max-width: var(--measure);
+    padding-top: 0.45rem;
   }
 
   .step-body {
@@ -108,16 +125,6 @@ const phone = screenshot?.phone;
 
     .step-picture-phone {
       display: block;
-    }
-  }
-
-  @media (min-width: 60em) {
-    .step {
-      margin-left: calc(-1 * (2.5rem + var(--gutter)));
-    }
-
-    .step-number {
-      text-align: right;
     }
   }
 </style>

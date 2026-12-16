@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tenant reference</title>
+<style>
+  /*
+   * Source of scripts/seeds/reference-letter.pdf (make-reference-letter.ts prints it
+   * with headless Chrome). A full Letter page of text with three personal items,
+   * one near the top, one in the middle and one near the foot. Every name,
+   * address, email address and phone number is invented: the email domains end
+   * in .example and the phone number is in the 555-01xx range kept for fiction.
+   */
+  @page { size: Letter; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #ffffff; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #1f2933;
+    font-size: 11pt;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 8.5in;
+    height: 11in;
+    padding: 0.9in 1in 0.8in;
+    overflow: hidden;
+  }
+  .letterhead {
+    border-bottom: 0.8pt solid #2f5d46;
+    padding-bottom: 8pt;
+    margin-bottom: 20pt;
+  }
+  .brand { font-size: 18pt; font-weight: 700; color: #2f5d46; line-height: 1.15; }
+  .contact { font-size: 10pt; color: #5b6670; margin-top: 3pt; }
+  .date { margin-bottom: 14pt; }
+  .subject { font-weight: 700; margin-bottom: 12pt; }
+  p { margin-bottom: 10pt; }
+  .close { margin-top: 6pt; }
+  .foot {
+    margin-top: auto;
+    padding-top: 8pt;
+    border-top: 0.6pt solid #c9cfd4;
+    font-size: 9.5pt;
+    color: #5b6670;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="letterhead">
+    <div class="brand">Harbor Lane Property Co.</div>
+    <div class="contact">1840 Harbor Lane, Portland, OR 00000</div>
+  </div>
+  <div class="date">12 November 2026</div>
+  <div class="subject">Reference for Jordan Ellis</div>
+  <p>To whom it may concern,</p>
+  <p>Jordan Ellis asked me for this letter, and can be reached at jordan.ellis@mail.example for anything it does not answer. I am happy to confirm that Jordan has rented Apartment 3B at 1840 Harbor Lane since March 2023, first on a twelve-month lease and since then on two renewals.</p>
+  <p>The rent has been paid in full and on time every month of the tenancy. We have never had to send a reminder, and the standing order was moved to a new bank without a single late payment.</p>
+  <p>Our yearly inspections found the apartment clean and in very good order each time. Jordan reported a dripping tap and a loose window catch as soon as they appeared, and gave our maintenance team easy access to fix both.</p>
+  <p>Jordan has been a considerate neighbour. We have had no complaints about noise, parking or the shared laundry room, and Jordan helped organise the building’s spring clean two years running.</p>
+  <p>If you would rather talk than write, Jordan’s phone number is (503) 555-0173, and Jordan has agreed that we share it with you for this reference only.</p>
+  <p>Jordan gave the notice the lease asks for and is leaving on 31 January 2027 to move closer to work. The move-out inspection is booked for that morning, and we expect to return the deposit in full.</p>
+  <p>We would rent to Jordan again without hesitation, and I recommend Jordan to you as a reliable and careful tenant.</p>
+  <p class="close">Yours sincerely,<br><br>Dana Whitfield<br>Property Manager</p>
+  <div class="foot">Questions about this reference: write to Dana Whitfield at dana.whitfield@harborlane.example. Harbor Lane Property Co. keeps a copy for the length of the tenancy.</div>
+</div>
+</body>
+</html>

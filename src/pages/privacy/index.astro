@@ -20,15 +20,23 @@
  * located"), and Umami's script itself, which sends to its `data-host-url`, or
  * else to https://gateway.umami.is/api/send; BaseLayout's tag sets no host URL.
  */
+import OnThisPage from '../../components/OnThisPage.astro';
 import PolicyText from '../../components/PolicyText.astro';
 import Words from '../../components/Words.astro';
 import { site } from '../../config/site.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { counterScript } from '../../lib/counter.ts';
 import { formatDay } from '../../lib/dates.ts';
+import { POLICY_ANCHORS } from '../../lib/policy.ts';
 import { getPage } from '../../lib/registry.ts';
 
 const page = getPage('privacy');
+
+/** "On this page": the policy's numbered sections (its subsections, "2.1" and on, left out), then This website. */
+const sections = [
+  ...POLICY_ANCHORS.filter(({ heading }) => !/^\d+\.\d/u.test(heading)).map(({ id, heading }) => ({ id, label: heading })),
+  { id: 'this-website', label: 'This website' },
+];
 
 const counterOn = counterScript() !== null;
 const [scriptHost, countHost] = site.counter.hosts;
@@ -61,74 +69,137 @@ const SENDING_READ_ON = '2026-12-11';
   <section class="page-top" data-block="top">
     <div class="container top-grid">
       <h1><Words text={page.headline} /></h1>
-      <PolicyText />
     </div>
-  </section>
-
-  <section class="section" data-block="this-website" aria-labelledby="this-website">
-    <div class="container block">
-      <h2 id="this-website">This website</h2>
-      <div class="prose measure">
-        {
-          counterOn ? (
+    <div class="container policy-layout">
+      <OnThisPage items={sections} />
+      <div class="policy-main">
+        <PolicyText />
+        <section class="policy-own" data-block="this-website" aria-labelledby="this-website">
+          <h2 id="this-website">This website</h2>
+          <div class="policy-own-text">
+            {
+              counterOn ? (
+                <p>
+                  This website counts its visits with Umami Cloud, a page counter. Each page loads the counter’s script
+                  from <code class="nowrap" translate="no">{scriptHost}</code>, and the script sends each count to{' '}
+                  <code class="nowrap" translate="no">{countHost}</code> (<a href={site.counter.scriptUrl}>Umami’s script</a>, read on <time
+                    datetime={SENDING_READ_ON}>{formatDay(SENDING_READ_ON)}</time
+                  >).
+                </p>
+              ) : (
+                <p>
+                  This website is set up to count its visits with Umami Cloud, a page counter, but the counter is not
+                  switched on yet: no page of this website loads it. Once it is on, each page loads the counter’s script
+                  from Umami’s servers, and the script sends each count back to them (<a href={UMAMI.configuration}
+                    >Tracker configuration</a
+                  >, read on <time datetime={SENDING_READ_ON}>{formatDay(SENDING_READ_ON)}</time>).
+                </p>
+              )
+            }
             <p>
-              This website counts its visits with Umami Cloud, a page counter. Each page loads the counter’s script
-              from <code class="nowrap" translate="no">{scriptHost}</code>, and the script sends each count to{' '}
-              <code class="nowrap" translate="no">{countHost}</code> (<a href={site.counter.scriptUrl}>Umami’s script</a>, read on <time
-                datetime={SENDING_READ_ON}>{formatDay(SENDING_READ_ON)}</time
+              For each page view, the counter {tense('records', 'will record')} the address of the page, its title and the
+              page you came from. It {tense('also records', 'will also record')} your browser, operating system, kind of
+              device, screen size and language, and an approximate
+              location: country, region and city. Umami’s <a href={UMAMI.metrics}>Metric definitions</a> list each of
+              these; that page and Umami’s other pages linked below were read on <time datetime={UMAMI.readOn}
+                >{formatDay(UMAMI.readOn)}</time
+              >.
+            </p>
+            <p>
+              That list also names speed measurements (Web Vitals), which the counter collects only when a website turns
+              them on (<a href={UMAMI.configuration}>Tracker configuration</a>). This website does not.
+            </p>
+            <p>
+              It {tense('counts', 'will count')} each click on a link or button to the Chrome Web Store, and on “Send to my
+              computer”. With each click, it {tense('records', 'will record')} the page the link or button is on and where
+              on the page it sits (<a
+                href={UMAMI.events}>Track events</a
               >).
             </p>
-          ) : (
             <p>
-              This website is set up to count its visits with Umami Cloud, a page counter, but the counter is not
-              switched on yet: no page of this website loads it. Once it is on, each page loads the counter’s script
-              from Umami’s servers, and the script sends each count back to them (<a href={UMAMI.configuration}
-                >Tracker configuration</a
-              >, read on <time datetime={SENDING_READ_ON}>{formatDay(SENDING_READ_ON)}</time>).
+              The counter sets no cookie (<a href={UMAMI.faq}>Umami’s answers to common questions</a>). To tell visitors
+              apart without one, Umami {tense('makes', 'will make')} an anonymous code from your internet address, the
+              identification string your browser sends and a value that changes every month (<a href={UMAMI.visitors}
+                >Visitor identification</a
+              >).
             </p>
-          )
-        }
-        <p>
-          For each page view, the counter {tense('records', 'will record')} the address of the page, its title and the
-          page you came from. It {tense('also records', 'will also record')} your browser, operating system, kind of
-          device, screen size and language, and an approximate
-          location: country, region and city. Umami’s <a href={UMAMI.metrics}>Metric definitions</a> list each of
-          these; that page and Umami’s other pages linked below were read on <time datetime={UMAMI.readOn}
-            >{formatDay(UMAMI.readOn)}</time
-          >.
-        </p>
-        <p>
-          That list also names speed measurements (Web Vitals), which the counter collects only when a website turns
-          them on (<a href={UMAMI.configuration}>Tracker configuration</a>). This website does not.
-        </p>
-        <p>
-          It {tense('counts', 'will count')} each click on a link or button to the Chrome Web Store, and on “Send to my
-          computer”. With each click, it {tense('records', 'will record')} the page the link or button is on and where
-          on the page it sits (<a
-            href={UMAMI.events}>Track events</a
-          >).
-        </p>
-        <p>
-          The counter sets no cookie (<a href={UMAMI.faq}>Umami’s answers to common questions</a>). To tell visitors
-          apart without one, Umami {tense('makes', 'will make')} an anonymous code from your internet address, the
-          identification string your browser sends and a value that changes every month (<a href={UMAMI.visitors}
-            >Visitor identification</a
-          >).
-        </p>
-        <p>
-          Umami adds that this code is not a guarantee of absolute anonymity. It also says it uses your internet address
-          for that code and for the approximate location, and does not store the address with the counts. The address
-          may still appear in the logs that Umami and its providers keep to run and secure the service.
-        </p>
-        <p>
-          This website’s pages are set in two fonts. The fonts are served from this website, as is every other file its
-          pages load. Apart from the counter, no page asks another website for anything.
-        </p>
-        <p>
-          Nothing on this website changes what the extension does: the policy above holds as written, and the
-          counter {tense('counts', 'will count')} visits to these pages only.
-        </p>
+            <p>
+              Umami adds that this code is not a guarantee of absolute anonymity. It also says it uses your internet address
+              for that code and for the approximate location, and does not store the address with the counts. The address
+              may still appear in the logs that Umami and its providers keep to run and secure the service.
+            </p>
+            <p>
+              This website’s pages are set in two fonts. The fonts are served from this website, as is every other file its
+              pages load. Apart from the counter, no page asks another website for anything.
+            </p>
+            <p>
+              Nothing on this website changes what the extension does: the policy above holds as written, and the
+              counter {tense('counts', 'will count')} visits to these pages only.
+            </p>
+          </div>
+        </section>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /*
+   * The policy and This website in one column under the headline, in the
+   * page's top section, with "On this page" beside it from 60em: the list in
+   * the first 3 of the 12 columns, the text from column 5, the line every
+   * section's text starts on.
+   */
+  .policy-layout {
+    display: grid;
+    margin-top: 2rem;
+  }
+
+  .policy-main {
+    display: grid;
+    min-width: 0;
+  }
+
+  .policy-own {
+    display: grid;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  /* Full width, as the policy above it, by the owner's choice. */
+  .policy-own-text {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* A heading a link lands on stops below the bar that stays at the top on a phone. */
+  .policy-layout :global(:is(h2, h3)[id]) {
+    scroll-margin-top: 6rem;
+  }
+
+  @media (min-width: 48em) {
+    .policy-layout {
+      margin-top: 3rem;
+    }
+  }
+
+  @media (min-width: 60em) {
+    .policy-layout {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      align-items: start;
+    }
+
+    .policy-layout > :global(.on-this-page) {
+      grid-column: 1 / span 3;
+    }
+
+    .policy-main {
+      grid-column: 5 / -1;
+    }
+
+    .policy-layout :global(:is(h2, h3)[id]) {
+      scroll-margin-top: 2rem;
+    }
+  }
+</style>

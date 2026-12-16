@@ -149,7 +149,7 @@ describe('the built spreadsheet page', () => {
     ).toBe(true);
   });
 
-  it('shows the list as a real table of its three rows, an arrow, and the three filled forms', () => {
+  it('shows the list as a real table of its three rows, and under it the three receipts it filled, each with its arrow and file name', () => {
     const figure = block(page(), 'top').querySelector('figure');
     expect(figure, 'the top holds a figure').not.toBeNull();
     const table = figure?.querySelector('table');
@@ -163,16 +163,22 @@ describe('the built spreadsheet page', () => {
       const cells = Array.from(row.querySelectorAll('td')).map((cell) => text(cell));
       expect(cells, `row ${index + 2} holds the list's cells, a blank one included`).toEqual(rows[index]);
     });
-    expect(figure?.querySelector('[data-part="arrow"]'), 'an arrow from the list to the forms').not.toBeNull();
-    const sheets = Array.from(figure?.querySelectorAll('[data-part="sheet"] img') ?? []);
-    expect(sheets.length, 'three filled forms, one per row').toBe(rows.length);
-    sheets.forEach((sheet, index) => {
-      const name = rows[index]?.[0] ?? '(no name)';
-      expect(sheet.getAttribute('alt') ?? '', `form ${index + 1} is described with its row's values`).toContain(name);
+    const items = Array.from(figure?.querySelectorAll('.receipt-list > li') ?? []);
+    expect(items.length, 'three filled receipts, one per row').toBe(rows.length);
+    items.forEach((item, index) => {
+      const row = rows[index] ?? [];
+      const receipt = item.querySelector('[role="img"]');
+      expect(receipt?.getAttribute('aria-label') ?? '', `receipt ${index + 1} is described with its row's name`).toContain(row[0] ?? '(no name)');
+      const boxes = Array.from(receipt?.querySelectorAll('.receipt-box') ?? []).map((box) => text(box));
+      expect(boxes, `receipt ${index + 1}'s boxes hold its row's text cells`).toEqual(row.slice(0, 4));
+      const ticked = receipt?.querySelector('.receipt-check svg') !== null;
+      expect(ticked, `receipt ${index + 1}'s box is ticked only when its Parking fob cell reads Yes`).toBe(row[4] === 'Yes');
+      expect(text(item.querySelector('.receipt-name')), 'each named by its file').toBe(`key-receipt row ${index + 2}.pdf`);
+      const arrow = item.querySelector('[data-part="mark"]');
+      expect(arrow, 'a coral arrow from the list to each receipt').not.toBeNull();
+      expect(text(arrow), 'with a label for the mark').not.toBe('');
     });
-    const mark = figure?.querySelector('[data-part="mark"]');
-    expect(mark, 'a coral bracket marks what changed').not.toBeNull();
-    expect(text(mark), 'with a short label').not.toBe('');
+    expect(figure?.querySelector('img'), 'the receipts are drawn, not pictures').toBeNull();
   });
 
   it('answers "in short" in three to five steps and 60 words at most', () => {
@@ -208,6 +214,19 @@ describe('the built spreadsheet page', () => {
       expect(body).toBeLessThanOrEqual(2);
     });
     expect(steps.querySelector('[data-install-button="steps"]'), 'an install button after the steps').not.toBeNull();
+  });
+
+  it('steps are text only: no step has a picture, and each keeps its number, heading and text', () => {
+    const items = Array.from(block(page(), 'steps').querySelectorAll('[data-part="step"]'));
+    expect(items.length).toBe(5);
+    items.forEach((item, index) => {
+      expect(item.querySelector('img, picture, figure'), `step ${index + 1} has no picture`).toBeNull();
+      expect(text(item.querySelector('.step-number')), `step ${index + 1}: its number`).toBe(String(index + 1));
+      expect(text(item.querySelector('h3')), `step ${index + 1}: its heading, with the number for screen readers`).toMatch(
+        new RegExp(`^Step ${index + 1}: \\S`),
+      );
+      expect(text(item.querySelector('[data-part="step-body"]')), `step ${index + 1}: its text`).not.toBe('');
+    });
   });
 
   it("tells how to save CSV in Excel and in Google Sheets, one line each, linked and dated to the vendor's help", () => {
@@ -353,8 +372,8 @@ describe('the built spreadsheet page', () => {
   });
 
   it('loads the top pictures at once and every other one late, each in AVIF and WebP with a fallback', () => {
+    // The top's receipts are drawn in HTML, so the page may hold no picture file; any it holds follows the rule.
     const images = Array.from(page().querySelectorAll('main img'));
-    expect(images.length).toBeGreaterThan(0);
     const wrong: string[] = [];
     for (const image of images) {
       const name = image.getAttribute('alt') ?? image.getAttribute('src') ?? '(no alt)';
@@ -371,7 +390,7 @@ describe('the built spreadsheet page', () => {
 });
 
 describe('the way to the spreadsheet page', () => {
-  it('is its row in the home page\'s "Pick your job" list, in registry order, with its sentence and sheet', () => {
+  it('is its card in the home page\'s "Pick your job" list, in registry order, with its sentence and icon', () => {
     const home = join(DIST, 'index.html');
     const doc = existsSync(home) ? parseHtml(readFileSync(home, 'utf8')) : null;
     const rows = Array.from(doc?.querySelectorAll('#jobs li[data-part="job-row"]') ?? []);
@@ -382,8 +401,9 @@ describe('the way to the spreadsheet page', () => {
     const row = rows.find((candidate) => candidate.querySelector(`a[href="${PAGE.path}"]`));
     expect(text(row?.querySelector('a')), "the row's link is the page's label").toBe(PAGE.label);
     expect(text(row), 'the row says what the job gives').toContain(plainText(PAGE.jobRow?.result ?? '(no row sentence)'));
-    expect(row?.querySelector('img')?.getAttribute('alt'), 'the row shows the filled receipt, described').toBe(
-      PAGE.jobRow?.sheetAlt,
+    expect(row?.querySelector('img'), 'a job card shows no sheet picture').toBeNull();
+    expect(row?.querySelector('svg[data-icon]')?.getAttribute('data-icon'), "the card shows this job's icon").toBe(
+      PAGE.jobRow?.icon,
     );
   });
 

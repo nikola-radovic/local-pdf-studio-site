@@ -17,16 +17,13 @@
  * the suite's acronym list; the lead spells it out as canada.ca writes it.
  */
 import afterSheet from '../../assets/captures/compress-visa-canada/after-sheet.jpg';
-import beforeSheet from '../../assets/captures/compress-visa-canada/before-sheet.jpg';
-import saveMenuFitUnder from '../../assets/captures/compress-visa-canada/save-menu-fit-under.png';
-import savedToast from '../../assets/captures/compress-visa-canada/saved-toast.png';
-import BeforeAfter from '../../components/BeforeAfter.astro';
 import Control from '../../components/Control.astro';
+import DocumentSheet from '../../components/DocumentSheet.astro';
+import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
 import ProductName from '../../components/ProductName.astro';
 import Question from '../../components/Question.astro';
-import Screenshot from '../../components/Screenshot.astro';
 import Step from '../../components/Step.astro';
 import JobPageLayout from '../../layouts/JobPageLayout.astro';
 import { formatDay } from '../../lib/dates.ts';
@@ -44,8 +41,23 @@ const IRCC_SEVERAL_FILES = 'https://ircc.canada.ca/english/helpcentre/answer.asp
 const IRCC_READ_ON = '2026-12-10';
 const IRCC_CHANGED_ON = '2026-11-30';
 
-/** The bracket runs down the diploma's text, from its heading to its date; the label falls in the blank above the signatures. */
-const SAVED_MARK = { from: 0.1, to: 0.72, label: `1.4${NBSP}MB` };
+/*
+ * The top figure is the saved diploma once (the page looks the same before and
+ * after) beside a size gauge drawn in HTML: the file's size as opened and as
+ * saved, on a scale to 5,000,000 bytes, with the 2 MB line in coral as the
+ * mark. Sizes are bytes from the run (MANIFEST.md); a megabyte is
+ * 1,000,000 bytes, as the extension counts it.
+ */
+const SCALE = 5_000_000;
+const LIMIT = 2_000_000;
+const share = (bytes: number): string => `${((bytes / SCALE) * 100).toFixed(3)}%`;
+const SIZES = [
+  { name: 'as opened', bytes: 4_972_735, saved: false },
+  { name: 'as saved', bytes: 1_496_134, saved: true },
+];
+const TICKS = [0, 1, 2, 3, 4, 5];
+const byteFigure = (bytes: number): string => `${bytes.toLocaleString('en-US')}${NBSP}bytes`;
+const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px), (min-width: 48em) 37vw, calc(100vw - 2rem)';
 ---
 
 <JobPageLayout
@@ -57,23 +69,60 @@ const SAVED_MARK = { from: 0.1, to: 0.72, label: `1.4${NBSP}MB` };
     Fit your PDF under 2&nbsp;MB, the lowest upload limit Immigration, Refugees and Citizenship Canada (IRCC) gives, and see the size before you save.
   </p>
 
-  <Fragment slot="figure">
-    <BeforeAfter
-      eager
-      before={{
-        src: beforeSheet,
-        alt: 'A scanned diploma from the Harbor Lane Institute of Design, awarded to Jordan Ellis, as opened.',
-      }}
-      after={{
-        src: afterSheet,
-        alt: 'The same diploma after Save with Fit under set to 2 MB: the same page, with the name, the gold seal and both signatures.',
-      }}
-      mark={SAVED_MARK}
-    >
-      A scanned diploma before and after Save, with <Control>Fit under</Control> set to 2&nbsp;MB: from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes.
-    </BeforeAfter>
-    <Screenshot eager src={savedToast} alt="The message after Save PDF: Saved scan.pdf, 5 MB to 1.4 MB, under 2 MB." />
-  </Fragment>
+  <figure slot="figure" class="size-figure" data-part="size-figure">
+    <div class="size-pair">
+      <DocumentSheet
+        eager
+        src={afterSheet}
+        sizes={SHEET_SIZES}
+        alt="The scanned diploma from the Harbor Lane Institute of Design, awarded to Jordan Ellis, as saved under 2 MB: the same page as before, with the name, the gold seal and both signatures."
+      />
+      <div class="gauge" data-part="size-gauge">
+        <ol class="gauge-rows">
+          {
+            SIZES.map((size) => (
+              <li class:list={['gauge-row', { 'gauge-saved': size.saved }]}>
+                <p class="gauge-text">
+                  <span>
+                    <code translate="no">scan.pdf</code>, {size.name}
+                  </span>{' '}
+                  <span class="gauge-bytes">{byteFigure(size.bytes)}</span>
+                </p>
+                <span class="gauge-track" aria-hidden="true">
+                  <span class="gauge-bar" style={`width: ${share(size.bytes)}`} />
+                  <span class="gauge-line" style={`left: ${share(LIMIT)}`} />
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="gauge-axis">
+          {
+            TICKS.map((mb) =>
+              mb * 1_000_000 === LIMIT ? (
+                <span class="gauge-tick gauge-limit" data-part="mark" style={`left: ${share(mb * 1_000_000)}`}>
+                  {mb}&nbsp;MB<span class="visually-hidden"> limit</span>
+                </span>
+              ) : (
+                <span
+                  class:list={['gauge-tick', { 'gauge-minor': mb !== 0 && mb !== TICKS.at(-1) }]}
+                  aria-hidden="true"
+                  style={`left: ${share(mb * 1_000_000)}`}
+                >
+                  {mb === 0 ? '0' : `${mb}${NBSP}MB`}
+                </span>
+              ),
+            )
+          }
+        </div>
+      </div>
+    </div>
+    <figcaption class="caption">
+      The scanned diploma and its file’s size before and after Save, with <Control>Fit under</Control> set to 2&nbsp;MB:
+      from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes, under the coral 2&nbsp;MB line. The page looks the same, so it
+      is shown once.
+    </figcaption>
+  </figure>
 
   <InShort
     slot="in-short"
@@ -92,14 +141,7 @@ const SAVED_MARK = { from: 0.1, to: 0.72, label: `1.4${NBSP}MB` };
     <Step number={2} heading="Open the Save menu and tick Compress images.">
       <p>The arrow beside <Control>Save PDF</Control> opens the Save menu, and <Control>Compress images</Control> is the first choice in it.</p>
     </Step>
-    <Step
-      number={3}
-      heading={`Set **Fit under** to 2${NBSP}MB.`}
-      screenshot={{
-        src: saveMenuFitUnder,
-        alt: 'The top of the Save menu: Compress images ticked, Fit under set to 2 MB, Greyscale photos not ticked, and the estimate About 1.4 MB, under 2 MB (now 5 MB).',
-      }}
-    >
+    <Step number={3} heading={`Set **Fit under** to 2${NBSP}MB.`}>
       <p>The sizes are 300&nbsp;KB, 2&nbsp;MB and 10&nbsp;MB. 2&nbsp;MB is the one for IRCC: it matches the lowest limit in IRCC’s help on file sizes (see Questions).</p>
     </Step>
     <Step number={4} heading="Read the estimate, then click Save PDF.">
@@ -111,21 +153,45 @@ const SAVED_MARK = { from: 0.1, to: 0.72, label: `1.4${NBSP}MB` };
   </Fragment>
 
   <Fragment slot="what-you-get">
-    <p>The diploma in the pictures above is a one-page scan. With <Control>Fit under</Control> set to 2&nbsp;MB, the Save menu gave the estimate quoted in step 4, and Save took the file from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes.</p>
-    <p>The 2&nbsp;MB choice counts 2,000,000&nbsp;bytes, and the saved file is under that. So it is under every figure IRCC’s help gives, from 2&nbsp;MB to 5&nbsp;MB, however its online accounts count a megabyte.</p>
-    <p>The diploma’s photo is still 3168&nbsp;by&nbsp;2448&nbsp;pixels: only the way it is stored changed, and the photo’s own data went from 4,971,592&nbsp;bytes to 1,494,774&nbsp;bytes. With 300&nbsp;KB chosen, the menu estimated about 237.9&nbsp;KB, and with 10&nbsp;MB chosen it read “Already under 10&nbsp;MB”.</p>
-    <p>While it saved, the browser tab made one request, for one of the extension’s own files, and sent nothing to any other address.</p>
+    <InfoCard icon="shrink" heading="The scan came out smaller.">
+      <p>The diploma in the pictures above is a one-page scan. With <Control>Fit under</Control> set to 2&nbsp;MB, the Save menu gave the estimate quoted in step 4, and <strong class="key">Save took the file from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes</strong>.</p>
+    </InfoCard>
+    <InfoCard icon="ruler" heading="It is under every figure given.">
+      <p>The 2&nbsp;MB choice counts 2,000,000&nbsp;bytes, and the saved file is under that. So <strong class="key">it is under every figure IRCC’s help gives</strong>, from 2&nbsp;MB to 5&nbsp;MB, however its online accounts count a megabyte.</p>
+    </InfoCard>
+    <InfoCard icon="image" heading="The photo kept its pixels.">
+      <p>The diploma’s photo is still 3168&nbsp;by&nbsp;2448&nbsp;pixels: <strong class="key">only the way it is stored changed</strong>, and the photo’s own data went from 4,971,592&nbsp;bytes to 1,494,774&nbsp;bytes. With 300&nbsp;KB chosen, the menu estimated about 237.9&nbsp;KB, and with 10&nbsp;MB chosen it read “Already under 10&nbsp;MB”.</p>
+    </InfoCard>
+    <InfoCard icon="activity" heading="One request, to its own file.">
+      <p>While it saved, the browser tab made one request, for one of the extension’s own files, and <strong class="key">sent nothing to any other address</strong>.</p>
+    </InfoCard>
   </Fragment>
 
   <LimitsList slot="limits">
-    <li>The Save menu offers three sizes to fit under: 300&nbsp;KB, 2&nbsp;MB and 10&nbsp;MB. Each is counted in thousands of bytes, so a file that fits also fits a portal that counts <span class="nowrap">1,024-byte</span> kilobytes. For IRCC, 10&nbsp;MB is too large: its help gives figures from 2&nbsp;MB to 5&nbsp;MB.</li>
-    <li>Only photos shrink: text, fonts, drawings and pictures it cannot shrink, such as some black-and-white scans, stay as they are and count against the size. So a PDF of typed text barely changes. A photo of more than 100&nbsp;million&nbsp;pixels is left as it is.</li>
-    <li>When the size you picked is out of reach, the menu says so before you save, and why: it names the part of the file that keeps it over.</li>
-    <li>The estimate does not see what Save adds to the pages (notes, signatures, inserted pictures, a watermark, a redacted page saved as a picture), so the saved size can differ from it. With <Control>Flatten</Control> set to <Control>Everything</Control>, the size is worked out only at save. Read the size in the message after Save before you upload the file.</li>
-    <li>Look at the result before you send it: small print in a passport scan must stay readable, so zoom in on the saved file first (see Questions).</li>
-    <li>The right-click route reads a size only from text the page ties to the upload field. A size printed beside the field but not tied to it is not read: the screen says “The page states no size”, and you type it.</li>
-    <li>It cannot reach some fields, such as one inside a frame from another site, or a drop area with no file field behind it. A file it cannot bring under the size is not put in. What the site does with the file afterwards is up to the site, and some sites check only files picked by hand, so look at what the page shows once the file is in.</li>
-    <li>The right-click route puts its file in a field in place of what was chosen there, even where the field takes several. IRCC’s fields keep one file anyway: <span data-verbatim>“If you try to upload multiple files in the same field, only 1 (the last one you upload) will be saved.”</span> (<a href={IRCC_SEVERAL_FILES}>IRCC’s help on one file per field</a>, read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>).</li>
+    <InfoCard icon="info" heading="The menu offers three sizes.">
+      <p>The Save menu offers three sizes to fit under: 300&nbsp;KB, 2&nbsp;MB and 10&nbsp;MB. <strong class="key">Each is counted in thousands of bytes</strong>, so a file that fits also fits a portal that counts <span class="nowrap">1,024-byte</span> kilobytes. For IRCC, 10&nbsp;MB is too large: its help gives figures from 2&nbsp;MB to 5&nbsp;MB.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Only photos shrink.">
+      <p>Only photos shrink: text, fonts, drawings and pictures it cannot shrink, such as some black-and-white scans, stay as they are and count against the size. So <strong class="key">a PDF of typed text barely changes</strong>. A photo of more than 100&nbsp;million&nbsp;pixels is left as it is.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="It tells you before you save.">
+      <p>When the size you picked is out of reach, <strong class="key">the menu says so before you save, and why</strong>: it names the part of the file that keeps it over.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="The saved size can differ.">
+      <p>The estimate does not see what Save adds to the pages (notes, signatures, inserted pictures, a watermark, a redacted page saved as a picture), so the saved size can differ from it. With <Control>Flatten</Control> set to <Control>Everything</Control>, the size is worked out only at save. <strong class="key">Read the size in the message after Save</strong> before you upload the file.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Small print must stay readable.">
+      <p>Look at the result before you send it: small print in a passport scan must stay readable, so <strong class="key">zoom in on the saved file first</strong> (see Questions).</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Some printed sizes are not read.">
+      <p>The right-click route reads a size <strong class="key">only from text the page ties to the upload field</strong>. A size printed beside the field but not tied to it is not read: the screen says “The page states no size”, and you type it.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="Some fields cannot be reached.">
+      <p>It cannot reach some fields, such as one inside a frame from another site, or a drop area with no file field behind it. A file it cannot bring under the size is not put in. What the site does with the file afterwards is up to the site, and <strong class="key">some sites check only files picked by hand</strong>, so look at what the page shows once the file is in.</p>
+    </InfoCard>
+    <InfoCard icon="info" heading="It replaces a chosen file.">
+      <p>The right-click route puts its file in a field <strong class="key">in place of what was chosen there</strong>, even where the field takes several. IRCC’s fields keep one file anyway: <span data-verbatim>“If you try to upload multiple files in the same field, only 1 (the last one you upload) will be saved.”</span> (<a href={IRCC_SEVERAL_FILES}>IRCC’s help on one file per field</a>, read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>).</p>
+    </InfoCard>
   </LimitsList>
 
   <Fragment slot="why-not">
@@ -151,3 +217,136 @@ const SAVED_MARK = { from: 0.1, to: 0.72, label: `1.4${NBSP}MB` };
     </Question>
   </Fragment>
 </JobPageLayout>
+
+<style>
+  .size-figure {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* The diploma and the gauge: stacked on phones, side by side from 48em, the gauge centred on the sheet's height. */
+  .size-pair {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .gauge {
+    display: grid;
+    gap: 0.75rem;
+    container-type: inline-size;
+  }
+
+  .gauge-rows {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gauge-row {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* The name on the left, wrapping if it must; the bytes on the right of its first line. */
+  .gauge-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: var(--text-narrow);
+  }
+
+  .gauge-bytes {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .gauge-saved .gauge-bytes {
+    font-weight: var(--weight-bold);
+  }
+
+  .gauge-track {
+    position: relative;
+    display: block;
+    height: 1.5rem;
+    border-bottom: var(--hairline);
+  }
+
+  .gauge-bar {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--ink-soft) 30%, transparent);
+  }
+
+  .gauge-saved .gauge-bar {
+    background: var(--ink);
+  }
+
+  /* The 2 MB line through each bar, past its top and bottom. */
+  .gauge-line {
+    position: absolute;
+    inset-block: -0.375rem;
+    width: 0;
+    border-left: 2px dashed var(--coral);
+    translate: -1px 0;
+  }
+
+  .gauge-axis {
+    position: relative;
+    height: 1.5em;
+    margin-top: 0.25rem;
+    color: var(--ink-soft);
+    font-size: var(--text-caption);
+  }
+
+  .gauge-tick {
+    position: absolute;
+    top: 0;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+
+  .gauge-tick:first-child {
+    translate: 0 0;
+  }
+
+  .gauge-tick:last-child {
+    translate: -100% 0;
+  }
+
+  /* The mark: the 2 MB figure in ink (coral text at 14 px is too faint on the paper), joined to the dashed line by a coral tick. */
+  .gauge-limit {
+    color: var(--ink);
+    font-weight: var(--weight-bold);
+  }
+
+  .gauge-limit::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    height: 0.5rem;
+    border-left: 2px solid var(--coral);
+    translate: -1px 0;
+  }
+
+  /*
+   * A narrow gauge labels 0, 2 MB and 5 MB only: at 280 px (320 px wide, a
+   * 20 px root) the six labels overlapped by 4.7 px.
+   */
+  @container (max-width: 22rem) {
+    .gauge-minor {
+      display: none;
+    }
+  }
+
+  @media (min-width: 48em) {
+    .size-pair {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+</style>

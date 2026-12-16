@@ -66,6 +66,9 @@ The three phone crops are at most 860 px wide, so at 390 px they are drawn at
 80 % or more of their 1x size at both root sizes; the pictures they stand in
 for (1426, 1426 and 896 px) would be drawn at 49 to 80 %.
 
+The two paragraph cuts and `font-name-bar.png` were the page's top figure
+until 16 December 2026, when the full-page letter below took its place; kept.
+
 Figures read:
 
 - Every outlined block named its font beforehand: 14 blocks, 13 "(Original
@@ -92,6 +95,73 @@ Figures read:
   before Save PDF, held no request after the save. Control: two fetches made
   from the same tab afterwards were both logged. The log covers that tab only,
   not the extension's service worker.
+
+### The full-page lease letter (the page's top since 16 December 2026)
+
+Seed: `scripts/seeds/lease-letter.pdf` (this repository; printed by
+`scripts/seeds/make-lease-letter.ts` from `scripts/seeds/lease-letter.html`
+with headless Chrome 159), 74,105 bytes, one Letter page (612 x 792) in five
+Georgia subsets (`AAAAAA+Georgia`, `BAAAAA+Georgia`, `CAAAAA+Georgia`,
+`EAAAAA+Georgia` and `DAAAAA+Georgia-Bold`, read with pdf.js): a fictional
+lease renewal letter from Harbor Lane Property Co. to Jordan Ellis, a full
+page of text from the letterhead to a foot line, 26 lines. The rent paragraph
+is the middle one: its first baseline is at 414.8 pt from the page's bottom
+edge, and its ink on the sheet runs from row 738 to row 826 of 1584 (46.6 %
+to 52.1 % of the height).
+
+Extension: version 1.6.1 as built in the extension repository's `dist` folder
+on 15 December 2026, copied and loaded unpacked (the same copy as the redact
+run above); agent-browser 0.34.0's Chrome 152; light colour scheme; a fresh
+profile; device scale factor 2.
+
+Steps: window 1280 x 1500; open `lease-letter.pdf` from the home screen; set
+the zoom to 100 % (the page's canvas 1224 x 1584 px); screenshot the canvas
+(before sheet). Choose **Edit text**; click the paragraph starting "The
+monthly rent"; in the editor select `495` of `$1,495` and type `450`; click
+**Done**; clear the tab's request log; Save PDF (the file downloaded to the
+scratch folder). Open the saved file from the home screen at 100 %;
+screenshot the canvas (after sheet).
+
+| Picture | Size (px) | What it shows |
+|---|---|---|
+| `lease-before-sheet.png` | 1224 x 1584 | The seed's page, the rent reading `$1,495` |
+| `lease-after-sheet.png` | 1224 x 1584 | The saved file's page, the rent reading `$1,450`; the rest of the page as it was |
+
+The page highlights the rent on both sheets with a coral wash drawn by the
+site, not by the extension: x 576 to 659 and y 731 to 766 of 1224 x 1584.
+The figure's ink, its comma included, lies at x 582 to 652 before the edit
+and 582 to 654 after it, and the line's ink at y 738 to 759; "be" ends at
+x 573 and "due" starts at 661 (662 after), and the next line's ink starts at
+y 772, so the wash's edges lie in the gaps. The two sheets differ only at x 152 to 1036 and
+y 737 to 825 (8,866 pixels, compared with `sharp`): the paragraph's first
+two lines.
+
+Figures read:
+
+- Every outlined block named its font beforehand: 17 blocks, 16
+  "(Original font: Georgia)" and the heading "(Original font: Georgia
+  Bold)" (their accessible names).
+- The editor held the paragraph with `$1,450` typed; after Done: status
+  "Verified", its tooltip "Verified: nothing on the page changed outside
+  the edited text"; the font label "Original font: Georgia. The document's
+  own font draws every character, so the text keeps it."; toast "Changed
+  the text. Save to keep the edit."
+- Save toast: "Saved lease-letter.pdf". Seed 74,105 bytes; saved file
+  67,446 bytes.
+- Read from both files with pdf.js: `$1,495` once in the seed and 0 times
+  in the saved file; `$1,450` 0 times in the seed and once in the saved
+  file; the same five Georgia subsets in both.
+- In the extension's find bar on the saved file: `$1,495` "No matches";
+  `$1,450` "1 of 1".
+- Lines, read with pdf.js from both files: no line break moved, and every
+  line holds the same words. The rent line ends at 518.4 pt from the left
+  edge (517.8 pt in the seed); the paragraph's second line sits 0.4 pt
+  lower (baseline 397.1 pt, 397.5 pt in the seed), with its ends unmoved.
+  The other 24 lines, the paragraph's third included, start and end at the
+  same places, to 0.1 pt.
+- Network: the tab's request log, cleared just before Save PDF, held no
+  request after the save. Control: two fetches made from the same tab
+  afterwards were both logged.
 
 ## home
 
@@ -168,6 +238,61 @@ Figures read:
   one request, `GET chrome-extension://okkhcdhcfigngcjndfenppdhompkapoa/assets/redaction.worker-DdRInB58.js`
   (the extension loading its own worker file); nothing to any other host.
 
+
+### The reference letter (the page's top since 16 December 2026)
+
+Seed: `scripts/seeds/reference-letter.pdf` (this repository; printed by
+`scripts/seeds/make-reference-letter.ts` from `scripts/seeds/reference-letter.html`
+with headless Chrome 159), 44,351 bytes, one Letter page (612 x 792) in five
+Helvetica Neue subsets: a fictional tenant reference from Dana Whitfield of
+Harbor Lane Property Co. about Jordan Ellis, a full page of text with three
+personal items, measured on the page before printing at 28.5 %, 60.6 % and
+90.3 % of its height: `jordan.ellis@mail.example` in the first paragraph,
+`(503) 555-0173` in the middle, `dana.whitfield@harborlane.example` in the
+foot line.
+
+Extension: version 1.6.1 as built in the extension repository's `dist` folder
+on 15 December 2026 (its `main` branch at `95fad01` that day), copied and
+loaded unpacked; agent-browser 0.34.0's Chrome 152; light colour scheme; a
+fresh profile; device scale factor 2.
+
+Steps: window 1280 x 1500; open `reference-letter.pdf` from the home screen;
+set the zoom to 100 % (the page's canvas 612 x 792 CSS px, 1224 x 1584 px);
+screenshot the canvas (before sheet). Choose **Redact**; in its options bar
+click **Find personal data…**; wait 3.5 s; click **Mark 3 for redaction**;
+clear the tab's request log; Save PDF (the file downloaded to the scratch
+folder). Open the saved file from the home screen at 100 %; screenshot the
+canvas (after sheet). Open the find bar and search for
+`jordan.ellis@mail.example`; take the search field's focus away, so no caret
+is drawn; screenshot the window (2560 x 3000 px).
+
+| Picture | Size (px) | What it shows |
+|---|---|---|
+| `reference-before-sheet.png` | 1224 x 1584 | The seed's page, its three items in plain text |
+| `reference-after-sheet.png` | 1224 x 1584 | The saved file's page: three black boxes where the three items were; the rest of the page as it was |
+| `reference-search-no-matches.png` | 836 x 77 | The find bar's content on the saved file: `jordan.ellis@mail.example`, "No matches" and the bar's icons. Cut with `sharp` from the window screenshot at x 1682 to 2517 and y 219 to 295, inside the bar's 1 CSS px border and its 8 CSS px corners (the bar's box is x 834 to 1268 and y 108 to 150 CSS px); its ink lies at x 1696 to 2503 and y 241 to 273, so the cut leaves 14 px on each side and 22 px above and below, and its outer 3 rows and columns are pure white. The page's top figure under the sheets until 16 December 2026, when the owner took it out; kept |
+
+Figures read:
+
+- Finder dialog: "3 found on 1 page · 3 selected"; EMAIL ADDRESSES
+  `jordan.ellis@mail.example`, `dana.whitfield@harborlane.example`; PHONE
+  NUMBERS `(503) 555-0173`; each "Page 1"; button "Mark 3 for redaction".
+- After Mark: the dialog closed; 3 black boxes on the page; toast "3 items
+  marked for redaction. Save to remove what lies under them."
+- Save toast: "Saved reference-letter.pdf · 3 areas redacted; nothing under
+  them can be copied or searched". Seed 44,351 bytes; saved file 38,037 bytes.
+- Read from both files with pdf.js (the extension's own copy, from a scratch
+  script): each of the three items found once in the seed and 0 times in the
+  saved file; "Jordan Ellis" 2 times in both; the same five Helvetica Neue
+  subsets in both.
+- In the extension's find bar on the saved file:
+  `jordan.ellis@mail.example` "No matches"; `555-0173` "No matches";
+  `dana.whitfield@harborlane.example` "No matches"; `Jordan Ellis` "1 of 2".
+- Network during Save: the tab's request log, cleared just before, held one
+  request, `GET chrome-extension://gnpgofbpofldndnhffgfgpodcchnkdjd/assets/redaction.worker-DdRInB58.js`
+  (the extension loading its own worker file, under this copy's own ID);
+  nothing to any other host.
+
 ## compress-visa-canada
 
 Seed: `promo/seed/scan.pdf` (extension repo), 4,972,735 bytes, one landscape
@@ -199,6 +324,12 @@ The two sheets are stored as JPEG at quality 90 (one encode with `sips` from
 the lossless 2x capture): as PNG the grainy scan weighed 3,785,697 and
 3,109,848 bytes; as JPEG 694,743 and 693,220. At full size the two encodings
 show no difference in the text.
+
+Since 16 December 2026 the page's top shows `after-sheet.jpg` once, beside
+a size gauge drawn by the site from the two byte counts below (bars at
+4,972,735 and 1,496,134 of 5,000,000 bytes, the coral line at 2,000,000).
+`before-sheet.jpg` and `saved-toast.png`, the top's pictures until then,
+are kept.
 
 Figures read:
 
@@ -288,6 +419,74 @@ Figures read:
   request.
 - Not read: the angle Straighten turned. The seed was turned by 2 degrees in
   its HTML; the extension does not show the angle it measured.
+
+### The full-page notice (the page's top since 16 December 2026)
+
+Seed: `scripts/seeds/notice-scan-full.pdf` (this repository; made by
+`node scripts/seeds/make-notice-scan.ts notice-scan-full` from
+`scripts/seeds/notice-scan-full.html`, with headless Chrome 159), 299,511
+bytes, one Letter page holding one 1700 x 2200 JPEG (298,566 bytes) and no
+text: the notice above as a full page of text, on the same grey paper turned
+2 degrees with the same grain and shadow. The word `boiler` stands near its
+top (the heading "Boiler service on Thursday 12 November"), in its middle and
+near its foot. `make-notice-scan.ts` with no name still writes
+`notice-scan.pdf`, byte for byte as before (compared with `cmp`).
+
+Extension: version 1.6.1 as built in the extension repository's `dist` folder
+on 15 December 2026, copied and loaded unpacked (the copy of the redact run);
+agent-browser 0.34.0's Chrome 152; light colour scheme; a fresh profile;
+device scale factor 2.
+
+Steps: window 1280 x 1500; open `notice-scan-full.pdf` from the home screen;
+zoom 100 % (canvas 1224 x 1584 px); screenshot the canvas (before sheet).
+**Document tools** → **Recognize text (OCR)…**; tick **Straighten** and
+**Whiten paper** (Greyscale unticked, Language English); **Recognize text on
+1 page**; **Done**; clear the tab's request log; Save PDF. Open the saved
+file from the home screen at 100 %; screenshot the canvas (after sheet);
+**Find in document** with `boiler`; read the three hit boxes the viewer draws
+over the page.
+
+| Picture | Size (px) | What it shows |
+|---|---|---|
+| `full-before-sheet.jpg` | 1224 x 1584 | The seed's page: grey, turned 2 degrees, text from the letterhead to the signature |
+| `full-after-sheet.jpg` | 1224 x 1584 | The saved file's page: level and white; the scanner's shadow stays as a faint grey band at the left edge |
+
+Both sheets are JPEG at quality 90, one encode with `sips` from the lossless
+2x capture (as PNG, 1,339,368 and 638,421 bytes; as JPEG, 415,229 and
+261,942).
+
+The page highlights `boiler` on the after sheet with coral washes drawn by
+the site at the viewer's own hit boxes, read in CSS px of the 612 x 792 page
+at 100 % and doubled for the sheet: x 145.4, y 444.2, 66.8 x 21 (the
+heading's "Boiler", the hit the viewer shows in orange); x 354.8, y 939.6,
+57.8 x 21; x 599.2, y 1131, 57.8 x 21 (in px of 1224 x 1584; 28 %, 59 % and
+71 % of the height). Each box holds its word's ink (x 146 to 212, 357 to 412
+and 602 to 657), checked pixel by pixel. The page's washes run from the
+middle of the word gap before each word to the middle of the gap after it
+(the gaps: none before the heading's "Boiler", 213 to 220 after it; 348 to
+356 and 413 to 421; 592 to 601 and 658 to 665), and 3 px above and below the
+viewer's boxes: x 142 to 216, 352 to 417 and 596 to 662.
+
+Figures read:
+
+- Dialog before the run: as above, but the Language list held nine
+  languages in this build: English, French, German, Italian, Portuguese,
+  Russian, Serbian (Cyrillic), Serbian (Latin), Spanish. The pages keep the
+  seven of the README for version 1.6.1.
+- After the run: toast "Recognized text on 1 page and cleaned 1 scan. Save
+  to keep them."; dialog "Recognized text on 1 page · 237 words", "Cleaned 1
+  scanned page". A second run from the seed, timed in the page from the
+  button's click to that line: 2.8 s, the same 237 words.
+- Save toast: "Saved notice-scan-full.pdf". Seed 299,511 bytes; saved file
+  257,169 bytes. The saved page holds one 1700 x 2200 JPEG of 233,051 bytes
+  (298,566 in the seed) and a text layer in an embedded `NotoSans-Regular`
+  subset.
+- The text layer of the saved file, read with pdf.js: 23 lines, 237 words,
+  the same words in the same order as the text of the seed's HTML (compared
+  word by word by a script); `boiler` 2 times and `Boiler` once.
+- Find bar on the saved file: `boiler` "1 of 3".
+- Network during Save: the tab's request log, cleared just before, held no
+  request.
 
 ## fill-from-excel
 
@@ -462,6 +661,75 @@ Figures read:
   before, held one request, `GET chrome-extension://okkhcdhcfigngcjndfenppdhompkapoa/assets/redaction.worker-DdRInB58.js`
   (the extension's own worker file); nothing to any other host.
 
+### The full-page proposal (the page's top since 16 December 2026)
+
+Seed: `scripts/seeds/garden-proposal-full.pdf` (this repository; made by
+`node scripts/seeds/make-garden-proposal.ts full`), 5,293 bytes, one Letter
+page: the proposal above as a full page of text, with sections on the
+planting, the schedule and the first year's care, carrying the same six
+properties, line under a black box, note, filled form field, attached file,
+email address and phone number. The script with no argument still writes
+`garden-proposal.pdf`, byte for byte as before (compared with `cmp`).
+
+Extension: version 1.6.1 as built in the extension repository's `dist` folder
+on 15 December 2026, copied and loaded unpacked (the copy of the redact run);
+agent-browser 0.34.0's Chrome 152; light colour scheme; a fresh profile;
+device scale factor 2.
+
+Steps: window 1280 x 1500; open `garden-proposal-full.pdf` from the home
+screen; zoom 100 %. **Document tools** → **Check before sharing…**; wait 4 s;
+tick **Note by Dana Whitfield**; clear the tab's request log; **Save clean
+copy**. Open the clean copy from the home screen at 100 %; **Document
+tools** → **Check before sharing…**. Each sheet was read from the page's
+canvas (its own pixels, with `toDataURL`) after a 6 s wait at 100 %: a
+screenshot of the canvas's place on screen also takes the viewer's own box
+for the form field, which draws `Jordan Ellis` a second time a few pixels
+off.
+
+| Picture | Size (px) | What it shows |
+|---|---|---|
+| `full-before-sheet.png` | 1224 x 1584 | The seed's page: a full page of text, the black box with the note's yellow icon beside it, the contact lines, the filled "Approved by" field near the foot |
+| `full-after-sheet.png` | 1224 x 1584 | The clean copy's page: the black box stays, the note's icon is gone; contact lines and field as before |
+
+The page's top draws, beside `full-before-sheet.png`, the rows of the list
+below with their values as the list showed them, and the attached file its
+foot names; the five properties after Author are one row there.
+
+Figures read:
+
+- Document tools menu on the seed: "Check before sharing… 7".
+- Check before sharing, as it arrived: "Read on this page — nothing is
+  uploaded"; "11 found · 7 to leave out"; TEXT UNDER A BOX "Under a box",
+  "Our cost on this job is $8,750, a margin of 26 percent." (Page 1);
+  DOCUMENT PROPERTIES Title "Courtyard planting proposal", Author "Dana
+  Whitfield", Subject "Courtyard planting, Building B", Keywords "courtyard,
+  planting, Building B", Creator "Local PDF Studio website seed", Created
+  "Dec 4, 2026, 10:00 AM" (each "Whole file"); COMMENTS AND MARKS "Note by
+  Dana Whitfield", "Take the cost line out before this goes to the client."
+  (Page 1); FILLED FORM FIELDS `approved_by` "Jordan Ellis" (Page 1);
+  PERSONAL DATA "Email address" `dana.whitfield@lindqvist-design.example`,
+  "Phone number" "(212) 555-0142" (Page 1). Ticked at first: the box text and
+  the six properties. After ticking the note: "11 found · 8 to leave out".
+  Foot: "Left out of every saved copy: 1 file in the attachment list."
+- Save toast: "Saved garden-proposal-full-clean.pdf · 8 chosen items left
+  out · 1 area redacted; nothing under them can be copied or searched".
+- On disk: seed 5,293 bytes; clean copy 2,464 bytes. The seed was the same
+  file afterwards (the same SHA-1 as a fresh print of it).
+- Read with pdf.js: the seed's Info dictionary holds Title, Author, Subject,
+  Keywords, Creator and CreationDate, its annotations a note and the
+  `approved_by` widget, its attachments `cost-notes.txt`. The clean copy's
+  Info dictionary is empty and it has no XMP, no attachment and no note (its
+  only annotation is the widget, still holding "Jordan Ellis"); the $8,750
+  line is gone from its text; the email address, the phone number and the
+  name in the contact lines are still in it.
+- Check before sharing on the clean copy: "3 found · 0 to leave out":
+  `approved_by` "Jordan Ellis", "Email address", "Phone number"; the menu
+  item shows no count.
+- Network during Save clean copy: the tab's request log, cleared just
+  before, held one request, `GET chrome-extension://gnpgofbpofldndnhffgfgpodcchnkdjd/assets/redaction.worker-DdRInB58.js`
+  (the extension's own worker file, under this copy's own ID); nothing to
+  any other host.
+
 ## Seen on the way
 
 Not part of any page's plan; recorded because a page could be asked about it.
@@ -488,7 +756,10 @@ Not part of any page's plan; recorded because a page could be asked about it.
   lines (540.6 pt against 528.7 pt). The status still reads "Verified", whose
   tooltip says nothing changed *outside* the edited text. The plan says the
   change is kept "only if nothing else on the page moves"; that holds for the
-  page outside the paragraph, not for the line breaks inside it.
+  page outside the paragraph, not for the line breaks inside it. In the
+  full-page letter run of 16 December 2026 no line break moved, but the
+  rent line ended 0.6 pt further right and the next line sat 0.4 pt lower
+  (see that run).
 - **remove-personal-info, attachments.** The plan lists attachments among
   what the check shows. They are not a row in the list: the dialog's footer
   says "Left out of every saved copy: 1 file in the attachment list.", so an

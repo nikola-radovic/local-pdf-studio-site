@@ -1,10 +1,9 @@
 ---
 /**
  * Logo and name, "Jobs" (the list on the home page), "Is it private?" (About)
- * and a small store button with the page's campaign tag, drawn quiet (a
- * hairline frame) so the page's own install button stays the one full button
- * in the first screen. A link appears only
- * once the page it leads to is live. On phones: logo and button only; the
+ * and a small store button with the page's campaign tag, filled like every
+ * other install button: one fill in light mode and one in dark mode, in every
+ * place. A link appears only once the page it leads to is live. On phones: logo and button only; the
  * other two links sit in the footer.
  */
 import { site } from '../config/site.ts';
@@ -43,7 +42,7 @@ const links = [
         </nav>
       )
     }
-    <StoreLink campaign={campaign} position="header" class="button button-small button-quiet header-button"
+    <StoreLink campaign={campaign} position="header" class="button button-small header-button"
       >Add to Chrome</StoreLink
     >
   </div>

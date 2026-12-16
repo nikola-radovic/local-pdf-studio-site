@@ -56,19 +56,29 @@ src/
   config/site.ts       The values that change: domain, store address and its tag,
                        extension version and checked date, maker, Umami website ID
   config/pages.ts      The page registry: every page, planned or live
-  lib/                 Registry helpers, the counter, date formatting, and
-                       words.ts (the extension's control names, for Words)
+  lib/                 Registry helpers, the counter, date formatting,
+                       words.ts (the extension's control names, for Words),
+                       icons.ts (the icon names) and on-this-page.ts (which
+                       section the privacy page's list marks)
   layouts/BaseLayout.astro   Head (title, description, canonical, link-preview
                        tags, `structured-data` slot, install state, counter),
                        header, footer
   layouts/JobPageLayout.astro  The job page template: section 5's blocks in
                        order, breadcrumbs and article structured data
   components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd,
-                       Logo, the home page's JobRow, the job page's parts
-                       (InstallButton, DocumentSheet, BeforeAfter, Screenshot,
-                       InShort, Step, LimitsList, Question, InstallBand,
-                       Breadcrumbs, InstallStateScript), the coral Mark, and
-                       the words' parts (Control, Words, ProductName)
+                       Logo, the home page's JobRow (a job card) and
+                       EditedLetter (its drawn top picture), Check (one of the
+                       three checks), OnThisPage (the privacy page's list of
+                       sections), InfoCard (a fact or limit card) and
+                       CardSource (a linked card's foot), JobLink (a small
+                       job card), Icon, the
+                       job page's parts (InstallButton, DocumentSheet,
+                       BeforeAfter, Screenshot, InShort, Step, LimitsList,
+                       Question, InstallBand, Breadcrumbs, InstallStateScript),
+                       the coral Mark, and the words' parts (Control, Words,
+                       ProductName)
+  components/icons/    icons.json (the Lucide drawings the site uses) and
+                       Lucide's LICENSE
   pages/               index.astro, 404.astro, sitemap.xml.ts, robots.txt.ts
   styles/              tokens.css (DESIGN.md's values), base.css, fonts.css (generated)
   assets/captures/     Real pictures of the extension, one folder per campaign tag;
@@ -110,10 +120,12 @@ DECISIONS.md           One line per decision a run made
 4. Set its `status` to `'live'` in the same change. The header, footer, job
    lists, related links, 404 page and sitemap pick it up from there. A built
    page that is still `'planned'`, or a live page that is not built, fails the
-   suite. A job page also writes its `jobRow`, its row in the home page's job
-   list: one sentence on the result, traced like the page's own, and the
-   description of the after sheet the row shows small (its `previewSheet`).
-   The build fails on a live job page without one.
+   suite. A job page also writes its `jobRow`, its card in the home page's job
+   list: one sentence on the result, traced like the page's own, and its
+   `icon`, the extension's own icon for that tool (a name in
+   `src/components/icons/icons.json`; the card and the related links show it).
+   `sheetAlt` is still required, though no page shows it. The build fails on a
+   live job page without a `jobRow`.
 5. Store buttons use `StoreLink` with the page's `campaign` and a `position`
    (`top`, `steps`, `end`); never write a store address by hand.
 6. Run `npm run previews -- <id>` and commit the picture in `public/og/`. When
@@ -237,11 +249,11 @@ or less, plus one pixel either side of each breakpoint in the CSS.
 
 | What | Width | Root | Install state | Limit |
 |---|---|---|---|---|
-| Body lines: the column's capacity (a probe paragraph of body text, wrapped like the column, median full line) and the longest line of each paragraph, list item and answer | every width from 768 to 1440 px | both | store button | capacity 60 to 70 characters; no line over 70. The home page's two-column feature list (from 75em): 40 to 50 characters a column |
+| Body lines: the column's capacity (a probe paragraph of body text, wrapped like the column, median full line) and the longest line of each paragraph, list item and answer | every width from 768 to 1440 px | both | store button | capacity 60 to 70 characters; no line over 70, except the home page's "Why it stays on your computer" description About's "What the extension can contact" text, the privacy page's policy and This website, and a job page's steps, full width by the owner's choice. The same for prose beside its heading (`.reading`, 18 px), check cards, answers and limits. Text in a job card or a narrow column (`.narrow-text`, 16 px): 35 to 50 characters. A stating card's text (`.card-text`: the checks, What you get) and a Limits row's text take their whole width, by the owner's choice, and have no limit. The home page's "What else it does" rows: under 70 |
 | Captions under figures | every width from 768 to 1440 px | both | store button | no wider than the figure above it, and starting on its left edge |
 | Buttons: lines of the label, and height | 320 px | both | all three | one line; 48 px (header 40 px) at 16 px, 60 px (header 50 px) at 20 px |
-| Space between sections: last content to the next hairline, and hairline to the next content. The footer's hairline counts for the space above it only: below it is the footer's own top padding | every width | both | store button | 112 px from 48em, 72 px below (140 and 90 px at the 20 px root). From the footer's hairline to the top of its first heading's box: 48 px at every width (60 px at the 20 px root) |
-| Step pictures: drawn width over the capture's 1x width (half its pixel width) | 390 px | both | phone | at least 80 %. The extension's button labels are about 15 px, so 80 % keeps them at 12 px, the smallest text Lighthouse's legibility check passes; below that, give the step a phone crop |
+| Space between sections: last content to the next edge, and that edge to the next content. An edge is a hairline, or an ink section's painted top or bottom edge; the section after an ink section has no hairline, so the ink's bottom edge is its edge, and the space stays the same. The footer's hairline counts for the space above it only: below it is the footer's own top padding | every width | both | store button | 112 px from 48em, 72 px below (140 and 90 px at the 20 px root). From the footer's hairline to the top of its first heading's box: 48 px at every width (60 px at the 20 px root) |
+| Step pictures (none now: steps are text only; for a step picture given again): drawn width over the capture's 1x width (half its pixel width) | 390 px | both | phone | at least 80 %. The extension's button labels are about 15 px, so 80 % keeps them at 12 px, the smallest text Lighthouse's legibility check passes; below that, give the step a phone crop |
 | The top button's bottom edge | 320 x 568 | 16 px | all three | above 568 px. At the 20 px root a headline and lead alone fill the screen, so no limit there |
 | Unit breaks: a line break between a figure and its unit, inside a date, or inside a code address | 320, 390 and 1440 px | both | store button | none |
 | Screenshot corners, enlarged 2x | 1440 px | 16 px | store button | one edge: the site's hairline frame, with no panel border or rounded corner inside it; a faded cut edge has no frame |

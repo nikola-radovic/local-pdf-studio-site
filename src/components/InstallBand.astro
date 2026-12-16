@@ -1,10 +1,11 @@
 ---
 /**
- * The final install band: the offer and the install button again, laid out
- * like a section (heading in the rail, button on the content side). The heading
- * holds in every install state (a phone gets "Send to my computer"
- * under it), so it asks for nothing; the button does. The version and day the
- * pages were checked against are in the footer, once.
+ * The last install row: the offer at headline size at the left, the install
+ * button at the right, inside an ink section (`.section-ink`, set by the
+ * page), where the button keeps its fill. Below 60em the button follows the
+ * offer. The heading holds in every install state (a phone gets "Send to my
+ * computer" under it), so it asks for nothing; the button does. The version
+ * and day the pages were checked against are in the footer, once.
  */
 import InstallButton from './InstallButton.astro';
 
@@ -15,19 +16,36 @@ interface InstallBandProps {
 const { campaign } = Astro.props as InstallBandProps;
 ---
 
-<div class="install-band block">
+<div class="install-band">
   <h2 id="install-band-heading">Free, and your PDFs stay on your computer.</h2>
   <InstallButton campaign={campaign} position="end" />
 </div>
 
 <style>
   .install-band {
+    display: grid;
+    gap: 2rem var(--gutter);
     justify-items: start;
   }
 
-  @media (width < 60em) {
+  .install-band h2 {
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
+  }
+
+  @media (min-width: 60em) {
     .install-band {
-      gap: 1.25rem;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: center;
+    }
+
+    .install-band h2 {
+      grid-column: 1 / span 8;
+    }
+
+    .install-band > :global([data-install-button]) {
+      grid-column: 9 / -1;
+      justify-self: end;
     }
   }
 </style>
