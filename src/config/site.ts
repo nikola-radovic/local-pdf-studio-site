@@ -39,7 +39,7 @@ export const site = {
    * counts to the second.
    */
   counter: {
-    websiteId: '',
+    websiteId: '110cc8f6-4800-4f0d-930b-2c3fd7026b46',
     scriptUrl: 'https://cloud.umami.is/script.js',
     hosts: ['cloud.umami.is', 'gateway.umami.is'],
   },

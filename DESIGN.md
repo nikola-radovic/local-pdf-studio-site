@@ -325,9 +325,10 @@ in rem too, so they keep their proportions at Chrome's Large font size.
   coral underline, its label ("Edited") read by screen readers and not shown.
   On the fill page the mark is a coral arrow from the list to each receipt,
   and on the redact, Edit text and clean-scan pages a coral arrow between
-  the before and after sheets (`BeforeAfter`'s `arrow`), centred on their height; their
-  labels are read by screen readers only, so nothing is written on those
-  pictures. On the Edit text page the retyped rent also carries a
+  the before and after sheets (`BeforeAfter`'s `arrow`), centred on their height,
+  from 48em; on phones the sheets stack and no arrow is drawn. Their
+  labels are read by screen readers only, at every width, so nothing is
+  written on those pictures. On the Edit text page the retyped rent also carries a
   highlighter's coral wash on both sheets (`highlights`), multiplied into the
   white paper so the figure stays black, with no border: drawn at a third of
   its size, a word gap is about 2.5 px and a border would cross the next word.
@@ -348,7 +349,9 @@ in rem too, so they keep their proportions at Chrome's Large font size.
   more of their size in the extension on a 390 px phone.
 - The five store screenshots are not reused as they are: their headline is part
   of the picture, and words inside a picture do little for search.
-- Before and after sit side by side, not behind a slider.
+- Before and after sit side by side from 48em, not behind a slider. On phones
+  they stack, Before above After, each the page's width, so their text can be
+  read (the owner, 16 December 2026).
 - Each picture has a written description (alt text), fixed dimensions so the
   page does not jump, modern formats with a fallback, and loads late when it is
   below the first screen.

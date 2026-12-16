@@ -211,14 +211,20 @@ describe('Privacy says what the counter will do while it is off (item 11)', () =
     vi.resetModules();
   });
 
-  it('uses the future tense in this build, where the counter is off', () => {
-    expect(site.counter.websiteId.trim(), 'the counter is off in this build').toBe('');
+  // The built page follows `counter.websiteId` in src/config/site.ts: the off checks run while it is empty, the on checks once it is set.
+  it.runIf(site.counter.websiteId.trim() === '')('uses the future tense in this build, where the counter is off', () => {
     const words = section(built('privacy'));
     expect(words, 'the first paragraph says it is not on').toMatch(/not switched on/);
     for (const present of PRESENT_WITHOUT_OBJECT) {
       expect(words, `no present-tense claim while it is off: ${present}`).not.toMatch(present);
     }
     for (const future of FUTURE) expect(words, `says what it will do: ${future}`).toMatch(future);
+  });
+
+  it.runIf(site.counter.websiteId.trim() !== '')('uses the present tense in this build, where the counter is on', () => {
+    const words = section(built('privacy'));
+    expect(words, 'the counter-on text').not.toMatch(/not switched on/);
+    for (const present of PRESENT) expect(words, `says what it does: ${present}`).toMatch(present);
   });
 
   it('uses the present tense once the counter is on', async () => {

@@ -444,11 +444,17 @@ describe('privacy page: "This website"', () => {
     expect(text).toContain('Nothing on this website changes what the extension does');
   });
 
-  it('says, while the counter is off, that no page loads it', () => {
-    expect(site.counter.websiteId.trim(), 'the counter is off in this build').toBe('');
+  // The built page follows `counter.websiteId` in src/config/site.ts: the off check runs while it is empty, the on check once it is set.
+  it.runIf(site.counter.websiteId.trim() === '')('says, while the counter is off, that no page loads it', () => {
     const text = sectionText();
     expect(text).toMatch(/not switched on/iu);
     expect(text).toMatch(/no page[^.]* loads/iu);
+  });
+
+  it.runIf(site.counter.websiteId.trim() !== '')('drops the "not switched on" sentence in this build, where the counter is on', () => {
+    const text = sectionText();
+    expect(text, 'the section, built').not.toBe('');
+    expect(text).not.toMatch(/not switched on/iu);
   });
 });
 

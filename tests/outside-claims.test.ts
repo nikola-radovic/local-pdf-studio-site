@@ -184,8 +184,8 @@ describe('Privacy: where the counter sends its counts', () => {
    */
   const TRACKER_CONFIGURATION = 'https://docs.umami.is/docs/tracker-configuration';
 
-  it('while the counter is off, links Umami’s Tracker configuration and the day it was read', () => {
-    expect(site.counter.websiteId.trim(), 'the counter is off in this build').toBe('');
+  // The built page follows `counter.websiteId` in src/config/site.ts: the off check runs while it is empty, the on check once it is set.
+  it.runIf(site.counter.websiteId.trim() === '')('while the counter is off, links Umami’s Tracker configuration and the day it was read', () => {
     const sends = Array.from(page('privacy').querySelectorAll('section[data-block="this-website"] p')).find((p) =>
       /sends each count/u.test(text(p)),
     );
@@ -195,6 +195,17 @@ describe('Privacy: where the counter sends its counts', () => {
       sourced(sends, TRACKER_CONFIGURATION),
       `what Umami’s script does is Umami’s fact, said with no link or date: "${text(sends)}"`,
     ).toBe(true);
+  });
+
+  it.runIf(site.counter.websiteId.trim() !== '')('in this build, where the counter is on, links Umami’s script and the day it was read', () => {
+    const sends = Array.from(page('privacy').querySelectorAll('section[data-block="this-website"] p')).find((p) =>
+      /sends each count/u.test(text(p)),
+    );
+    expect(sends, 'the section says where the script sends each count').toBeDefined();
+    if (!sends) return;
+    expect(sourced(sends, SCRIPT), `what Umami’s script does is Umami’s fact, said with no link or date: "${text(sends)}"`).toBe(
+      true,
+    );
   });
 
   it('once the counter is on, links Umami’s script and the day it was read', async () => {
