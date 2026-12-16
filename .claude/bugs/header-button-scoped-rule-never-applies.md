@@ -40,3 +40,32 @@ would reach it. Once the rule applies, measure the header at 320 px at both
 roots in all three install states (the label must not push the logo or the row
 past 320 px), and re-measure DESIGN.md's "(two lines, 60 px)" for the phone
 label in the header: with `nowrap` that figure no longer holds as written.
+
+## Fixed on 16 December 2026
+
+Commit: `fix(header): Let the header button's rule reach its link` on
+fix/prelaunch-2.
+
+What changed: `src/components/Header.astro` writes the rule as
+`.header-inner :global(.header-button)`, built as
+`.header-inner[data-astro-cid-nen7h5rs] .header-button{white-space:nowrap;flex:none}`,
+so it reaches StoreLink's `a` from the header's own scoped row.
+`tests/home-page.test.ts` gained a test that a built rule matching the
+header's store button sets `white-space: nowrap` and `flex: none`; it failed
+before the change (no rule matched the element). DESIGN.md's figure for the
+phone label in the header was measured again.
+
+Figures (agent-browser 0.34.0, fresh builds, /):
+
+- Before: `white-space` normal and the button free to shrink at every width
+  from 320 to 1440 px, both roots. "Add to Chrome" was one line all the same:
+  133.4 x 40 px at 16 px, 166.8 x 50 px at 20 px, at 320 px.
+- After: `nowrap` and no shrinking at every width from 320 to 1440 px, both
+  roots (light, store button) and at the 20 px root in the phone and Firefox
+  states (dark); no element of the row past its content edge at any of
+  them. "Add to Chrome" unchanged at 320 px: 133.4 x 40 px and 166.8 x 50 px.
+- The phone label put into the header button at 320 px, 20 px root: before,
+  two lines, 210 x 60 px, ending at 300 px; after, one line, 222.4 x 50 px,
+  ending at 312.4 px, 12.4 px past the content edge (no sideways scroll,
+  scroll width 320). At 16 px it is 178 x 40 px either way. The header keeps
+  the store link in every state, so this label is never shown there.

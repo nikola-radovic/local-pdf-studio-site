@@ -412,7 +412,8 @@ then Firefox or Safari, and the store button for everything else. With scripts
 off the store button shows. In Firefox or Safari the button stays and only the
 note under it changes. The header's small button is a store link in every
 state: the phone label does not fit beside the logo at 320 px at Chrome's Large
-font size (two lines, 60 px).
+font size (kept on one line, it is 222.4 px wide and ends 12.4 px past the
+header's content edge; measured 16 December 2026).
 
 Built so far: the header, the footer, and the job page's parts in
 `src/components/`: the install button (`InstallButton`, with "Send to my

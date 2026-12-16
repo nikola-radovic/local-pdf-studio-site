@@ -365,3 +365,37 @@ describe('the home link preview', () => {
     }
   });
 });
+
+describe("the header's store button (header-button-scoped-rule-never-applies)", () => {
+  /** Every rule in the page's own styles and its linked style sheets, with its selector and declarations. */
+  function cssRules(doc: Document): { selector: string; body: string }[] {
+    const sheets = Array.from(doc.querySelectorAll('style')).map((style) => style.textContent ?? '');
+    for (const link of Array.from(doc.querySelectorAll('link[rel="stylesheet"]'))) {
+      const href = link.getAttribute('href') ?? '';
+      if (href.startsWith('/')) sheets.push(readFileSync(join(DIST, href), 'utf8'));
+    }
+    return sheets.flatMap((css) =>
+      Array.from(css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)).map((match) => ({ selector: (match[1] ?? '').trim(), body: match[2] ?? '' })),
+    );
+  }
+
+  it('is reached by the header rule that keeps it whole: no shrinking, one line', () => {
+    const doc = page();
+    const button = doc.querySelector('header a[data-umami-event-position="header"]');
+    expect(button, 'the header store button').not.toBeNull();
+    const reaching = cssRules(doc).filter(
+      ({ selector }) =>
+        selector.includes('header-button') &&
+        selector.split(',').some((part) => {
+          try {
+            return button?.matches(part.trim()) ?? false;
+          } catch {
+            return false;
+          }
+        }),
+    );
+    const bodies = reaching.map(({ body }) => body).join(';');
+    expect(bodies, 'a rule that matches the built button keeps its label on one line').toMatch(/white-space:\s*nowrap/);
+    expect(bodies, 'and keeps it from shrinking in the header row').toMatch(/flex:\s*none/);
+  });
+});

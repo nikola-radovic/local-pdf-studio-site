@@ -95,7 +95,11 @@ const links = [
     text-decoration-color: var(--link-line);
   }
 
-  .header-button {
+  /*
+   * The button is StoreLink's `a`, which does not take this component's scope,
+   * so the rule reaches it from the scoped row: it neither shrinks nor wraps.
+   */
+  .header-inner :global(.header-button) {
     flex: none;
     white-space: nowrap;
   }
