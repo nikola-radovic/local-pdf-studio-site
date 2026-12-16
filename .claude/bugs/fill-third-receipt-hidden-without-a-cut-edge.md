@@ -80,4 +80,4 @@ Figures, every width from 320 px to 48em in 1 px steps (the box scrolled to its 
 | Before: cut, but under 24 px in or out | 505 to 527, 545 to 567 and 761 to 767 px | 637 to 659, 681 to 703 and 957 to 959 px |
 | After, light and dark | a receipt cut at every width; at least 30 px of it in view; every receipt 189 px or wider; "Tenant name" on one line | the same |
 
-Seen at 536 px (16 px root): two whole receipts and the third's edge, 22 px of it.
+Measured at 536 px (16 px root): receipts at 0 to 214.5, 230.5 to 445.1 and 461.1 to 675.6 px in a 504.0 px box, so 42.9 px of the third is in view.
