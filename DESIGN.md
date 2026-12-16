@@ -178,7 +178,12 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   whole width, also the owner's choice (15 December 2026), with no line
   limit: measured from 768 to 1440 px, up to 79 characters at the default
   font size and 103 at Chrome's Large on the job and home cards, and up to
-  159 on About's checks.
+  159 on About's checks. A job page's "In short" cards take their card's
+  whole width too (the owner's choice, 16 December 2026), with no line limit:
+  the second audit measured every 16 px from 768 to 1440 px, a capacity of
+  26 characters four across (1200 to 1440 px, default font size), and
+  longest lines of up to 73 at the default font size and 94 at Chrome's
+  Large.
 - A job page's steps sit under their heading, as the owner's screenshot of
   16 December 2026 drew them: each number in a grey circle (desk, 40 px) on
   the page's left edge, a hairline joining each circle to the next, the

@@ -49,3 +49,19 @@ At 1440 px and the 16 px root the four cards are 252 px wide; the longest line o
 - `src/components/InShort.astro` (`.in-short-text`, `.in-short-card`)
 - `src/styles/base.css` (`.cols-4`, `.narrow-text`, `.card-text`)
 - DESIGN.md, Layout (the stating-card exception) and CLAUDE.md's measure table, if the owner chooses to exempt "In short" as the other stating cards are: the owner's call, since the four-across layout is the owner's choice of 16 December 2026 (DECISIONS.md).
+
+## Fixed on 16 December 2026
+
+Commit: `fix(measure): Named the In short cards among the whole-width texts` on
+fix/prelaunch-2.
+
+What changed: the owner's answer (16 December 2026) keeps the layout and
+exempts the cards. CLAUDE.md's measure table now names a job page's "In
+short" cards (`.in-short-text`) beside the stating cards and the Limits rows,
+which take their whole width with no limit; DESIGN.md's stating-card bullet
+says the same, with this ticket's figures. No markup, style or test changed.
+
+Figures: unchanged by design. The capacity stays 26 characters four across
+(1200 to 1440 px, 16 px root) and the longest line 73 characters (Fill,
+1199 px, 16 px root) and 94 (Fill, 959 px, 20 px root), as the audit
+measured; those are now inside the stated rule.
