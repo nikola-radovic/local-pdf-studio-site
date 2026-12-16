@@ -29,9 +29,11 @@ const page = getPage('remove-personal-info');
 const redact = getPage('redact');
 
 /**
- * What the file carried, row by row as Check before sharing listed it on the
- * full-page proposal (MANIFEST.md), with each value as the list showed it, and
- * the attached file the list's foot names. `kept`: the row was left unticked,
+ * What the file carried, as Check before sharing listed it on the full-page
+ * proposal (MANIFEST.md), with each value as the list showed it, and the
+ * attached file the list's foot names. The rows are not in the list's order
+ * (Author before Title, the attached file before the form field), so the
+ * caption claims no order. `kept`: the row was left unticked,
  * so the clean copy still holds it. The five other properties are one row
  * here; the list gives each its own.
  */
@@ -101,10 +103,9 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       </div>
     </div>
     <figcaption class="caption">
-      The proposal’s page as opened, and what the file carried besides it, in the order <Control
-        >Check before sharing</Control
-      > listed it: 11 found. The rows ticked and the attached file are not in the clean copy; the three rows left
-      unticked stay.
+      The proposal’s page as opened, and what the file carried besides it: what{' '}
+      <Control>Check before sharing</Control> listed, 11 found, and the attached file its foot names. The rows ticked
+      and the attached file are not in the clean copy; the three rows left unticked stay.
     </figcaption>
   </figure>
 
@@ -250,15 +251,15 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
     <Question question="How do I remove the author’s name?">
       <p>
         Choose <Control>Check before sharing</Control> in <Control>Document tools</Control>: the Author row arrives ticked
-        with the other properties, and <Control>Save clean copy</Control> does not write a ticked one. In the proposal above,
-        Author read “Dana Whitfield” before and “Not set” in the clean copy. The name stays where the page itself shows
+        with the other properties, and <Control>Save clean copy</Control> does not write a ticked one. On a shorter copy of
+        the same proposal, Author read “Dana Whitfield” before and “Not set” in the clean copy. The name stays where the page itself shows
         it, as in the proposal’s contact lines, until you box it with <Control>Redact</Control> and save.
       </p>
     </Question>
     <Question question="How do I clear the details in a PDF’s properties?">
       <p>
-        To read them, choose <Control>Properties and metadata…</Control> in <Control>Document tools</Control>: on the
-        proposal it counted six fields filled in. To clear them, save a clean copy with their rows ticked, as they
+        To read them, choose <Control>Properties and metadata…</Control> in <Control>Document tools</Control>: on a
+        shorter copy of the same proposal it counted six fields filled in. To clear them, save a clean copy with their rows ticked, as they
         arrive (see the question above). The proposal’s clean copy has no properties at all, not even the day it was
         made.
       </p>

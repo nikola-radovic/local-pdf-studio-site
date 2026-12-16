@@ -458,6 +458,26 @@ describe('the built Remove personal information page', () => {
     expect(missing, 'every limit is stated').toEqual([]);
   });
 
+  it('credits each reading to the run that made it (remove-top-list-and-answers-outrun-the-full-proposal-run)', () => {
+    const doc = page();
+    const caption = text(block(doc, 'top').querySelector('figure > figcaption'));
+    // The rows put Author before Title and the attached file mid-list: they are not in the list's order.
+    expect(caption, 'the caption claims no order for the drawn rows').not.toMatch(/\border\b/i);
+    expect(caption, 'it names the attached file as the list’s foot gave it (manifest), no word glued to the control').toContain(
+      'what Check before sharing listed, 11 found, and the attached file its foot names.',
+    );
+    // Properties and metadata was opened on the shorter garden-proposal.pdf only (MANIFEST.md); the full run never opened it.
+    const sentencesWith = (answer: string, pattern: RegExp) =>
+      answer.split(/(?<=\.)\s+/).filter((sentence) => pattern.test(sentence));
+    const author = sentencesWith(question(doc, QUESTIONS[0] ?? ''), /Not set/);
+    const count = sentencesWith(question(doc, QUESTIONS[1] ?? ''), /six fields/);
+    for (const sentence of [...author, ...count]) {
+      expect(sentence, 'read on the shorter copy, not on the proposal above').toMatch(/shorter copy of the same proposal/);
+      expect(sentence).not.toMatch(/proposal above|on the proposal it/);
+    }
+    expect(author.length + count.length, 'both readings are still given').toBe(2);
+  });
+
   it("asks section 6's five questions, each answered in two to four sentences", () => {
     const doc = page();
     const questions = Array.from(block(doc, 'questions').querySelectorAll('[data-part="question"]'));
