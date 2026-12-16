@@ -54,7 +54,7 @@ Commit: `fix(compress): Restored the README's estimate and JPEG conditions` on `
 
 | Where | Before | After |
 |---|---|---|
-| Description (meta, link-preview text, the Article entry, which take it from the registry) | "Too large for the IRCC portal? Pick a size, see the result before you save, and get a PDF that fits. Your passport scan never leaves your computer." (149) | "Too large for the IRCC portal? Pick a size, see an estimate before you save, and shrink its photos to fit. Your passport scan never leaves your computer." (153) |
+| Description (meta, link-preview text, the Article entry, which take it from the registry) | "Too large for the IRCC portal? Pick a size, see the result before you save, and get a PDF that fits. Your passport scan never leaves your computer." (147) | "Too large for the IRCC portal? Pick a size, see an estimate before you save, and shrink its photos to fit. Your passport scan never leaves your computer." (153) |
 | Lead | "... gives, and see the size before you save." (24 words) | "... gives, and see an estimate before you save." (24 words) |
 | Limits 2, body | "Only photos shrink: text, fonts, drawings and pictures it cannot shrink, such as some black-and-white scans, stay as they are and count against the size. So **a PDF of typed text barely changes**." | "Only photos shrink, and only JPEG ones. Text, fonts, drawings and other pictures, such as black-and-white scans and photos stored like a PNG or in printing colours, stay as they are and count against the size. So **nothing in a PDF of typed text shrinks**." |
 
