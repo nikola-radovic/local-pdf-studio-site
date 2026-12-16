@@ -52,3 +52,17 @@ Check a new wording against `updateDraft`'s pause (`DECIDE_DEBOUNCE_MS`)
 in a real run. Whether a **Done** clicked inside that pause comes before the
 letters are named was not checked. Run `npm run previews -- edit-text` only if the picture shows the description.
 It does not today: the picture shows the headline and the after sheet.
+
+## Fixed on 16 December 2026
+
+Commit: `fix(edit-text): Said missing letters are named as you type` on `fix/prelaunch-2`.
+
+| Where | Before | After |
+|---|---|---|
+| Description (registry; the page's meta, link-preview text and Article entry take it) | "Click a paragraph and retype it. New words use the document's own font when the file holds the letters, and you are told before you type if not." (146) | "Click a paragraph and retype it. New words use the document's own font when the file holds the letters, and you are told as you type if not." (142) |
+
+Source: the extension's `useTextEdit.ts` (1.6.1 source): `beginEdit` calls `decideNow(block, block.text)`, and `updateDraft` calls `decideNow(block, current.draft)` after `DECIDE_DEBOUNCE_MS` (150). Not checked in a real run of the extension: read from the code only.
+
+Regression test: `tests/edit-text-page.test.ts`, "says the missing letters are named as you type, not before" (new). Before, it failed on "before you type".
+
+Figures: the built page's `meta name="description"`, `og:description` and the Article entry's `description` read the new sentence (142 characters). Nothing visible on the page changed. The link preview draws the headline and the after sheet, not the description: not remade.

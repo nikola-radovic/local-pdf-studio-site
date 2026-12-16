@@ -141,7 +141,7 @@ export const pages: readonly PageEntry[] = [
     label: 'Edit PDF text in the same font',
     title: 'Edit PDF Text in the Same Font: Free, No Sign-Up',
     description:
-      "Click a paragraph and retype it. New words use the document's own font when the file holds the letters, and you are told before you type if not.",
+      "Click a paragraph and retype it. New words use the document's own font when the file holds the letters, and you are told as you type if not.",
     headline: 'Edit the text in a PDF and keep its font.',
     campaign: 'edit-text',
     related: ['fill-from-excel', 'redact'],

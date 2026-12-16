@@ -114,6 +114,16 @@ describe('the Edit text page in the registry', () => {
   });
 });
 
+describe('the Edit text description (edit-text-description-says-told-before-you-type)', () => {
+  it('says the missing letters are named as you type, not before', () => {
+    // The extension decides a paragraph's font on its own text when it opens, then again
+    // 150 ms after each change (useTextEdit.ts: beginEdit, updateDraft, DECIDE_DEBOUNCE_MS).
+    expect(PAGE.description).not.toMatch(/before you type/);
+    expect(PAGE.description).toMatch(/you are told as you type if not\.$/);
+    expect(PAGE.description.length).toBeLessThanOrEqual(155);
+  });
+});
+
 describe('the built Edit text page', () => {
   it("carries the registry's title, description and headline", () => {
     const doc = page();
