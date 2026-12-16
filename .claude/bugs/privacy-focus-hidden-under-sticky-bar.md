@@ -26,3 +26,16 @@ Rule: WCAG 2.2 AA 2.4.11 Focus Not Obscured (Minimum): a focused component is no
 
 - `src/components/OnThisPage.astro` (`.on-this-page { position: sticky; top: 0 }` below 60em)
 - `src/pages/privacy/index.astro` (`scroll-margin-top: 6rem` on headings only). A `scroll-padding-top` on the page's scroller below 60em, the bar's height, applies to focus scrolling as well.
+
+## Fixed on 16 December 2026
+
+Commit: `fix(privacy): Kept a focused link clear of the sticky bar` on `fix/prelaunch-2`.
+
+What changed (`src/pages/privacy/index.astro`): below 60em, `html { scroll-padding-top: 6.5rem }`, scoped to this page, replaces the headings' `scroll-margin-top: 6rem` below 60em (from 60em they keep their 2rem). Chrome treats the padded strip as outside the screen, so a link Tab or Shift+Tab moves to under the bar is scrolled into view below it. 6.5rem and not 6rem: the bar measures up to 6.34rem when the section name in it takes two lines (101.4 px at 320 to 349 px, 16 px root; 126.0 px at 320 to 436 px, 20 px root), 4.79rem otherwise. No layout change.
+
+Regression tests (`tests/privacy-page.test.ts`, new describe "focus below the bar"): the page's styles hold `html { scroll-padding-top: 6.5rem }` in a below-60em rule, no `scroll-margin-top` there, and the home page has no `scroll-padding-top`. Before the fix the first failed.
+
+Figures:
+- Real Shift+Tab (agent-browser, trusted key; one keydown counted a press, no storm) onto each of the 7 policy links that follow another link, each placed at 20 px from the top under the bar: before, 7 of 7 COVERED at 390 x 844 and 7 of 7 at 800 x 844 (16 px root; link at 19.5 to 69.4 px, bar to 76.6 px, `elementFromPoint` on the bar). After, 7 of 7 clear at 390 and 800 (16 px root) and at 320 and 800 (20 px root): Chrome scrolls each to 449 to 518 px.
+- Walk at every width 320 to 1440 px, both roots (focus, then the nearest scroll Tab uses, from just above the screen): before, 9 of 9 links wholly under the bar at 320 to 767 px (16 px root); after, none wholly or partly under it at any width at either root.
+- The 12 list links (scripts on): headings land at 104 px (6.5rem) where they landed at 96 px; at 320 px with a two-line name the bar reaches 101 px, which the 96 px landing sat under.

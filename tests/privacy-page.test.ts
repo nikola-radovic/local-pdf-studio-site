@@ -528,6 +528,28 @@ describe('privacy page with the counter on', () => {
   });
 });
 
+describe('privacy page: focus below the bar (privacy-focus-hidden-under-sticky-bar)', () => {
+  // Below 60em "On this page" is a bar that stays at the top of the screen. The page's
+  // scroller keeps 6.5rem clear under the top edge (the bar is up to 6.34rem tall), so a
+  // link Tab or Shift+Tab brings in from above stops below the bar, as a heading does.
+  const styles = Array.from(doc.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
+  const below60 = /@media[^{]*(?:width\s*<\s*60em|max-width:\s*59\.9+\d*em)[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g;
+  const narrowRules = Array.from(styles.matchAll(below60), (match) => match[1]).join('\n');
+
+  it('keeps 6.5rem under the top edge clear of focus scrolling below 60em', () => {
+    expect(narrowRules).toMatch(/(?:^|[}\s,])html[^{,]*\{[^}]*scroll-padding-top:\s*6\.5rem/);
+  });
+
+  it('lands a heading at the same 6.5rem: the padding, not a margin on top of it', () => {
+    expect(narrowRules, 'no heading margin adds to the padding below 60em').not.toMatch(/scroll-margin-top/);
+  });
+
+  it('leaves every other page’s scroller alone', () => {
+    const home = readFileSync(join(DIST, 'index.html'), 'utf8');
+    expect(home).not.toMatch(/scroll-padding-top/);
+  });
+});
+
 describe('privacy page: how a visitor reaches it', () => {
   it('is linked from the footer’s About column on the home page, as "Privacy policy"', () => {
     const homeFile = join(DIST, 'index.html');

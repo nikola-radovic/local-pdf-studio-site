@@ -172,9 +172,17 @@ const SENDING_READ_ON = '2026-12-11';
     gap: 1rem;
   }
 
-  /* A heading a link lands on stops below the bar that stays at the top on a phone. */
-  .policy-layout :global(:is(h2, h3)[id]) {
-    scroll-margin-top: 6rem;
+  /*
+   * Below 60em "On this page" is a bar that stays at the top of the screen. The
+   * page’s scroller keeps 6.5rem clear under the top edge (the bar is up to 6.34rem
+   * tall, when the section name in it takes two lines), so a heading a link
+   * lands on, and a link Tab or Shift+Tab brings in from above, stops below the
+   * bar rather than under it (WCAG 2.4.11).
+   */
+  @media (width < 60em) {
+    :global(html) {
+      scroll-padding-top: 6.5rem;
+    }
   }
 
   @media (min-width: 48em) {
