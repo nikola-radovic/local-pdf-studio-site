@@ -16,20 +16,26 @@
   --rule-strong: #8a8577; /* borders that carry meaning: 3.5 on paper */
   /*
    * The extension's primary colour, the site's one accent (the owner's choice of
-   * 16 December 2026): links, buttons, step numbers, the figure bracket, the
-   * focus ring. 3.4 on paper and 3.2 on desk, below the 4.5 small text needs.
+   * 16 December 2026): the button fill, a link's underline, the figure bracket,
+   * the focus ring. 3.4 on paper and 3.2 on desk: never small text on the light
+   * page, which needs 4.5 (the owner, 16 December 2026).
    */
   --coral: #ff385c;
 
   /* Roles */
-  --link: var(--coral);
+  /* A link is ink with a coral underline in light mode: 17.9 on paper, 16.6 on desk. */
+  --link: var(--ink);
+  --link-line: var(--coral); /* a link's underline, the marked section's bar, a card's arrow on hover */
   /*
-   * The extension's own primary button: coral, darker on hover. White on coral
-   * measures 3.5; on the hover colour 4.9. Its edge on an ink section: 5.3.
+   * The extension's primary button, coral in both modes with the navy label dark
+   * mode had (the owner, 16 December 2026): 5.3. Hover takes dark mode's lighter
+   * coral, the extension's dark hover, as the navy on the light hover #e00b41
+   * measured 3.8: 6.0. Its edge on an ink section: 5.3, on hover 6.0; on paper
+   * 3.37, on hover 2.97: the label, not the edge, names the button.
    */
   --button-fill: var(--coral);
-  --button-fill-hover: #e00b41;
-  --button-label: #ffffff;
+  --button-fill-hover: #ff5475;
+  --button-label: #0b1220;
   --button-quiet-hover: #f2f2f2; /* the extension's secondary hover; ink on it 16.9 */
   --focus-ring: var(--coral);
   --sheet-ink: #0b1220; /* text drawn on a sheet stays dark in both modes */
@@ -128,8 +134,6 @@
     --rule: var(--dark-rule); /* hairlines, decoration only */
     --rule-strong: var(--dark-rule-strong); /* 4.9 on paper, 4.5 on desk */
     --link: var(--dark-link); /* 5.3 on paper */
-    --button-fill-hover: #ff5475; /* the extension's dark hover: 6.0 under navy */
-    --button-label: #0b1220; /* 5.3 on coral */
     --button-quiet-hover: var(--dark-button-quiet-hover);
     --shadow-sheet: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.35);
   }

@@ -29,14 +29,18 @@ text needs 4.5, large text and meaningful borders 3.
 | Ink, soft | `--ink-soft` | `#4a5265` | Secondary text, captions | 7.5 on paper, 6.9 on desk |
 | Rule | `--rule` | `#e3dfd6` | Hairlines, decoration only | |
 | Rule, strong | `--rule-strong` | `#8a8577` | Borders that carry meaning | 3.5 on paper |
-| Coral | `--coral` | `#ff385c` | The one accent, the extension's primary colour: links, button fill (white label), the bracket on figures, the focus ring, the logo | 3.4 on paper, 3.2 on desk; 3.5 under white |
+| Coral | `--coral` | `#ff385c` | The one accent, the extension's primary colour: button fill (navy label), a link's underline (`--link-line`), the bracket on figures, the focus ring, the logo; never small text on the page | 3.4 on paper, 3.2 on desk; 5.3 under navy |
 
 The owner chose the extension's own primary colour for every accent on 16
-December 2026, so the site and the extension share one coral. It measures
-below the 4.5 that small text needs: 3.4 for a link on paper, 3.5 for a
-button's white label. The button's hover colour is the extension's `#e00b41`
-(4.9 under white). The outlined button's hover fill is the extension's
-secondary hover grey, `#f2f2f2`. The logo keeps the deeper red `#c8093a` in its
+December 2026, so the site and the extension share one coral. As text it
+measures below the 4.5 that small text needs (3.4 on paper, 3.5 under white),
+so on 16 December 2026 the owner kept it as the button fill and the line
+under a link, not as text: in light mode a button takes the navy label dark
+mode has (`#0b1220`, 5.3), and a link is ink (`--link`) with a coral
+underline. The button's hover colour is dark mode's lighter coral `#ff5475`,
+the extension's dark hover, in both modes (6.0 under navy): navy on the
+extension's light hover `#e00b41` measures 3.8. The outlined button's hover
+fill is the extension's secondary hover grey, `#f2f2f2`. The logo keeps the deeper red `#c8093a` in its
 two faint pen strokes: they are part of the mark.
 
 **Dark mode** follows the visitor's system setting; there is no switch.
@@ -152,7 +156,7 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   (`OnThisPage`): from 60em a narrow column, the first 3 of the 12 columns,
   that stays in view while the page scrolls, the text from column 5; below,
   a bar that stays at the top of the screen and opens into the list over the
-  text. The section being read is marked in ink with a bar in the link colour.
+  text. The section being read is marked in ink with a coral bar.
   Its links work with scripts off; a small script of the site's own marks the
   section and closes the bar when a link is chosen. The policy's three dates
   open the column as cards: two stating cards and the address's link card,
@@ -192,7 +196,7 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   column 5, the line every section's text starts on; below, the text under
   the title. Every limit carries the same `info` icon, as every "What it does
   not do" card carries `x`; a limit that points to another job page is a row
-  that is the link, the page's name under its text in the link colour. Questions run in two ruled columns from 75em, read down the
+  that is the link, the page's name under its text drawn as a link. Questions run in two ruled columns from 75em, read down the
   first, then the second: a hairline above each item. Lists that are not
   numbered steps are ruled, not bulleted.
 - The top of a page: the headline across up to 10 columns; under it the lead,
@@ -224,8 +228,9 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   desk colour, with 16 px corners and no border, and the whole card is the
   link (`.card-link`). A card that states something has a hairline outline and
   12 px corners (`.card`). Inside an ink section every card is outlined. Hover
-  and focus change a colour and move nothing: the card's name and arrow turn to
-  the link colour, and the focus ring goes round the whole card.
+  and focus change a colour and move nothing: the card's name takes a link's
+  look (in light mode the coral underline, in dark mode and on ink the coral),
+  its arrow turns coral, and the focus ring goes round the whole card.
 - **The home page's three checks** are cards that link (outlined, on ink): an
   icon with an arrow at the right, a title, and one or two short sentences in
   soft ink with the phrase that matters in full ink (`.key`), so each reads at
@@ -377,8 +382,8 @@ letter (home page), final install row, and "Send to my computer".
 How each is drawn: the header's store button is filled, as every install
 button is. The "In short" list is linked cards, its numbers in grey
 circles. The limits list is ruled rows. The question list runs in two ruled columns from 75em: a hairline
-above each item, none around the list. The footer's links are in ink, and turn to the link colour on hover and
-focus.
+above each item, none around the list. The footer's links are in ink, and take a link's look on hover and focus
+(underlined in coral in light mode, coral in dark mode).
 
 **The install button.** Label: "Add to Chrome, free". Under it: "Chrome on a
 computer. No account." On a phone the main button becomes "Send to my computer"

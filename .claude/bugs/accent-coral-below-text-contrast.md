@@ -41,3 +41,22 @@ Scripted walk (all text nodes, ancestor backgrounds composited, opacity applied)
 - `src/styles/base.css`: `a`, `.button`, `.card-link:hover .card-target`
 - `src/components/EditedLetter.astro` (the drawn bar's label), `JobRow.astro`, `JobLink.astro`, `Footer.astro`, `Breadcrumbs.astro`
 - DESIGN.md, Colour; DECISIONS.md 2026-12-16
+
+## Fixed on 16 December 2026
+
+Commit: `fix(colour): Gave buttons a navy label and links an ink colour` on `fix/prelaunch-2` (the hash is in `git log`; the report names it).
+
+What changed, by the owner's answer of 16 December 2026: `--button-label` is the navy `#0b1220` in both modes, `--button-fill-hover` is dark mode's `#ff5475` in both modes (navy on the old light hover `#e00b41` measured 3.83), `--link` is ink in light mode with the coral underline under a new name, `--link-line` (`var(--coral)`). The footer's and header's hover underline, the limit's linked name, the section bar on the privacy page and the cards' arrows take `--link-line`; a link card's name on hover keeps ink and gains the coral underline in light mode. Dark mode is unchanged (measured). No colour value was added to tokens.css; `#e00b41` left it.
+
+Regression test: `tests/colour-contrast.test.ts` (new) resolves tokens.css in light, dark and both ink sections and wants 4.5 for each button label on its fill and hover fill and each link on paper and desk. Before: 4 failed (3.52 for the label, 3.37 for the link).
+
+| Pair | Before | After |
+|---|---|---|
+| Button label on fill, light | white on #ff385c 3.52 | navy 5.32 |
+| Button label on hover, light | white on #e00b41 4.89 | navy on #ff5475 6.04 |
+| Link on paper, light | #ff385c 3.37 | ink 17.94 |
+| Link card's name on hover (desk), light | #ff385c 3.12 | ink 16.59, coral underline |
+| Footer and header link on hover, light | #ff385c 3.37 | ink 17.94, coral underline |
+| Contrast walk, ten pages, 1440 x 900 and 390 x 844 (Android), light and dark | 2 to 19 failing text nodes a page | none outside the home drawing (tickets home-drawing-dimmed-text-alternative-omits-its-words, and the drawn "Edit text" label at 3.52, left for the owner) |
+
+Width does not change a colour; the colours were read at 1440 and 390 px in both modes.

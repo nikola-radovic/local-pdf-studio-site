@@ -104,6 +104,7 @@ time {
 
 a {
   color: var(--link);
+  text-decoration-color: var(--link-line);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   transition: color var(--transition-colour);
@@ -412,9 +413,25 @@ main:has(> .section-ink:last-child) + .site-footer {
   border-radius: inherit;
 }
 
+/* The name takes the link's look on hover and focus: ink with the coral underline in light mode, coral in dark mode and on ink. */
 .card-link:hover .card-target,
 .card-target:focus-visible {
   color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-color: var(--link-line);
+  text-decoration-thickness: 1px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .card-link:hover .card-target,
+  .card-target:focus-visible {
+    text-decoration-line: none;
+  }
+}
+
+.section-ink .card-link:hover .card-target,
+.section-ink .card-target:focus-visible {
+  text-decoration-line: none;
 }
 
 /* The focus ring goes round the whole card, which is the link's target. */
@@ -472,7 +489,7 @@ main:has(> .section-ink:last-child) + .site-footer {
 
 .card-link:hover .card-arrow,
 .card-link:focus-within .card-arrow {
-  color: var(--link);
+  color: var(--link-line);
 }
 
 /*
@@ -689,7 +706,7 @@ svg.icon {
  * beside it and the text under the title; from 60em the text moves to the
  * right of the title and starts on column 5, the line every section's text
  * starts on. A limit that links to another job page is a row that is the
- * link, its page's name in the link colour.
+ * link, its page's name drawn as a link: underlined in coral.
  */
 .limits {
   display: grid;
@@ -747,12 +764,14 @@ svg.icon {
 
 .limits .card-target {
   color: var(--link);
-  text-decoration: underline;
+  text-decoration-line: underline;
+  text-decoration-color: var(--link-line);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
 .limits .card-link:hover .card-target {
+  text-decoration-line: underline;
   text-decoration-thickness: 2px;
 }
 

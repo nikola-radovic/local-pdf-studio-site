@@ -227,9 +227,9 @@ const { items } = Astro.props as OnThisPageProps;
     outline-offset: -3px;
   }
 
-  /* The section being read: in ink, with the link colour's bar on its left. */
+  /* The section being read: in ink, with a coral bar on its left (a link's underline colour). */
   .on-this-page-list a[aria-current] {
-    border-left-color: var(--link);
+    border-left-color: var(--link-line);
     color: var(--ink);
   }
 

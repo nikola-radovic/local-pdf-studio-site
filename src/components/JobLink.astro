@@ -2,9 +2,9 @@
 /**
  * A small card that is a link to one job page: filled with the desk colour,
  * the job's icon in its tile (`jobRow.icon`), its name in the serif and an
- * arrow, the whole card the link (its `.card-target` stretches over it). The
- * name and the arrow turn to the link colour on hover, and the focus ring goes
- * round the card. Used inside a `<ul>`: a job page's Related links
+ * arrow, the whole card the link (its `.card-target` stretches over it). On
+ * hover the name takes a link's look (the coral underline in light mode) and
+ * the arrow turns coral, and the focus ring goes round the card. Used inside a `<ul>`: a job page's Related links
  * (`RelatedPages`) and the not-found page's jobs (`JobList`).
  */
 import type { PageEntry } from '../config/pages.ts';
@@ -53,6 +53,6 @@ const { page } = Astro.props as JobLinkProps;
 
   .job-link:hover .job-link-arrow,
   .job-link:focus-within .job-link-arrow {
-    color: var(--link);
+    color: var(--link-line);
   }
 </style>

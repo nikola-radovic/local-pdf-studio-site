@@ -4,8 +4,9 @@
  * with the desk colour, no border, the whole card the link. Top to bottom: the
  * job's icon in its tile, with an arrow at the right; the job's name in the
  * serif; one sentence on the result. The name is the link (so a screen reader
- * hears the job's name alone), stretched over the card; the name and the arrow
- * turn to the link colour on hover, and the focus ring goes round the card.
+ * hears the job's name alone), stretched over the card; on hover the name takes
+ * a link's look (the coral underline in light mode) and the arrow turns coral,
+ * and the focus ring goes round the card.
  *
  * Everything comes from the page's registry entry: `label`, `path`,
  * `jobRow.result` and `jobRow.icon`, the icon the extension draws on that
@@ -58,7 +59,7 @@ if (!row) {
 
   .job-card:hover .job-card-arrow,
   .job-card:focus-within .job-card-arrow {
-    color: var(--link);
+    color: var(--link-line);
   }
 
   .job-name {
