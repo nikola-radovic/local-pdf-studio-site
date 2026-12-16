@@ -70,8 +70,8 @@ there: coral on navy measures 5.3, on the dark desk 4.9. Card outlines on ink me
 every hairline is.
 
 The home page's drawn letter stays light in both modes, as a sheet does, and
-takes light values by name (`--sheet-*`). Its dimmed paragraphs and the old
-rent are Rule, strong on white, 3.7: below what text needs, so this colour is
+takes light values by name (`--sheet-*`). Its dimmed paragraphs
+are Rule, strong on white, 3.7: below what text needs, so this colour is
 used only inside the drawing, whose text alternative carries its words.
 The fill page's drawn key receipts are sheets too: white in both modes, in
 `--sheet-ink`, each named by its own text alternative.
@@ -290,10 +290,10 @@ in rem too, so they keep their proportions at Chrome's Large font size.
   text alternative is the description the picture it replaced had. The letter
   is set in Georgia with ordinary fallbacks and no font file. Every paragraph
   has the dashed outline Edit text draws; all but the rent paragraph are
-  dimmed. The old rent, $1,495, struck through in grey, is the drawing's
-  addition: the extension replaces the words and shows no struck-through text.
-  The new rent, $1,450, follows it with the coral underline, at the size and
-  weight of the words around it. Nothing animates. Every top figure is built
+  dimmed. The rent reads only the new figure, $1,450, as the extension leaves
+  it: the extension replaces the words and shows no struck-through text, so
+  the drawing shows none (the owner, 16 December 2026). The new rent carries
+  the coral underline, at the size and weight of the words around it. Nothing animates. Every top figure is built
   so a picture of another size can take its place with no layout change.
 - A capture of a panel is cut inside the panel's own edge, so the site's
   hairline frame is the only edge: the panel's border and rounded corners

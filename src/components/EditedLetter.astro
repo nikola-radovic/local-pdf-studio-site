@@ -8,12 +8,12 @@
  * repository) with the rent as the edit left it, every paragraph inside the
  * dashed outline the extension draws while Edit text is the tool.
  *
- * Two things are the drawing's own, to show the edit at a glance: the old rent,
- * $1,495, stays in grey and struck through before the new one (the extension
- * shows only the new text), and every paragraph but the edited one is dimmed.
- * The new rent carries the coral underline, in the size and weight of the
- * words around it; it is the figure's mark (`data-part="mark"`), with "Edited"
- * as its hidden label. Nothing moves.
+ * One thing is the drawing's own, to show the edit at a glance: every
+ * paragraph but the edited one is dimmed. The rent reads only the new figure,
+ * as the extension leaves it (the owner, 16 December 2026, dropped the
+ * struck-through old rent). The new rent carries the coral underline, in the
+ * size and weight of the words around it; it is the figure's mark
+ * (`data-part="mark"`), with "Edited" as its hidden label. Nothing moves.
  *
  * The letter is set in Georgia, the font the bar names, with the usual
  * fallbacks and no font file. Like a sheet, the drawing stays light in dark
@@ -58,7 +58,7 @@ const { alt } = Astro.props as EditedLetterProps;
           would be glad to renew it for twelve months.
         </p>
         <p class="drawn-box drawn-edited">
-          The monthly rent for the new term will be <del>$1,495</del> <ins data-part="mark">$1,450<span
+          The monthly rent for the new term will be <ins data-part="mark">$1,450<span
               class="visually-hidden"> Edited</span></ins>, due on the first of each month from 1 February 2027. The
           deposit you already hold with us carries over, so there is nothing further to pay when you sign.
         </p>
@@ -193,12 +193,6 @@ const { alt } = Astro.props as EditedLetterProps;
   .drawn-edited {
     color: var(--sheet-ink);
     outline-color: var(--coral);
-  }
-
-  .drawn-edited del {
-    color: var(--sheet-ink-dim);
-    text-decoration: line-through;
-    text-decoration-thickness: 1px;
   }
 
   .drawn-edited ins {

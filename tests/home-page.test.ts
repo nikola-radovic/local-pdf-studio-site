@@ -174,7 +174,15 @@ describe('the built home page', () => {
     for (const label of ['Edit text', 'Original font: Georgia', 'Verified']) {
       expect(bar, `the bar reads ${label}`).toContain(label);
     }
-    expect(text(drawing?.querySelector('del')), 'the old rent, struck through').toBe('$1,495');
+    expect(
+      drawing?.querySelector('del, s, strike'),
+      'no struck-through text: the extension replaces the words and shows only the new rent',
+    ).toBeNull();
+    expect(text(drawing), 'the old rent is not drawn').not.toContain('$1,495');
+    expect(
+      readFileSync(join(ROOT, 'src/components/EditedLetter.astro'), 'utf8'),
+      'no line drawn through text in the drawing',
+    ).not.toMatch(/line-through/);
     const mark = drawing?.querySelector('ins[data-part="mark"]');
     expect(text(mark), 'the new rent is the mark, with "Edited" as its hidden label').toBe('$1,450 Edited');
     expect(text(mark?.querySelector('.visually-hidden'))).toBe('Edited');
