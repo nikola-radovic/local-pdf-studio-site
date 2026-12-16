@@ -43,7 +43,7 @@
    * The home page's drawn letter and Edit text bar stay light in both modes, as
    * a sheet does, so they take light values by name. Each is a value above.
    */
-  --sheet-ink-dim: #8a8577; /* the dimmed paragraphs: Rule, strong; 3.7 on sheet, so only inside the drawing, whose text alternative carries its words */
+  --sheet-ink-dim: #4a5265; /* the dimmed paragraphs: Ink, soft; 7.8 on sheet, so the dimmed words read as text (the owner, 16 December 2026) */
   --sheet-rule: #e3dfd6; /* the bar's dividers and the dimmed paragraphs' dashed outlines: Rule */
   --sheet-accent: #ff385c; /* the bar's Edit text label: Coral */
   --sheet-desk: #f3f1ec; /* the viewer around the drawn sheet: Desk */

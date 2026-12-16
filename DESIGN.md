@@ -70,9 +70,11 @@ there: coral on navy measures 5.3, on the dark desk 4.9. Card outlines on ink me
 every hairline is.
 
 The home page's drawn letter stays light in both modes, as a sheet does, and
-takes light values by name (`--sheet-*`). Its dimmed paragraphs
-are Rule, strong on white, 3.7: below what text needs, so this colour is
-used only inside the drawing, whose text alternative carries its words.
+takes light values by name (`--sheet-*`). Its dimmed paragraphs are the
+light Ink, soft on white, 7.8, and the edited paragraph full ink, 18.7: the
+dimmed words read as text, since the text alternative names the bar, the
+letter's sender and addressee and the new rent, not every word (the owner,
+16 December 2026).
 The fill page's drawn key receipts are sheets too: white in both modes, in
 `--sheet-ink`, each named by its own text alternative.
 

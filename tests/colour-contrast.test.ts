@@ -83,6 +83,13 @@ describe('colour contrast of the accent (accent-coral-below-text-contrast)', () 
     expect(baseCss).toMatch(/\ba \{[^}]*text-decoration-color: var\(--link-line\);/);
   });
 
+  it("gives the home drawing's dimmed paragraphs 4.5 to 1 on the sheet (home-drawing-dimmed-text-alternative-omits-its-words)", () => {
+    // The drawing stays light in both modes, so one pair holds for both.
+    const dim = resolveColour(light, '--sheet-ink-dim');
+    expect(ratio(dim, resolveColour(light, '--sheet'))).toBeGreaterThanOrEqual(4.5);
+    expect(dim, 'an existing value: the soft ink').toBe(resolveColour(light, '--ink-soft'));
+  });
+
   it('never sets text in the coral itself: an underline, a bar or an arrow only', () => {
     const sources = [baseCss, tokensCss];
     for (const css of sources) {

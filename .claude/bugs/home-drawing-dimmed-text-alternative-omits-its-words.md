@@ -30,3 +30,13 @@ Related: home-drawn-letter-shows-marks-the-extension-does-not-draw (the struck-t
 - `src/components/EditedLetter.astro` (the `aria-label`, the dimmed paragraphs)
 - `src/styles/tokens.css` `--sheet-ink-dim`
 - DESIGN.md, Colour and Pictures (the drawn letter)
+
+## Fixed on 16 December 2026
+
+Commit: `fix(home): Raised the drawing's dimmed text to the soft ink` on `fix/prelaunch-2`.
+
+What changed, by the owner's default of 16 December 2026: `--sheet-ink-dim` in tokens.css is the light soft ink `#4a5265` (an existing value) in place of Rule, strong `#8a8577`; the letterhead's rule under it takes the same value. The text alternative is unchanged, word for word. DESIGN.md, Colour, now gives the dimmed and edited figures and no longer says the alternative carries the dimmed words.
+
+Regression test: `tests/colour-contrast.test.ts`, "gives the home drawing's dimmed paragraphs 4.5 to 1 on the sheet": before, 3.68; after, 7.82.
+
+Figures, home page, contrast walk at 1440 x 900 and 390 x 844, light and dark (the drawing stays light): the 14 dimmed text nodes from 3.68 to 7.82; the edited paragraph stays full ink, 18.72. The one text node still under 4.5 on the page is the drawn bar's "Edit text" label (#ff385c on white, 3.52), which the owner's answers do not cover: left for the owner. Colour does not move layout; the drawing's width sweep is the previous ticket's.
