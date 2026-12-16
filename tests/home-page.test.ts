@@ -256,9 +256,13 @@ describe('the built home page', () => {
   it('gives each check a short text in soft ink, its key phrase in ink, and one link over the card; check 3 says what the saves sent', () => {
     // The owner, 15 December 2026: cards with an icon, a title and a short text, the
     // phrase that matters emphasised, each card linked to the page its words rest on.
-    // A code address in a check, if one comes back, stays on one line: at 320 px with
-    // the 20 px root a card's text column is narrower than chrome-extension://
-    // (228.44 px, measured 11 December).
+    // A code address in a check, if one comes back, stays on one line and inside the card's
+    // text: at 320 px with the 20 px root that text is 218 px wide, and the mono stack draws
+    // 20 characters there at 226.27 px (measured in Chrome, agent-browser 0.34.0, the built page,
+    // 16 December 2026), so a token's width is its length times 226.27 / 20. The width check
+    // 2405f53 dropped is restored here (the second audit, row 11).
+    const COLUMN = 218;
+    const perCharacter = 226.27 / 20;
     const checks = Array.from(block(page(), 'why-it-stays').querySelectorAll('ol > li[data-part="step"]'));
     expect(checks).toHaveLength(3);
     for (const [index, check] of checks.entries()) {
@@ -270,6 +274,11 @@ describe('the built home page', () => {
       expect(text(check.querySelector('strong.key')), `check ${index + 1} emphasises one phrase`).not.toBe('');
       for (const code of Array.from(check.querySelectorAll('code'))) {
         expect(code.closest('.nowrap'), `"${text(code)}" is kept on one line`).not.toBeNull();
+        const width = Math.round(text(code).length * perCharacter * 10) / 10;
+        expect(
+          width,
+          `"${text(code)}" in check ${index + 1} is ${width} px at the 20 px root, wider than the card's ${COLUMN} px text at 320 px`,
+        ).toBeLessThanOrEqual(COLUMN);
       }
     }
     expect(block(page(), 'why-it-stays').querySelector('.why-sources'), 'no source line under the cards').toBeNull();

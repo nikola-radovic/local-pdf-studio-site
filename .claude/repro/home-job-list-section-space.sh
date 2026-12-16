@@ -3,17 +3,21 @@
 #
 # Builds the current source into a temporary folder (never dist/, which the
 # suite owns), serves it on 127.0.0.1, and measures on the home page the space
-# from the job list's last row to the hairline of "Why it stays on your
-# computer" (that section's 1 px top border):
+# from the job list's lowest card (its border box: a card is its own last
+# content) to the painted top edge of "Why it stays on your computer":
 #   - at the 16 px root and at a 20 px root (a fresh Chrome profile with
 #     webkit.webprefs.default_font_size 20, Chrome's Large);
 #   - in a same-origin iframe resized from 320 to 1440 px in 8 px steps, plus
 #     one pixel either side of each em breakpoint in the CSS, and at real
 #     viewports either side of 48em.
 # The rule (CLAUDE.md, "Measure before a page is done"): 72 px below 48em,
-# 112 px from 48em, 90 and 140 px at the 20 px root, within 0.6 px. It also
-# checks the list's own row spacing, 1.25rem from a hairline to a row's first
-# content and from a row's last content to the next hairline.
+# 112 px from 48em, 90 and 140 px at the 20 px root, within 0.6 px.
+#
+# Repaired on 16 December 2026 (the second audit, row 11): it selected
+# `.job-rows > li`, which the job cards of 2405f53 replaced, so it measured
+# nothing. It now selects the cards by `[data-part="job-row"]`. The rows' own
+# spacing (1.25rem from a hairline to a row's text) went with the hairline rows:
+# a card has no hairline.
 #
 # Exit 1 when any width misses either; 0 when every width holds; 2 when the
 # repro could not run. Needs agent-browser, python3 and the repository's
@@ -68,37 +72,20 @@ done
 URL="http://127.0.0.1:$PORT/"
 
 # The measurement. MODE "sweep" resizes an iframe; MODE "here" measures the
-# top document at the browser's real viewport. A row's content is the union of
-# its range's client rects, as the ticket's console line measures it.
+# top document at the browser's real viewport.
 MEASURE=$(cat <<'JS'
 (async () => {
   const MODE = '__MODE__';
   const TOL = 0.6;
   const measure = (win, doc) => {
     const rem = parseFloat(win.getComputedStyle(doc.documentElement).fontSize);
-    const box = (el) => {
-      const r = doc.createRange();
-      r.selectNodeContents(el);
-      const rects = [...r.getClientRects()].filter((b) => b.height > 0);
-      return { top: Math.min(...rects.map((b) => b.top)), bottom: Math.max(...rects.map((b) => b.bottom)) };
-    };
     const why = doc.querySelector('[data-block="why-it-stays"]');
-    const rows = [...doc.querySelectorAll('[data-block="jobs"] .job-rows > li')];
-    if (!why || rows.length === 0) return { error: 'no job rows or no why-it-stays section' };
+    const rows = [...doc.querySelectorAll('[data-block="jobs"] [data-part="job-row"]')];
+    if (!why || rows.length === 0) return { error: 'no job cards or no why-it-stays section' };
     const want = (win.matchMedia('(min-width: 48em)').matches ? 7 : 4.5) * rem;
-    const gap = why.getBoundingClientRect().top - box(rows.at(-1)).bottom;
-    const rowWant = 1.25 * rem;
-    const rowGaps = [];
-    rows.forEach((row, i) => {
-      const r = row.getBoundingClientRect();
-      const hair = parseFloat(win.getComputedStyle(row).borderTopWidth);
-      rowGaps.push(+(box(row).top - (r.top + hair)).toFixed(2));
-      if (i < rows.length - 1) rowGaps.push(+(rows[i + 1].getBoundingClientRect().top - box(row).bottom).toFixed(2));
-    });
-    return {
-      width: win.innerWidth, rem, rows: rows.length, gap: +gap.toFixed(2), want,
-      off: Math.abs(gap - want) > TOL, rowWant, rowOff: rowGaps.filter((g) => Math.abs(g - rowWant) > TOL),
-    };
+    const lowest = Math.max(...rows.map((row) => row.getBoundingClientRect().bottom));
+    const gap = why.getBoundingClientRect().top - lowest;
+    return { width: win.innerWidth, rem, rows: rows.length, gap: +gap.toFixed(2), want, off: Math.abs(gap - want) > TOL };
   };
   if (MODE === 'here') {
     await document.fonts.ready;
@@ -176,7 +163,6 @@ for (const line of lines) {
     const s = summary[key];
     s.widths++; s.gaps.add(m.gap); s.from = Math.min(s.from, m.width); s.to = Math.max(s.to, m.width);
     if (m.off) { s.off++; bad++; }
-    if (m.rowOff.length) { console.log(`BUG: the job list's own row spacing moved at ${m.width} px (${root} px root): ${m.rowOff.join(', ')} px, want ${m.rowWant} px`); bad++; }
   }
 }
 for (const [k, s] of Object.entries(summary)) {
@@ -185,8 +171,8 @@ for (const [k, s] of Object.entries(summary)) {
 if (broken) process.exit(2);
 if (checked === 0) { console.log('repro: nothing measured'); process.exit(2); }
 if (bad) {
-  console.log(`BUG: the space under the job list misses the section rule or the row spacing at ${bad} measurement(s): the last row's bottom padding adds to the section's own space`);
+  console.log(`BUG: the space under the job list misses the section rule at ${bad} measurement(s)`);
   process.exit(1);
 }
-console.log("ok: every width holds the section rule under the job list, and the list keeps its 1.25rem row spacing");
+console.log("ok: every width holds the section rule under the job list");
 NODE
