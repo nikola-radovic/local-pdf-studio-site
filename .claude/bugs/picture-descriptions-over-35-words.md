@@ -37,7 +37,7 @@ What changed (every fact kept, in its order):
   about Jordan Ellis, with …" (36 words in one sentence; now 5 and 33).
 - /remove-personal-information-from-pdf/, before sheet: split after "a yellow
   note beside it", not after the colon, because the part after the colon is
-  38 words alone: "… and a yellow note beside it. It also has contact
+  36 words alone: "… and a yellow note beside it. It also has contact
   lines with an email address and a phone number, and a filled Approved by
   field." (41 words in one sentence; now 24 and 19).
 
