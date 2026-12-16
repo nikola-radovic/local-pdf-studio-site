@@ -194,6 +194,24 @@ describe('the built home page', () => {
     expect(text(figure?.querySelector('figcaption')), 'the caption, word for word').toBe(TOP_CAPTION);
   });
 
+  it('keeps each date in the drawn letter whole, its parts joined by no-break spaces (home-drawn-letter-dates-break-across-lines)', () => {
+    const drawing = block(page(), 'top').querySelector('[role="img"]');
+    const words = drawing?.textContent ?? '';
+    const month = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
+    const any = new RegExp(`\\d{1,2}\\s+${month}\\s+\\d{4}`, 'g');
+    const whole = new RegExp(`^\\d{1,2}\\u00a0${month}\\u00a0\\d{4}$`);
+    const dates = words.match(any) ?? [];
+    expect(dates.map((date) => date.replace(/\s+/g, ' ')), 'the four dates of the letter').toEqual([
+      '12 November 2026',
+      '31 January 2027',
+      '1 February 2027',
+      '15 December 2026',
+    ]);
+    for (const date of dates) {
+      expect(whole.test(date), `"${date.replace(/\s+/g, ' ')}" is joined by no-break spaces`).toBe(true);
+    }
+  });
+
   it('lists the live job pages as rows, in registry order, under the address the header jumps to', () => {
     const doc = page();
     const jobs = block(doc, 'jobs');

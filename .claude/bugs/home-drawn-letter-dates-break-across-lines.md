@@ -35,3 +35,21 @@ The drawing stands for a document page, and a printed letter breaks its dates wh
 ## Where to look
 
 - `src/components/EditedLetter.astro` (paragraphs at lines 56 to 68)
+
+## Fixed on 16 December 2026
+
+Commit: `fix(home): Kept the drawn letter's dates on one line` on `fix/prelaunch-2`.
+
+What changed, by the owner's default of 16 December 2026: the four dates in `EditedLetter.astro` (12 November 2026, 31 January 2027, 1 February 2027, 15 December 2026) have their parts joined by `&nbsp;`. The words are unchanged.
+
+Regression test: `tests/home-page.test.ts`, "keeps each date in the drawn letter whole": wants the four dates, each joined by U+00A0. Before, it failed on "12 November 2026".
+
+Figures, a sweep of every width from 320 to 1440 px in 1 px steps (1,121 widths), home page, light and dark, store-button state, the same detector on both builds:
+
+| Date | Before, 16 px root | Before, 20 px root | After, both roots, light and dark |
+|---|---|---|---|
+| 31 January 2027 | 535 widths | 349 widths | none |
+| 1 February 2027 | 549 widths | 372 widths | none |
+| 15 December 2026 | 98 widths | 177 widths | none |
+
+(The audit sampled 150 widths in 8 px steps; this sweep took every pixel, with the old rent already gone.) No overflow and no sideways scroll at any width.

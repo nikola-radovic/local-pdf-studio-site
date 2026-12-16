@@ -15,6 +15,9 @@
  * size and weight of the words around it; it is the figure's mark
  * (`data-part="mark"`), with "Edited" as its hidden label. Nothing moves.
  *
+ * Each date's parts are joined by no-break spaces, so a date never breaks
+ * across lines, as everywhere on the site (CLAUDE.md, unit breaks).
+ *
  * The letter is set in Georgia, the font the bar names, with the usual
  * fallbacks and no font file. Like a sheet, the drawing stays light in dark
  * mode. Its words are copied text (`data-verbatim`), kept from page
@@ -45,7 +48,7 @@ const { alt } = Astro.props as EditedLetterProps;
           <p class="drawn-box drawn-company">Harbor Lane Property Co.</p>
           <p class="drawn-box drawn-address">1840 Harbor Lane, Portland, OR 00000</p>
         </div>
-        <p class="drawn-box drawn-gap">12 November 2026</p>
+        <p class="drawn-box drawn-gap">12&nbsp;November&nbsp;2026</p>
         <div class="drawn-lines drawn-gap">
           <p class="drawn-box">Jordan Ellis</p>
           <p class="drawn-box">Apartment 3B</p>
@@ -54,16 +57,16 @@ const { alt } = Astro.props as EditedLetterProps;
         <p class="drawn-box drawn-gap drawn-subject">Your lease renewal for Apartment 3B</p>
         <p class="drawn-box">Dear Jordan,</p>
         <p class="drawn-box">
-          Thank you for another good year at Harbor Lane. Your lease for Apartment 3B ends on 31 January 2027, and we
+          Thank you for another good year at Harbor Lane. Your lease for Apartment 3B ends on 31&nbsp;January&nbsp;2027, and we
           would be glad to renew it for twelve months.
         </p>
         <p class="drawn-box drawn-edited">
           The monthly rent for the new term will be <ins data-part="mark">$1,450<span
-              class="visually-hidden"> Edited</span></ins>, due on the first of each month from 1 February 2027. The
+              class="visually-hidden"> Edited</span></ins>, due on the first of each month from 1&nbsp;February&nbsp;2027. The
           deposit you already hold with us carries over, so there is nothing further to pay when you sign.
         </p>
         <p class="drawn-box">
-          Please sign and return the enclosed renewal by 15 December 2026. If you would rather talk it through first,
+          Please sign and return the enclosed renewal by 15&nbsp;December&nbsp;2026. If you would rather talk it through first,
           call the office any weekday and ask for Dana.
         </p>
         <p class="drawn-box drawn-gap">Yours sincerely,</p>
