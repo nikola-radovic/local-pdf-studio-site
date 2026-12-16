@@ -63,3 +63,21 @@ ring; ArrowRight scrolled it 256 px, then 394 px).
 that is a share of the box at every width below 48em (not capped at 15rem), so
 a fraction of the next receipt always shows, is one direction; the owner chose
 the layout, so the repair is the owner's call.
+
+## Fixed on 16 December 2026
+
+Commit: `fix(fill): Kept a receipt cut at the row's edge at every width` on `fix/prelaunch-2`.
+
+What changed (`src/pages/fill-pdf-forms-from-excel/index.astro`, the owner's leave of 16 December 2026 for a layout change to Fill's receipts): `.receipts` is a size container (`container-type: inline-size`), and `@container (min-width: 28rem)` sets `.receipt-list`'s `grid-auto-columns` to `calc((100% - 2rem) / 2.2)`: from a 28rem box, two receipts and a fifth of the third are in view. Under 28rem the old `min(15rem, 80%)` stays (one receipt and the next one's edge). From 48em nothing changes (three columns). The style comment says so.
+
+Regression test (`tests/fill-page.test.ts`, new describe "the receipt row below 48em"): it works the row out from the built CSS (the receipts' width, gap and container rule) at every window width from 320 px to 48em at both roots, and wants a receipt across the box's right edge with at least 24 px in view and 24 px out, and every receipt 189 px or wider. Before the fix it failed at 70 widths a root (505 to 574 px at 16 px; 637 to 706 px at 20 px).
+
+Figures, every width from 320 px to 48em in 1 px steps (the box scrolled to its start):
+
+| | 16 px root (448 widths) | 20 px root (640 widths) |
+|---|---|---|
+| Before: no receipt cut at the edge | 528 to 544 px (17 widths) | 660 to 680 px (21 widths) |
+| Before: cut, but under 24 px in or out | 505 to 527, 545 to 567 and 761 to 767 px | 637 to 659, 681 to 703 and 957 to 959 px |
+| After, light and dark | a receipt cut at every width; at least 30 px of it in view; every receipt 189 px or wider; "Tenant name" on one line | the same |
+
+Seen at 536 px (16 px root): two whole receipts and the third's edge, 22 px of it.

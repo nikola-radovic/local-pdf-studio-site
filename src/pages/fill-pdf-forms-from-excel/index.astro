@@ -291,7 +291,9 @@ const receiptAlt = (entry: (typeof ROWS)[number]): string =>
    * three receipts in three equal columns on the same width, so the table's
    * edges and the receipts' outer edges line up. Below 48em the receipts sit
    * in a row that scrolls sideways, one receipt and the edge of the next in
-   * view. Each scroller is a named region with a tab stop, so a keyboard can
+   * view; from a 28rem box, two receipts and a fifth of the third, so a receipt
+   * is always cut at the box's edge (a scrollbar does not show on every
+   * system). Each scroller is a named region with a tab stop, so a keyboard can
    * scroll it in every browser (Safari does not focus a scroll box by itself).
    * The table is named by `aria-label`: a hidden `<caption>` in a
    * collapsed-border table adds 1 px and doubles the rule under the header row.
@@ -351,6 +353,7 @@ const receiptAlt = (entry: (typeof ROWS)[number]): string =>
     overflow-x: auto;
     padding-bottom: 0.75rem;
     scroll-snap-type: x mandatory;
+    container-type: inline-size;
   }
 
   .receipt-list {
@@ -361,6 +364,18 @@ const receiptAlt = (entry: (typeof ROWS)[number]): string =>
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /*
+   * From a 28rem box, two receipts and a fifth of the third: capped at 15rem, the
+   * box's edge fell between the second and third receipt at 528 to 544 px (16 px
+   * root) and 660 to 680 px (20 px root). A receipt stays 189 px or wider, where
+   * "Tenant name" holds one line.
+   */
+  @container (min-width: 28rem) {
+    .receipt-list {
+      grid-auto-columns: calc((100% - 2rem) / 2.2);
+    }
   }
 
   .receipt-item {

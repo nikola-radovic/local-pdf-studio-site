@@ -389,6 +389,58 @@ describe('the built spreadsheet page', () => {
   });
 });
 
+describe('the receipt row below 48em (fill-third-receipt-hidden-without-a-cut-edge)', () => {
+  // The suite cannot lay out a page, so this works the row out from the built CSS: the
+  // receipts' width, gap and any container rule on the scroll box, at every window width
+  // from 320 px to 48em at both roots. A receipt must stand across the box's right edge,
+  // at least 24 px of it in view and 24 px out of it, so the row always shows a cut edge
+  // (no scrollbar shows on overlay-scrollbar systems).
+  const css = Array.from(page().querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
+  const rule = (body: string, property: string): string | null =>
+    new RegExp(`(?:^|;|\\{)${property}:([^;}]+)`).exec(body)?.[1]?.trim() ?? null;
+  const listRules = Array.from(css.matchAll(/\.receipt-list\[[^\]]*\]\{([^}]*)\}/g), (match) => match[1]);
+  const base = listRules.find((body) => rule(body, 'grid-auto-flow') === 'column') ?? '';
+  const container = /@container \((?:min-width:\s*|width\s*>=\s*)([\d.]+)rem\)\s*\{\.receipt-list\[[^\]]*\]\{([^}]*)\}\}/.exec(css);
+
+  /** A CSS length of the forms the row uses (rem, %, min(), calc()) in px. */
+  function px(value: string, rem: number, box: number): number {
+    const expression = value
+      .replace(/([\d.]+)rem/g, (_, n: string) => `(${n}*${rem})`)
+      .replace(/([\d.]+)%/g, (_, n: string) => `(${n}*${box}/100)`)
+      .replace(/\bmin\(/g, 'Math.min(')
+      .replace(/\bcalc\(/g, '(');
+    if (!/^[\d\s.+\-*/(),Mathmin]*$/.test(expression)) throw new Error(`cannot read ${value}`);
+    return Number(new Function(`return ${expression};`)());
+  }
+
+  it('reads the row from the built CSS', () => {
+    expect(rule(base, 'grid-auto-columns'), 'a receipt’s width').not.toBeNull();
+    expect(rule(base, 'gap'), 'the gap between receipts').not.toBeNull();
+  });
+
+  for (const rem of [16, 20]) {
+    it(`always cuts a receipt at the box's right edge, at least 24 px in and 24 px out (${rem} px root)`, () => {
+      const bare: number[] = [];
+      const narrow: number[] = [];
+      for (let window = 320; window < 48 * rem; window += 1) {
+        const box = window - 2 * rem; // the gutter below 48em is 1rem a side
+        const inContainer = container !== null && box >= Number(container[1]) * rem;
+        const columns = (inContainer ? rule(container[2], 'grid-auto-columns') : null) ?? rule(base, 'grid-auto-columns') ?? '';
+        const width = px(columns, rem, box);
+        const gap = px(rule(base, 'gap') ?? '0', rem, box);
+        if (width < 189) narrow.push(window); // "Tenant name" holds one line from 189 px (DECISIONS.md)
+        const cut = [0, 1, 2].some((index) => {
+          const start = index * (width + gap);
+          return start <= box - 24 && start + width >= box + 24;
+        });
+        if (!cut) bare.push(window);
+      }
+      expect(bare, 'window widths where no receipt is cut at the edge').toEqual([]);
+      expect(narrow, 'window widths where a receipt is under 189 px').toEqual([]);
+    });
+  }
+});
+
 describe('the way to the spreadsheet page', () => {
   it('is its card in the home page\'s "Pick your job" list, in registry order, with its sentence and icon', () => {
     const home = join(DIST, 'index.html');
