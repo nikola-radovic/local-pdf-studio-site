@@ -70,3 +70,38 @@ The quoting sentences in `src/pages/*/index.astro`; `src/lib/policy.ts`, which
 marks the copied policy's other words (`markMenuPaths` is the pattern for
 marking exact names); `src/lib/words.ts` and `tests/lib/site-rules.ts`
 (`control-name`) for a rule that would hold them.
+
+## Fixed on 16 December 2026
+
+Commit: `fix(words): Kept the extension's quoted messages from translation` on
+fix/prelaunch-2. The owner's default: option 1.
+
+What changed:
+
+- `src/lib/words.ts`: `EXTENSION_MESSAGES`, the extension's on-screen words
+  the pages quote that are not control names (13 messages and labels, and
+  four setting or entry names in the copied policy).
+- `src/components/Message.astro`: `<span translate="no">`, used inside the
+  page's quotation marks for each quoted message on Clean up (3), Compress
+  (3), Remove personal information (6) and Redact (1). No word changed: the
+  text of every page is the same as before, character for character.
+- `src/lib/policy.ts`: `keepNames` gives each name from `EXTENSION_MESSAGES`
+  and `CONTROL_NAMES` in the copied policy a `<span translate="no">`; no word
+  changes. On /privacy/ that is 24 spans across 11 names.
+- The suite: a new rule, `extension-message` (`tests/lib/site-rules.ts`), with
+  its list wired in `tests/lib/expectations.ts`; four broken fixture pages
+  and one passing one in `tests/fixtures/broken-pages.ts`. The copied-text
+  passing fixture now keeps its control name from translation, as the new
+  rule reads copied text.
+- CLAUDE.md (the words rules, the rule table, the folder layout) and
+  DESIGN.md name the rule and the part.
+
+Figures: before, the rule reported 45 open words on the built site (13 on
+four job pages; 24 in the copied policy on /privacy/ and 8 in About's quoted
+sections); after, none. In Chrome, each kept span reads `translate` false. No page
+scrolls sideways from 320 to 1440 px at either root (six changed pages).
+
+Left open on purpose: the document's own text (“Jordan Ellis”, “Dana
+Whitfield”, “?”), other sites' words, Chrome's “Translate this page”, this
+site's “Send to my computer” and the policy's “Last updated” (DECISIONS.md).
+Alt text and `aria-label` text were not changed.

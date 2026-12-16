@@ -55,6 +55,38 @@ export const CONTROL_NAMES: readonly RegExp[] = [
   /Put it in the upload field/,
 ];
 
+/**
+ * Words the extension shows on screen that a page quotes and that are not control names: a
+ * dialog's message, a row's label, a setting's name in the copied policy. A page keeps each one
+ * from page translation (`Message`; the policy's through `src/lib/policy.ts`), so a translated
+ * page still shows the words the reader finds on screen, as the extension's menus are in English
+ * only. A space in a pattern matches any space, a no-break space or a line break included. The
+ * suite's `extension-message` rule reads this list, copied text included, together with
+ * `CONTROL_NAMES` in copied text.
+ */
+export const EXTENSION_MESSAGES: readonly RegExp[] = [
+  /\d+ pages? has no text and will be recognized\./,
+  /Recognized text on \d+ pages? · [\d,]+ words/,
+  /Cleaned \d+ scanned pages?/,
+  /About [\d.]+ [KM]B, under [\d.]+ [KM]B \(now [\d.]+ [KM]B\)/,
+  /Already under [\d.]+ [KM]B/,
+  /The page states no size/,
+  /Whole file/,
+  /Not set/,
+  /Under a box/,
+  /Untick anything you want to keep\./,
+  /Left out of every saved copy: \d+ files? in the attachment list\./,
+  /Read on this page — nothing is uploaded/,
+  /No matches/,
+  /Use Studio for all PDFs/,
+  /Open side reader/,
+  /Append image as page/,
+  /Fill from my details/,
+];
+
+/** A pattern from the lists above with each space read as any run of spaces, for text as a page holds it. */
+export const spaced = (pattern: RegExp): RegExp => new RegExp(pattern.source.replace(/ /g, '\\s+'), 'gu');
+
 export interface Segment {
   kind: 'text' | 'name' | 'control';
   text: string;

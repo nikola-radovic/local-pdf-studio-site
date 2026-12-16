@@ -123,7 +123,9 @@ sizes. Prose beside its heading holds 60 to 70 too, in its 512 px column
   extension shows: its menus are in English only. Code and keyboard text (a
   file name, a value to type, the extension's menu paths) carries it too; a
   menu path of Chrome's own does not, as Chrome shows its settings in the
-  language it is set to.
+  language it is set to. The extension's other words a page quotes (a
+  dialog's message, a row's label, a setting's name in the copied policy)
+  carry it too, inside the page's quotation marks (`Message`).
 
 Each font file is cut down to the characters English needs: Google Fonts'
 "latin" set plus the letters of the maker's name (ć, č, đ, š, ž). Newsreader

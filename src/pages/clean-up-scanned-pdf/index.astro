@@ -17,6 +17,7 @@ import Control from '../../components/Control.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
+import Message from '../../components/Message.astro';
 import ProductName from '../../components/ProductName.astro';
 import Question from '../../components/Question.astro';
 import Step from '../../components/Step.astro';
@@ -89,13 +90,13 @@ const BOILER_HITS = [
       <p>Choose the PDF on <ProductName />’s home screen. It is opened on your computer, not uploaded.</p>
     </Step>
     <Step number={2} heading="In Document tools, choose Recognize text.">
-      <p>The dialog counts the pages with no text, the ones it will read: for the notice, “1&nbsp;page has no text and will be recognized.” Then pick the language the page is written in.</p>
+      <p>The dialog counts the pages with no text, the ones it will read: for the notice, “<Message>1&nbsp;page has no text and will be recognized.</Message>” Then pick the language the page is written in.</p>
     </Step>
     <Step number={3} heading="Tick **Straighten**, Whiten paper or **Greyscale**.">
       <p>In the dialog’s <Control>Clean up</Control> row, <Control>Straighten</Control> turns a crooked page level, <Control>Whiten paper</Control> turns grey or yellowed paper white, and <Control>Greyscale</Control> takes out the colour. Each box is off until you tick it, and is remembered for the next run.</p>
     </Step>
     <Step number={4} heading="Click the Recognize text button, and give each page a few seconds.">
-      <p>The button names how many pages it will read. The notice took about 3&nbsp;seconds, and then the dialog read “Recognized text on 1&nbsp;page · 237&nbsp;words” and “Cleaned 1&nbsp;scanned page”.</p>
+      <p>The button names how many pages it will read. The notice took about 3&nbsp;seconds, and then the dialog read “<Message>Recognized text on 1&nbsp;page · 237&nbsp;words</Message>” and “<Message>Cleaned 1&nbsp;scanned page</Message>”.</p>
     </Step>
     <Step number={5} heading="Search the cleaned page, then save it.">
       <p><Control>Find in document</Control> searches the new text at once: on the notice, <code translate="no">boiler</code> was found three times. <Control>Save PDF</Control> keeps the cleaned page and its text in the file, and <Control>Restore original</Control> in the dialog undoes the run instead.</p>

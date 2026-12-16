@@ -13,6 +13,7 @@ import Control from '../../components/Control.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
+import Message from '../../components/Message.astro';
 import ProductName from '../../components/ProductName.astro';
 import Question from '../../components/Question.astro';
 import Step from '../../components/Step.astro';
@@ -181,8 +182,8 @@ const ADOBE_READ_ON = '2026-12-09';
     <Question question="How do I know it is really gone?">
       <p>
         Save reads the file back and checks it (step 4). You can check too: open the saved file and search for a word
-        you removed. In the tenant reference above, a search for one of its removed email addresses answered “No
-        matches”.
+        you removed. In the tenant reference above, a search for one of its removed email addresses answered “<Message>No
+        matches</Message>”.
       </p>
     </Question>
     <Question question="Can I do it without sending the file anywhere?">

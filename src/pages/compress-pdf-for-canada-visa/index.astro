@@ -22,6 +22,7 @@ import DocumentSheet from '../../components/DocumentSheet.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
+import Message from '../../components/Message.astro';
 import ProductName from '../../components/ProductName.astro';
 import Question from '../../components/Question.astro';
 import Step from '../../components/Step.astro';
@@ -145,7 +146,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       <p>The sizes are 300&nbsp;KB, 2&nbsp;MB and 10&nbsp;MB. 2&nbsp;MB is the one for IRCC: it matches the lowest limit in IRCC’s help on file sizes (see Questions).</p>
     </Step>
     <Step number={4} heading="Read the estimate, then click Save PDF.">
-      <p>Before you save, the menu estimates the new size: for the diploma above, “About 1.4&nbsp;MB, under 2&nbsp;MB (now 5&nbsp;MB)”. After Save, a message gives the size before and after.</p>
+      <p>Before you save, the menu estimates the new size: for the diploma above, “<Message>About 1.4&nbsp;MB, under 2&nbsp;MB (now 5&nbsp;MB)</Message>”. After Save, a message gives the size before and after.</p>
     </Step>
     <Step number={5} heading="Or start from the upload page: right-click the page itself.">
       <p>Choose <Control>Fit a PDF for an upload on this page</Control>: a <ProductName /> tab opens beside it and lists the upload fields that take a PDF, each with the size it states. Click <Control>Choose a PDF</Control> and, once it fits, <Control>Put it in the upload field</Control>; this route was not tried on IRCC’s portal.</p>
@@ -160,7 +161,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       <p>The 2&nbsp;MB choice counts 2,000,000&nbsp;bytes, and the saved file is under that. So <strong class="key">it is under every figure IRCC’s help gives</strong>, from 2&nbsp;MB to 5&nbsp;MB, however its online accounts count a megabyte.</p>
     </InfoCard>
     <InfoCard icon="image" heading="The photo kept its pixels.">
-      <p>The diploma’s photo is still 3168&nbsp;by&nbsp;2448&nbsp;pixels: <strong class="key">only the way it is stored changed</strong>, and the photo’s own data went from 4,971,592&nbsp;bytes to 1,494,774&nbsp;bytes. With 300&nbsp;KB chosen, the menu estimated about 237.9&nbsp;KB, and with 10&nbsp;MB chosen it read “Already under 10&nbsp;MB”.</p>
+      <p>The diploma’s photo is still 3168&nbsp;by&nbsp;2448&nbsp;pixels: <strong class="key">only the way it is stored changed</strong>, and the photo’s own data went from 4,971,592&nbsp;bytes to 1,494,774&nbsp;bytes. With 300&nbsp;KB chosen, the menu estimated about 237.9&nbsp;KB, and with 10&nbsp;MB chosen it read “<Message>Already under 10&nbsp;MB</Message>”.</p>
     </InfoCard>
     <InfoCard icon="activity" heading="One request, to its own file.">
       <p>While it saved, the browser tab made one request, for one of the extension’s own files, and <strong class="key">sent nothing to any other address</strong>.</p>
@@ -184,7 +185,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       <p>Look at the result before you send it: small print in a passport scan must stay readable, so <strong class="key">zoom in on the saved file first</strong> (see Questions).</p>
     </InfoCard>
     <InfoCard icon="info" heading="Some printed sizes are not read.">
-      <p>The right-click route reads a size <strong class="key">only from text the page ties to the upload field</strong>. A size printed beside the field but not tied to it is not read: the screen says “The page states no size”, and you type it.</p>
+      <p>The right-click route reads a size <strong class="key">only from text the page ties to the upload field</strong>. A size printed beside the field but not tied to it is not read: the screen says “<Message>The page states no size</Message>”, and you type it.</p>
     </InfoCard>
     <InfoCard icon="info" heading="Some fields cannot be reached.">
       <p>It cannot reach some fields, such as one inside a frame from another site, or a drop area with no file field behind it. A file it cannot bring under the size is not put in. What the site does with the file afterwards is up to the site, and <strong class="key">some sites check only files picked by hand</strong>, so look at what the page shows once the file is in.</p>

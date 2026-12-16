@@ -9,6 +9,8 @@
  * instead of shipping a page that silently lost an anchor or an address.
  */
 
+import { CONTROL_NAMES, EXTENSION_MESSAGES, spaced } from './words.ts';
+
 /** The old published page's section anchors, each on the heading with these words. */
 export const POLICY_ANCHORS: readonly { id: string; heading: string }[] = [
   { id: 'summary', heading: 'Summary' },
@@ -156,6 +158,20 @@ function markMenuPaths(html: string): string {
   return marked;
 }
 
+/**
+ * Keeps each of the extension's names and messages the policy quotes from page translation (a
+ * setting such as “Use Studio for all PDFs”, a control such as Batch recipes): the lists in
+ * `src/lib/words.ts`, whose words the suite's `extension-message` rule holds in copied text too.
+ * Only the `translate` attribute is added; no word changes.
+ */
+function keepNames(html: string): string {
+  const names = new RegExp(
+    [...EXTENSION_MESSAGES, ...CONTROL_NAMES].map((pattern) => `(?:${spaced(pattern).source})`).join('|'),
+    'gu',
+  );
+  return mapText(html, (text) => text.replace(names, (name) => `<span translate="no">${name}</span>`));
+}
+
 /** Wraps each table in a scroll box, and names both by the heading above it, so it never widens the page. */
 function scrollTables(html: string): string {
   return html.replace(/<table>[\s\S]*?<\/table>/g, (table, offset: number) => {
@@ -200,14 +216,14 @@ function keepCode(html: string): string {
 }
 
 /**
- * The policy's HTML for the page: anchors, address, menu paths, the table's scroll box, code names'
- * breaks, and code kept from page translation.
+ * The policy's HTML for the page: anchors, address, menu paths, the extension's names kept from page
+ * translation, the table's scroll box, code names' breaks, and code kept from page translation.
  */
 export function policyHtml(compiled: string, options: PolicyOptions): string {
   const titled = dropTitle(compiled, options.title);
   const anchored = setAnchors(titled);
   const moved = moveAddress(anchored, options.oldAddress, options.address);
-  const marked = markMenuPaths(moved);
+  const marked = keepNames(markMenuPaths(moved));
   return keepCode(breakCodeNames(keepUnits(scrollTables(marked))));
 }
 

@@ -76,7 +76,7 @@ src/
                        BeforeAfter, Screenshot, InShort, Step, LimitsList,
                        Question, InstallBand, Breadcrumbs, InstallStateScript),
                        the coral Mark, and the words' parts (Control, Words,
-                       ProductName)
+                       ProductName, Message)
   components/icons/    icons.json (the Lucide drawings the site uses) and
                        Lucide's LICENSE
   pages/               index.astro, 404.astro, sitemap.xml.ts, robots.txt.ts
@@ -190,6 +190,13 @@ DECISIONS.md           One line per decision a run made
   policy's. A menu path of Chrome's own is left to translation, as Chrome
   shows its settings in the language it is set to: `TRANSLATED_CODE` in
   `tests/lib/expectations.ts`.
+- **The extension's quoted words are kept too:** a message or label it shows
+  on screen that a page quotes (“Not set”, “Cleaned 1&nbsp;scanned page”)
+  goes inside `<Message>`, within the page's quotation marks, and is on
+  `EXTENSION_MESSAGES` (`src/lib/words.ts`), so the suite catches it unkept.
+  In the copied policy, `src/lib/policy.ts` keeps each name from that list and
+  from `CONTROL_NAMES`; no word changes. The document's own text (a name in
+  the seed letter) and Chrome's own names stay open.
 - **Copied text is exempt.** Text copied word for word from another document
   (the privacy page copies the extension's policy) goes inside an element with
   `data-verbatim`. None of the word rules above reads it, nor do the suite's
@@ -284,6 +291,7 @@ pages in `tests/fixtures/broken-pages.ts` that prove it fails.
 | `plain-words` | an acronym from `ACRONYMS` used before it is spelled out, a word with two capitals in neither `ACRONYMS` nor `EXEMPT_ACRONYMS`, or a developer's word ("worker", "API", "endpoint") |
 | `control-name` | the product's name outside a `translate="no"` element, or a control name from `CONTROL_NAMES` that is not in `<strong translate="no">` |
 | `code-text` | a `code`, `kbd`, `samp` or `pre` element outside a `translate="no"` element, copied text included, unless its whole text is on `TRANSLATED_CODE` |
+| `extension-message` | words on `EXTENSION_MESSAGES` outside a `translate="no"` element, copied text included, or a name on `CONTROL_NAMES` in copied text outside one |
 | `repeated-words` | ten words in a row appear twice in the main text |
 | `sentence-length` | a sentence in the main text runs over 35 words |
 | `figures` | a range without its unit on the second figure, a figure and unit joined by an ordinary space, or a count of zero written as "0 times" |

@@ -19,6 +19,7 @@ import DocumentSheet from '../../components/DocumentSheet.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
+import Message from '../../components/Message.astro';
 import ProductName from '../../components/ProductName.astro';
 import Question from '../../components/Question.astro';
 import Step from '../../components/Step.astro';
@@ -126,20 +127,20 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
     <Step number={2} heading="In Document tools, choose Check before sharing.">
       <p>
         Beside it, the menu counts the properties, attached files, scripts and metadata the file carries: 7 on the
-        proposal (six properties and one attached file), none on its clean copy. Under its title the list says “Read on
-        this page — nothing is uploaded”.
+        proposal (six properties and one attached file), none on its clean copy. Under its title the list says “<Message>Read on
+        this page — nothing is uploaded</Message>”.
       </p>
     </Step>
     <Step number={3} heading="Read the list.">
       <p>
-        Each row names what was found and its page, or “Whole file”, as for a property. What a reader never sees arrives
+        Each row names what was found and its page, or “<Message>Whole file</Message>”, as for a property. What a reader never sees arrives
         ticked, such as text under a box and the properties; what is on the page, such as a note, a form field or personal
         data, arrives unticked.
       </p>
     </Step>
     <Step number={4} heading="Tick what should go, and untick what should stay.">
       <p>
-        The list says “Untick anything you want to keep.” Ticked personal data is covered with a black box in the copy,
+        The list says “<Message>Untick anything you want to keep.</Message>” Ticked personal data is covered with a black box in the copy,
         and the text under it removed.
       </p>
     </Step>
@@ -157,7 +158,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
         In the garden proposal shown above, <Control>Check before sharing</Control> found 11 items: the line under its black box,
         six properties, a note, a filled form field, an email address and a phone number. <strong class="key">With the
         note ticked as well, 8 were left out</strong>. The attached file is not one of the 11: the foot of the list names
-        it, “Left out of every saved copy: 1&nbsp;file in the attachment list.”
+        it, “<Message>Left out of every saved copy: 1&nbsp;file in the attachment list.</Message>”
       </p>
     </InfoCard>
     <InfoCard icon="file-check" heading="The clean copy has no properties.">
@@ -252,7 +253,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       <p>
         Choose <Control>Check before sharing</Control> in <Control>Document tools</Control>: the Author row arrives ticked
         with the other properties, and <Control>Save clean copy</Control> does not write a ticked one. On a shorter copy of
-        the same proposal, Author read “Dana Whitfield” before and “Not set” in the clean copy. The name stays where the page itself shows
+        the same proposal, Author read “Dana Whitfield” before and “<Message>Not set</Message>” in the clean copy. The name stays where the page itself shows
         it, as in the proposal’s contact lines, until you box it with <Control>Redact</Control> and save.
       </p>
     </Question>
@@ -268,7 +269,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       <p>
         Yes, when the box is only painted over it: the text stays in the file, where a copy or a search finds it. <Control
           >Check before sharing</Control
-        > lists it as “Under a box”, and <Control>Save clean copy</Control> cuts the text of a ticked row and leaves the box
+        > lists it as “<Message>Under a box</Message>”, and <Control>Save clean copy</Control> cuts the text of a ticked row and leaves the box
         drawn. A box with writing, a picture or a note on it comes with no tick box, and its text stays.
       </p>
     </Question>

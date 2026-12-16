@@ -28,6 +28,8 @@ export const RULES = {
     'an acronym from the list is spelled out at its first use, every other word with two capitals is on the exempt list, and no developer word from the list appears',
   'control-name': 'the product\'s name is kept from page translation, and each control name of the extension is bold and kept too',
   'code-text': "code and keyboard text is kept from page translation, except a menu path of Chrome's own on the list",
+  'extension-message':
+    "each of the extension's on-screen words a page quotes is kept from page translation, copied text included, as is a control name in copied text",
   'repeated-words': 'no ten words in a row appear twice in a page\'s main text',
   'sentence-length': 'no sentence in the main text runs over the word limit',
   figures: 'a range carries its unit on both figures, a figure keeps its unit on its line, and a count of zero is not written as 0',
@@ -90,6 +92,8 @@ export interface SiteRules {
   controlNames: readonly RegExp[];
   /** Code or keyboard text a page leaves open to page translation, by its whole text: a menu path of Chrome's own. */
   translatedCode: readonly { text: string }[];
+  /** The extension's on-screen words that are not control names: a dialog's message, a row's label, a setting's name. */
+  extensionMessages: readonly RegExp[];
   /** How many words in a row may not appear twice on one page. */
   repeatedRun: number;
   maxSentenceWords: number;
@@ -198,6 +202,31 @@ function blocksOf(root: Element, skip = ''): string[] {
   walk(root);
   // Collapse the source's line breaks and indents, but keep no-break spaces: the figures rule reads them.
   return [...blocks.values()].map((parts) => parts.join('').replace(/[ \t\n\r\f]+/g, ' ').trim()).filter((text) => text !== '');
+}
+
+/**
+ * The text of each block under `root`, copied text included and code left out (the `code-text`
+ * rule holds code), with each text node's place in it, so a match can be traced to its elements.
+ */
+function blocksWithNodes(root: Element): { text: string; nodes: { start: number; end: number; parent: Element }[] }[] {
+  const blocks = new Map<Element, { text: string; nodes: { start: number; end: number; parent: Element }[] }>();
+  const walk = (node: Node): void => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3 && child.parentElement) {
+        const parent = child.parentElement;
+        const block = parent.closest(BLOCKS) ?? parent;
+        const entry = blocks.get(block) ?? { text: '', nodes: [] };
+        const value = child.textContent ?? '';
+        entry.nodes.push({ start: entry.text.length, end: entry.text.length + value.length, parent });
+        entry.text += value;
+        blocks.set(block, entry);
+      } else if (child.nodeType === 1 && !(child as Element).matches(`script, style, template, ${CODE_TEXT}`)) {
+        walk(child);
+      }
+    }
+  };
+  walk(root);
+  return [...blocks.values()];
 }
 
 /** Text nodes under `root` the word rules read, each with its parent element. */
@@ -705,6 +734,29 @@ export function checkSite(distDir: string, rules: SiteRules): Violation[] {
         file,
         `<${tag}>${text}</${tag}> is open to page translation: neither it nor a block around it carries translate="no", so a translated page would show the reader other words than the ones to type or find`,
       );
+    }
+
+    // extension-message: copied text included, since the attribute changes no word of it. A control
+    // name outside copied text is the control-name rule's; inside it, it is held here, unbolded.
+    const onScreen = [
+      ...rules.extensionMessages.map((pattern) => ({ pattern, copiedOnly: false })),
+      ...rules.controlNames.map((pattern) => ({ pattern, copiedOnly: true })),
+    ];
+    for (const { text, nodes } of blocksWithNodes(doc.body)) {
+      for (const { pattern, copiedOnly } of onScreen) {
+        for (const match of text.matchAll(new RegExp(pattern.source.replace(/ /g, '\\s+'), 'gu'))) {
+          const start = match.index;
+          const end = start + match[0].length;
+          const covering = nodes.filter((node) => node.start < end && node.end > start);
+          if (copiedOnly && !covering.some((node) => node.parent.closest('[data-verbatim]'))) continue;
+          if (covering.every((node) => kept(node.parent))) continue;
+          report(
+            'extension-message',
+            file,
+            `the extension's words "${match[0].replace(/\s+/g, ' ')}" are open to page translation (no translate="no"), in "${text.replace(/\s+/g, ' ').trim()}"`,
+          );
+        }
+      }
     }
 
     // repeated-words

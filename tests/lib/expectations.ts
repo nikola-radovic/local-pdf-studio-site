@@ -2,7 +2,7 @@
 import { notFoundPage, pages, type PageEntry } from '../../src/config/pages.ts';
 import { site } from '../../src/config/site.ts';
 import { livePages, previewImagePath } from '../../src/lib/registry.ts';
-import { CONTROL_NAMES, PRODUCT_NAME } from '../../src/lib/words.ts';
+import { CONTROL_NAMES, EXTENSION_MESSAGES, PRODUCT_NAME } from '../../src/lib/words.ts';
 import type { SiteRules } from './site-rules.ts';
 
 /**
@@ -114,6 +114,7 @@ export function siteRules(registry: readonly PageEntry[] = pages): SiteRules {
     productName: PRODUCT_NAME,
     controlNames: CONTROL_NAMES,
     translatedCode: TRANSLATED_CODE,
+    extensionMessages: EXTENSION_MESSAGES,
     repeatedRun: 10,
     maxSentenceWords: 35,
     units: [

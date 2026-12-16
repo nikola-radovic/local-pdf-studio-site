@@ -456,6 +456,27 @@ export const brokenPages: BrokenPage[] = [
     apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p translate="no">Type <code translate="yes">Yes</code> in the cell.</p>')),
   },
   {
+    rule: 'extension-message',
+    name: "a dialog's message quoted open to translation",
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>The dialog read “Cleaned 1&nbsp;scanned page”.</p>')),
+  },
+  {
+    rule: 'extension-message',
+    name: "a setting's name in copied text, open to translation",
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p data-verbatim>Turn on “Use Studio for all PDFs” first.</p>')),
+  },
+  {
+    rule: 'extension-message',
+    name: 'a control name in copied text, open to translation',
+    apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p data-verbatim>Click Put it in the upload field.</p>')),
+  },
+  {
+    rule: 'extension-message',
+    name: 'a message split across elements, one part open to translation',
+    apply: (s) =>
+      s.editPage(HOME, (doc) => append(doc, '<p>The list said “<span translate="no">Read on this page</span> — nothing is uploaded”.</p>')),
+  },
+  {
     rule: 'repeated-words',
     name: 'a paragraph of the page repeated further down',
     apply: (s) =>
@@ -611,7 +632,7 @@ export const passingPages: FixtureCase[] = [
       s.editPage(HOME, (doc) =>
         append(
           doc,
-          `<div data-verbatim><p>We don’t sell data. It’s really seamless. A worker file loads IBANs, 34,040 bytes to 29,176, 0 times. ${site.name} has a Find personal data button. ${FORTY_WORDS}</p></div>`,
+          `<div data-verbatim><p>We don’t sell data. It’s really seamless. A worker file loads IBANs, 34,040 bytes to 29,176, 0 times. ${site.name} has a <span translate="no">Find personal data</span> button. ${FORTY_WORDS}</p></div>`,
         ),
       ),
   },
@@ -626,6 +647,16 @@ export const passingPages: FixtureCase[] = [
         append(
           doc,
           `<p>Chrome’s guide and the letter’s own font. IBANs (international bank account numbers) are found. It went from 2.4&nbsp;MB to 1.2&nbsp;MB. Click <strong translate="no">Find personal data</strong> in <span translate="no">${site.name}</span>.</p>`,
+        ),
+      ),
+  },
+  {
+    name: "the extension's words kept from translation, in the page's text and in copied text",
+    apply: (s) =>
+      s.editPage(HOME, (doc) =>
+        append(
+          doc,
+          '<p>The dialog read “<span translate="no">Cleaned 1&nbsp;scanned page</span>”.</p><p data-verbatim>Turn on “<span translate="no">Use Studio for all PDFs</span>”, then <strong><span translate="no">Put it in the upload field</span></strong>.</p>',
         ),
       ),
   },

@@ -1,0 +1,12 @@
+---
+/**
+ * Words the extension shows on screen, quoted in running text (a dialog's
+ * message, a row's label): kept from page translation, as the extension's
+ * menus are in English only, so a translated page still shows the words the
+ * reader finds on screen. The page writes the quotation marks around it. Each
+ * one is on `EXTENSION_MESSAGES` (`src/lib/words.ts`), which the suite's
+ * `extension-message` rule reads.
+ */
+---
+
+<span translate="no"><slot /></span>
