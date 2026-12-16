@@ -6,7 +6,8 @@
  * at the top of the screen and opens into the list.
  *
  * It is a `details` element, so every link works with scripts off: below 60em
- * the bar opens and closes by itself, and from 60em the list is drawn open
+ * the bar opens and closes by itself (in the page's flow, not at the top of the
+ * screen, as nothing closes it on a choice), and from 60em the list is drawn open
  * (`::details-content`; a browser without it shows the bar there too). The
  * script below adds what needs one: it marks the section being read
  * (`aria-current`, by src/lib/on-this-page.ts), names it in the bar, closes
@@ -231,6 +232,25 @@ const { items } = Astro.props as OnThisPageProps;
   .on-this-page-list a[aria-current] {
     border-left-color: var(--link-line);
     color: var(--ink);
+  }
+
+  /*
+   * With scripts off nothing closes the list when a link is chosen, so below
+   * 60em the bar stays where it stands instead of at the top of the screen,
+   * and the list opens in the page's flow under it, not over the text: the
+   * chosen section is never under it.
+   */
+  @media (scripting: none) and (width < 60em) {
+    .on-this-page {
+      position: static;
+    }
+
+    .on-this-page-list {
+      position: static;
+      max-height: none;
+      margin-top: 0.5rem;
+      overflow: visible;
+    }
   }
 
   /*

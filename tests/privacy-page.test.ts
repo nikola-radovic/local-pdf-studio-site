@@ -550,6 +550,22 @@ describe('privacy page: focus below the bar (privacy-focus-hidden-under-sticky-b
   });
 });
 
+describe('privacy page: the list with scripts off (privacy-list-stays-open-over-chosen-section-without-scripts)', () => {
+  // With scripts off nothing closes the list on a choice, so below 60em the bar does not
+  // stay on top and the list opens in the page's flow: a chosen section is never under it.
+  const styles = Array.from(doc.querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
+  const scriptsOff = /@media[^{]*scripting:\s*none[^{]*(?:width\s*<\s*60em|max-width:\s*59\.9+\d*em)[^{]*\{((?:[^{}]*\{[^{}]*\})*)/g;
+  const rules = Array.from(styles.matchAll(scriptsOff), (match) => match[1]).join('\n');
+
+  it('keeps the bar in the page’s flow, not at the top of the screen', () => {
+    expect(rules).toMatch(/\.on-this-page(?![-\w])[^{,]*\{[^}]*position:\s*static/);
+  });
+
+  it('opens the list in the flow, not over the text', () => {
+    expect(rules).toMatch(/\.on-this-page-list[^{,]*\{[^}]*position:\s*static/);
+  });
+});
+
 describe('privacy page: how a visitor reaches it', () => {
   it('is linked from the footer’s About column on the home page, as "Privacy policy"', () => {
     const homeFile = join(DIST, 'index.html');
