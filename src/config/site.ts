@@ -29,7 +29,7 @@ export const site = {
 
   maker: {
     name: 'Nikola Radović',
-    email: 'localpdfstudio@gmail.com',
+    email: 'hello@localpdfstudio.com',
   },
 
   /**
