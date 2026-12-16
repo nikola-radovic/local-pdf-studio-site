@@ -23,3 +23,27 @@ Counted from the built pages' `alt` attributes (whitespace-separated words).
 ## Where to look
 
 The two `alt` strings in those pages. Split each after its colon into two sentences.
+
+## Fixed on 16 December 2026
+
+Commit: `fix(words): Split the two long picture descriptions into sentences` on
+fix/prelaunch-2.
+
+What changed (every fact kept, in its order):
+
+- /redact-pdf-without-adobe/, before sheet: "A full page of text: a tenant
+  reference from Harbor Lane Property Co. about Jordan Ellis, with …" became
+  "A full page of text. It is a tenant reference from Harbor Lane Property Co.
+  about Jordan Ellis, with …" (36 words in one sentence; now 5 and 33).
+- /remove-personal-information-from-pdf/, before sheet: split after "a yellow
+  note beside it", not after the colon, because the part after the colon is
+  38 words alone: "… and a yellow note beside it. It also has contact
+  lines with an email address and a phone number, and a filled Approved by
+  field." (41 words in one sentence; now 24 and 19).
+
+`tests/writing-review.test.ts` gained a test that reads every `alt` and
+`aria-label` on every built page and wants each sentence at 35 words or
+fewer; it failed on the Redact description (36) before the change.
+
+Nothing visible changed: the descriptions are read aloud, not drawn, and the
+link-preview descriptions (`og:image:alt`) are other strings.

@@ -7,7 +7,7 @@
  * of the extension (version 1.6.1) the new wording is traced to. Global setup
  * has built dist/; these checks read the built HTML.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseHtml } from './lib/html.ts';
@@ -443,5 +443,42 @@ describe('Privacy, This website', () => {
     expect(own()).toContain(
       'This website’s pages are set in two fonts. The fonts are served from this website, as is every other file its pages load. Apart from the counter, no page asks another website for anything.',
     );
+  });
+});
+
+describe('Picture descriptions (picture-descriptions-over-35-words)', () => {
+  /** Every built page's address under dist/, the 404 page included. */
+  const addresses = (): string[] => {
+    const found: string[] = [];
+    const visit = (folder: string): void => {
+      for (const entry of readdirSync(join(DIST, folder), { withFileTypes: true })) {
+        if (entry.isDirectory()) visit(join(folder, entry.name));
+        else if (entry.name.endsWith('.html')) found.push(join(folder, entry.name));
+      }
+    };
+    visit('');
+    return found;
+  };
+  /** A sentence ends at . ! or ? before a space and a capital; "Co. about" stays one sentence. */
+  const sentencesOf = (value: string): string[] =>
+    value
+      .trim()
+      .split(/(?<=[.!?]["”’)]?)\s+(?=[A-Z“"‘(])/)
+      .filter((sentence) => sentence !== '');
+
+  it('reads every alt and aria-label as sentences of 35 words or fewer, as CLAUDE.md asks of every sentence', () => {
+    const files = addresses();
+    expect(files.length, 'the built pages').toBeGreaterThan(9);
+    for (const file of files) {
+      const doc = parseHtml(readFileSync(join(DIST, file), 'utf8'));
+      for (const element of Array.from(doc.querySelectorAll('[alt], [aria-label]'))) {
+        for (const value of [element.getAttribute('alt'), element.getAttribute('aria-label')]) {
+          for (const sentence of sentencesOf((value ?? '').replace(/\s+/g, ' '))) {
+            const count = sentence.split(' ').filter((word) => word !== '').length;
+            expect(count, `${file}: "${sentence}"`).toBeLessThanOrEqual(35);
+          }
+        }
+      }
+    }
   });
 });
