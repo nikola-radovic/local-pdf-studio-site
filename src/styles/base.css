@@ -97,7 +97,12 @@ time {
   white-space: nowrap;
 }
 
-/* A short token kept on one line (an address of 20 characters or fewer); long ones still break. */
+/*
+ * A short token kept on one line. At 320 px with Chrome's Large font (a 20 px root) a line holds
+ * 17 code characters in a step, 18 in a card, 19 in other text and 28 in a caption (measured
+ * 16 December 2026; tests/job-page.test.ts holds every kept code token to them). A longer token is
+ * kept in pieces that each fit (two `.nowrap` spans), or left to break.
+ */
 .nowrap {
   white-space: nowrap;
 }

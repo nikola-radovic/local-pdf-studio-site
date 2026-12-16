@@ -49,3 +49,45 @@ column at 320 px (23 characters fit, 276.5 px computed); a step is narrower.
 - Options: state the limit per place with its condition (17 characters in a
   step, 23 in body text, at 320 px with the 20 px root); or change the
   example to a token that fits everywhere (`chrome-extension`).
+
+## Fixed on 16 December 2026
+
+Commit: `fix(words): Stated what a line holds where a token is kept whole` on
+fix/prelaunch-2. The ticket's first option: the limit per place, with its
+condition.
+
+Measured again today (agent-browser 0.34.0, the built pages, 320 px, 20 px
+root, a probe of 20 code characters in each place):
+
+| Place | Line | A character | Holds |
+|---|---|---|---|
+| A job page's step text | 205 px | 12.023 px | 17 |
+| About's step lists | 195 px | 11.313 px | 17 |
+| About's step text | 220 px | 11.313 px | 19 |
+| A Limits card | 210 px | 11.313 px | 18 |
+| The other cards (checks, What you get, In short) | 218 px | 11.313 px | 19 |
+| Body text, answers, the policy's body | 280 px | 12.023 px | 23 |
+| `.reading` prose | 280 px | 12.734 px | 21 |
+| The policy's lead | 280 px | 14.148 px | 19 |
+| A figure caption | 280 px | 9.904 px | 28 |
+
+What changed:
+
+- `src/styles/base.css`, above `.nowrap`: the 20-character figure is replaced
+  by these limits (17 in a step, 18 in a card, 19 in other text, 28 in a
+  caption) and what to do with a longer token.
+- DESIGN.md: the example is `chrome-extension` (16 characters), with the same
+  limits.
+- `src/lib/policy.ts`: the comment beside `SHORT_ADDRESS` gives the policy's
+  places and their figures. `SHORT_ADDRESS` stays 20: the one address under
+  it, `chrome://extensions` (19), sits in body text that holds 23, and 17
+  would let it break inside the address.
+- `tests/job-page.test.ts`: a test holds every code token kept whole on every
+  built page to its place's limit. It passes on today's pages (the longest
+  kept tokens: 16 in a step, `chrome-extension` and `<name>-clean.pdf`; 16
+  in a card; 19 in other text, `chrome://extensions`). On the builds before the
+  Fill fix (main, and this branch before 600f142) it fails on
+  `key-receipt row 2.pdf` and `key-receipt row 4.pdf`, 21 characters in a
+  card.
+
+Nothing on a page changed.

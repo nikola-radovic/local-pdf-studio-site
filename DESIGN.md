@@ -115,7 +115,10 @@ sizes. Prose beside its heading holds 60 to 70 too, in its 512 px column
 - Headings (H1 to H3) wrap balanced, so no line ends on one short word.
 - A figure and its unit never part: they are joined by a no-break space
   (`34,040&nbsp;bytes`), dates (`time`) do not wrap, and a short code
-  address (`chrome-extension://`) is kept on one line (`.nowrap`).
+  address (`chrome-extension`) is kept on one line (`.nowrap`). Short means
+  what the line holds at 320 px with Chrome's Large font: 17 code characters
+  in a step, 18 in a card, 19 in other text and 28 in a caption (measured
+  16 December 2026).
 - The extension's control names (**Find personal data…**, **Mark 6 for
   redaction**) are set in bold, as the extension's own buttons read, through
   `Control` or `Words`. They and the product's name (`ProductName`) carry

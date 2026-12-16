@@ -59,7 +59,14 @@ const PUBLISHED_AT_LINKS = 2;
 /** A figure and its unit, kept on one line. */
 const FIGURE_WITH_UNIT = /\b(\d+) (GB|MB|KB|hours?)\b/gu;
 
-/** An address in code; one of 20 characters or fewer is kept on one line (DESIGN.md's `.nowrap` rule). */
+/**
+ * An address in code; one of 20 characters or fewer is kept on one line (DESIGN.md's `.nowrap` rule).
+ * At 320 px with the 20 px root the policy's body text holds 23 code characters a line (280 px at
+ * 12.023 px each) and its lead 19; About's steps, which quote the policy, hold 19 in their text and
+ * 17 in their lists (measured 16 December 2026). `chrome://extensions` (19) sits in body text. An
+ * address of 18 to 20 characters in About's steps, or of 20 in the lead, would pass its line:
+ * tests/job-page.test.ts fails on one.
+ */
 const CODE_ADDRESS = /<code>([a-z][a-z-]*:\/\/[^<\s]*)<\/code>/gu;
 const SHORT_ADDRESS = 20;
 

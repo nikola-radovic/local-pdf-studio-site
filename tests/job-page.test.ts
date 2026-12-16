@@ -3,7 +3,7 @@
  * setup has built dist/; these checks read the built HTML, which is also what
  * a visitor with scripts off gets.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { inflateSync } from 'node:zlib';
@@ -605,5 +605,60 @@ describe('the way to the Redact page', () => {
       if (text(link) !== PAGE.label) missing.push(file);
     }
     expect(missing, `a "${PAGE.label}" link in the footer's Jobs column`).toEqual([]);
+  });
+});
+
+describe('unbreakable code on every built page (nowrap-comment-allows-tokens-a-step-cannot-hold)', () => {
+  /**
+   * Code characters one line holds at 320 px with the 20 px root, per place: the line's width over
+   * the mono stack's character width there. Measured in Chrome (agent-browser 0.34.0, the built
+   * pages, 16 December 2026):
+   * - a step: a job page's step text, 205 px at 12.023 px a character (17), and About's step lists,
+   *   195 px at 11.313 px (17);
+   * - a card: a Limits card, 210 px at 11.313 px (18); the other cards hold 19 (218 px);
+   * - a figure caption: 280 px at 9.904 px (28);
+   * - any other text: the privacy page's 25 px lead, 280 px at 14.148 px (19); `.reading` prose
+   *   holds 21 and body text 23.
+   * Measure again after a change to a column, the code size or the monospace fonts.
+   */
+  const CAPACITY = { step: 17, card: 18, caption: 28, text: 19 } as const;
+  const place = (element: Element): keyof typeof CAPACITY => {
+    if (element.closest('[data-part="step"]')) return 'step';
+    if (element.closest('.card, .check')) return 'card';
+    if (element.closest('figcaption')) return 'caption';
+    return 'text';
+  };
+  /** Each piece of code a line cannot break: a `.nowrap` code, a `.nowrap` piece of one, or code in `.reading` prose. */
+  const unbreakable = (doc: Document): Element[] =>
+    Array.from(doc.querySelectorAll('code')).flatMap((code) => {
+      if (code.closest('.nowrap') || (code.closest('.reading') && !code.querySelector('wbr'))) return [code];
+      return Array.from(code.querySelectorAll('.nowrap'));
+    });
+  const builtFiles = (folder = ''): string[] =>
+    readdirSync(join(DIST, folder), { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory()
+        ? builtFiles(join(folder, entry.name))
+        : entry.name.endsWith('.html')
+          ? [join(folder, entry.name)]
+          : [],
+    );
+
+  it('keeps every unbreakable code piece within the characters its place holds at 320 px with the 20 px root', () => {
+    const files = builtFiles();
+    expect(files.length, 'the built pages').toBeGreaterThan(9);
+    let count = 0;
+    for (const file of files) {
+      const doc = parseHtml(readFileSync(join(DIST, file), 'utf8'));
+      for (const piece of unbreakable(doc)) {
+        count += 1;
+        const token = (piece.textContent ?? '').replace(/\s+/g, ' ').trim();
+        const where = place(piece);
+        expect(
+          [...token].length,
+          `${file}: "${token}" in a ${where} is kept whole, and a ${where}'s line holds ${CAPACITY[where]} code characters at 320 px with the 20 px root`,
+        ).toBeLessThanOrEqual(CAPACITY[where]);
+      }
+    }
+    expect(count, 'the pages keep some code whole').toBeGreaterThan(0);
   });
 });
