@@ -17,7 +17,7 @@
   /*
    * The extension's primary colour, the site's one accent (the owner's choice of
    * 16 December 2026): the button fill, a link's underline, the figure bracket,
-   * the focus ring. 3.4 on paper and 3.2 on desk: never small text on the light
+   * the focus ring. 3.4 on paper and 3.1 on desk: never small text on the light
    * page, which needs 4.5 (the owner, 16 December 2026).
    */
   --coral: #ff385c;
@@ -36,7 +36,7 @@
   --button-fill: var(--coral);
   --button-fill-hover: #ff5475;
   --button-label: #0b1220;
-  --button-quiet-hover: #f2f2f2; /* the extension's secondary hover; ink on it 16.9 */
+  --button-quiet-hover: #f2f2f2; /* the extension's secondary hover; ink on it 16.7 */
   --focus-ring: var(--coral);
   --sheet-ink: #0b1220; /* text drawn on a sheet stays dark in both modes */
   /*
@@ -61,7 +61,7 @@
   --dark-rule: #283246; /* card outlines on ink: 1.5 and 1.3, decoration only */
   --dark-rule-strong: #7a8396;
   --dark-link: #ff385c; /* the extension's dark primary, the same coral: 5.3 on dark paper, 4.9 on dark desk */
-  --dark-button-quiet-hover: #273244; /* the extension's dark secondary hover; dark ink on it 12.0 */
+  --dark-button-quiet-hover: #273244; /* the extension's dark secondary hover; dark ink on it 11.3 */
 
   /* Type families */
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;

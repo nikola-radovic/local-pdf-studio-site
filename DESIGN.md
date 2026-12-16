@@ -29,7 +29,7 @@ text needs 4.5, large text and meaningful borders 3.
 | Ink, soft | `--ink-soft` | `#4a5265` | Secondary text, captions | 7.5 on paper, 6.9 on desk |
 | Rule | `--rule` | `#e3dfd6` | Hairlines, decoration only | |
 | Rule, strong | `--rule-strong` | `#8a8577` | Borders that carry meaning | 3.5 on paper |
-| Coral | `--coral` | `#ff385c` | The one accent, the extension's primary colour: button fill (navy label), a link's underline (`--link-line`), the bracket on figures, the focus ring, the logo; never small text on the page | 3.4 on paper, 3.2 on desk; 5.3 under navy |
+| Coral | `--coral` | `#ff385c` | The one accent, the extension's primary colour: button fill (navy label), a link's underline (`--link-line`), the bracket on figures, the focus ring, the logo; never small text on the page | 3.4 on paper, 3.1 on desk; 5.3 under navy |
 
 The owner chose the extension's own primary colour for every accent on 16
 December 2026, so the site and the extension share one coral. As text it
@@ -53,7 +53,7 @@ two faint pen strokes: they are part of the mark.
 | Ink, soft | `#a5adbd` | 8.3 on paper, 7.6 on desk |
 | Links | coral `#ff385c`, the extension's dark primary too | 5.3 on paper, 4.9 on desk |
 | Button | coral `#ff385c` with a navy `#0b1220` label; hover `#ff5475`, the extension's | 5.3; hover 6.0 |
-| Outlined button's hover | `#273244`, the extension's dark secondary hover | ink on it 12.0 |
+| Outlined button's hover | `#273244`, the extension's dark secondary hover | ink on it 11.3 |
 | Rule | `#283246` | hairlines, decoration only |
 | Rule, strong | `#7a8396` | 4.9 on paper, 4.5 on desk |
 

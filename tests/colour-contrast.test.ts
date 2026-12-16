@@ -97,3 +97,42 @@ describe('colour contrast of the accent (accent-coral-below-text-contrast)', () 
     }
   });
 });
+
+describe('the stated contrast figures (design-contrast-figures-differ-from-measured)', () => {
+  const designMd = readFileSync(resolve(ROOT, 'DESIGN.md'), 'utf8');
+  const one = (fg: string, bg: string): string => (Math.round(ratio(fg, bg) * 10) / 10).toFixed(1);
+  const c = (name: string, mode = light): string => resolveColour(mode, name);
+  /** The line of a file that declares or names `anchor`, and the figures it must state. */
+  const lineOf = (text: string, anchor: string): string => text.split('\n').find((line) => line.includes(anchor)) ?? '';
+  const commentFrom = (anchor: string): string => {
+    const at = tokensCss.indexOf(anchor);
+    return at < 0 ? '' : tokensCss.slice(Math.max(0, tokensCss.lastIndexOf('/*', at)), at + anchor.length + 200);
+  };
+
+  it("gives each token comment's figure as the tokens measure", () => {
+    const cases: [string, string][] = [
+      [lineOf(tokensCss, '--ink: #'), `${one(c('--ink'), c('--paper'))} on paper`],
+      [lineOf(tokensCss, '--ink-soft: #'), `${one(c('--ink-soft'), c('--paper'))} on paper, ${one(c('--ink-soft'), c('--desk'))} on desk`],
+      [lineOf(tokensCss, '--rule-strong: #'), `${one(c('--rule-strong'), c('--paper'))} on paper`],
+      [commentFrom('--coral: #'), `${one(c('--coral'), c('--paper'))} on paper and ${one(c('--coral'), c('--desk'))} on desk`],
+      [lineOf(tokensCss, 'A link is ink with a coral underline'), `${one(c('--ink'), c('--paper'))} on paper, ${one(c('--ink'), c('--desk'))} on desk`],
+      [lineOf(tokensCss, '--button-quiet-hover: #'), `ink on it ${one(c('--ink'), c('--button-quiet-hover'))}`],
+      [lineOf(tokensCss, '--sheet-ink-dim: #'), `${one(c('--sheet-ink-dim'), c('--sheet'))} on sheet`],
+      [lineOf(tokensCss, '--dark-ink: #'), `${one(c('--dark-ink'), c('--dark-paper'))} on dark paper, ${one(c('--dark-ink'), c('--dark-desk'))} on dark desk`],
+      [lineOf(tokensCss, '--dark-ink-soft: #'), `${one(c('--dark-ink-soft'), c('--dark-paper'))} on dark paper, ${one(c('--dark-ink-soft'), c('--dark-desk'))} on dark desk`],
+      [lineOf(tokensCss, '--dark-rule: #'), `${one(c('--dark-rule'), c('--dark-paper'))} and ${one(c('--dark-rule'), c('--dark-desk'))}`],
+      [lineOf(tokensCss, '--dark-link: #'), `${one(c('--dark-link'), c('--dark-paper'))} on dark paper, ${one(c('--dark-link'), c('--dark-desk'))} on dark desk`],
+      [lineOf(tokensCss, '--dark-button-quiet-hover: #'), `dark ink on it ${one(c('--dark-ink'), c('--dark-button-quiet-hover'))}`],
+    ];
+    for (const [line, figure] of cases) expect(line, `the comment states ${figure}`).toContain(figure);
+  });
+
+  it("gives DESIGN.md's Colour tables the figures the tokens measure", () => {
+    const row = (name: string): string => lineOf(designMd, `| ${name} |`);
+    expect(row('Coral')).toContain(`${one(c('--coral'), c('--paper'))} on paper, ${one(c('--coral'), c('--desk'))} on desk`);
+    expect(row('Ink')).toContain(`${one(c('--ink'), c('--paper'))} on paper`);
+    expect(row('Ink, soft')).toContain(`${one(c('--ink-soft'), c('--paper'))} on paper, ${one(c('--ink-soft'), c('--desk'))} on desk`);
+    expect(row('Rule, strong')).toContain(`${one(c('--rule-strong'), c('--paper'))} on paper`);
+    expect(lineOf(designMd, "| Outlined button's hover |")).toContain(`ink on it ${one(c('--dark-ink'), c('--dark-button-quiet-hover'))}`);
+  });
+});
