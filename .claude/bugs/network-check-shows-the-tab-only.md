@@ -43,3 +43,19 @@ description, at most 155 characters); `src/pages/index.astro` check 3. Either
 say what the tab's panel covers, or add a second place to look for the
 worker's requests (only after trying it in a real run and recording it in
 MANIFEST.md).
+
+## Fixed on 16 December 2026
+
+Commit: `fix(words): Said the Network check sees the PDF's tab only` on `fix/prelaunch-2`. Released from hold by the owner on 16 December 2026.
+
+| Where | Before | After |
+|---|---|---|
+| About, description (meta and link-preview text) | "Who makes Local PDF Studio and three ways to check for yourself that your PDFs are never uploaded: go offline, watch the network, read the permissions." (151) | "... go offline, watch the PDF’s tab, read the permissions." (153) |
+| About, step 2, first paragraph | "In the tab where the PDF is open, right-click the page and choose **Inspect**, then open the **Network** tab and save the PDF." | the same, then "The panel lists that tab’s requests only, not the extension’s background ones, such as fetching a PDF link you chose to open in it." |
+| Home, check 3 | "Right-click the PDF’s page, choose **Inspect**, then **Network**, and save. In that tab, the edited letter at the top and a redacted letter saved with **no request except to the extension’s own files**." | the same, then the sentence above |
+
+Sources: the extension's README line 87 ("The background service worker fetches the bytes with the user's own cookies", for a PDF link opened in the extension) and PRIVACY.md section 2 ("The only requests it can make are ones you trigger yourself — opening a PDF link or clipping an image"); "such as" claims no full list. "Worker" is a developer's word the site does not use, so the sentence says "background". No place to see the worker's requests was tried, so none is named.
+
+Tests: new, `tests/about-page.test.ts` "says the panel lists the PDF tab’s requests only..." and `tests/home-page.test.ts` "says check 3 sees the PDF tab’s requests only"; both failed before the change. Changed, `tests/about-page.test.ts` "carries the title, description and headline of the plan": old `toBe('... go offline, watch the network, read the permissions.')`, new `toBe('... go offline, watch the PDF’s tab, read the permissions.')`.
+
+Figures: every width 320 to 1440 px, both roots: home's three checks and About's three checks hold their text inside the card, no sideways scroll; the cards' foot names stay level at their bottoms (the third, two lines, shares the bottom edge: 2645.5 px for all three at 1300 px). Home's check cards grew from 372.0 to 446.3 px at 1300 px, 16 px root. The link previews draw the headline and a sheet, not the description: not remade.

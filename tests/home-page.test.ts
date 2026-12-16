@@ -278,6 +278,13 @@ describe('the built home page', () => {
     );
   });
 
+  it('says check 3 sees the PDF tab’s requests only (network-check-shows-the-tab-only)', () => {
+    const checks = Array.from(block(page(), 'why-it-stays').querySelectorAll('ol > li[data-part="step"]'));
+    expect(text(checks[2])).toMatch(
+      /The panel lists that tab’s requests only, not the extension’s background ones, such as fetching a PDF link you chose to open in it\./u,
+    );
+  });
+
   it('lists ten other things it does in two columns, linking only to live pages', () => {
     const doc = page();
     const other = block(doc, 'what-else');

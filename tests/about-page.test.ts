@@ -50,7 +50,7 @@ describe('about page: built and named', () => {
   it('carries the title, description and headline of the plan, as the registry has them', () => {
     expect(PAGE.title).toBe('Is Local PDF Studio Private? Who Makes It, How to Check');
     expect(PAGE.description).toBe(
-      'Who makes Local PDF Studio and three ways to check for yourself that your PDFs are never uploaded: go offline, watch the network, read the permissions.',
+      'Who makes Local PDF Studio and three ways to check for yourself that your PDFs are never uploaded: go offline, watch the PDF’s tab, read the permissions.',
     );
     expect(PAGE.headline).toBe('Who makes Local PDF Studio, and how to check that nothing is uploaded.');
     const h1 = doc.querySelectorAll('h1');
@@ -140,6 +140,19 @@ describe('about page: how to check that nothing is uploaded', () => {
     expect(textOf(quote)).toMatch(/^None of the Extension[’']s permissions is used to collect or transmit user data\./u);
     expect(quote?.querySelectorAll('[id]').length ?? -1, 'no second copy of a policy anchor').toBe(0);
     expect(step?.querySelector('a.card-target[href="/privacy/#permissions"]'), 'the card links section 6 on the privacy page').toBeTruthy();
+  });
+});
+
+describe('about page: what the Network check covers (network-check-shows-the-tab-only)', () => {
+  it('says the panel lists the PDF tab’s requests only, not the extension’s background ones (README line 87)', () => {
+    const step = textOf(sectionOf('how-to-check')?.querySelectorAll('[data-part="step"]')[1] ?? null);
+    expect(step).toMatch(
+      /The panel lists that tab’s requests only, not the extension’s background ones, such as fetching a PDF link you chose to open in it\./u,
+    );
+    const description = doc.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
+    expect(description, 'the description names the tab it watches').toMatch(/watch the PDF’s tab/u);
+    expect(description, 'not the whole network').not.toMatch(/watch the network/u);
+    expect(description.length).toBeLessThanOrEqual(155);
   });
 });
 

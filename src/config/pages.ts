@@ -229,7 +229,7 @@ export const pages: readonly PageEntry[] = [
     label: 'Who makes it',
     title: 'Is Local PDF Studio Private? Who Makes It, How to Check',
     description:
-      'Who makes Local PDF Studio and three ways to check for yourself that your PDFs are never uploaded: go offline, watch the network, read the permissions.',
+      'Who makes Local PDF Studio and three ways to check for yourself that your PDFs are never uploaded: go offline, watch the PDF’s tab, read the permissions.',
     headline: 'Who makes Local PDF Studio, and how to check that nothing is uploaded.',
     campaign: 'about',
     related: [],
