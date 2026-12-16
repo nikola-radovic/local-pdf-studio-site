@@ -188,9 +188,10 @@ const receiptAlt = (entry: (typeof ROWS)[number]): string =>
   </Fragment>
 
   <Fragment slot="what-you-get">
+    {/* A file name breaks only after "key-receipt": whole, it is 237.6 px at the 20 px root, wider than the card's text at 320 px. */}
     <InfoCard icon="file-check" heading="Each row gave its own file.">
       <p>
-        The key receipt in the pictures has five fields, each named exactly as a column of the list, so every field had its column chosen already (step 3). The run gave three files, <code class="nowrap" translate="no">key-receipt row 2.pdf</code> to <code class="nowrap" translate="no">key-receipt row 4.pdf</code>, <strong class="key">each holding its own row’s values</strong>.
+        The key receipt in the pictures has five fields, each named exactly as a column of the list, so every field had its column chosen already (step 3). The run gave three files, <code translate="no"><span class="nowrap">key-receipt</span> <span class="nowrap">row 2.pdf</span></code> to <code translate="no"><span class="nowrap">key-receipt</span> <span class="nowrap">row 4.pdf</span></code>, <strong class="key">each holding its own row’s values</strong>.
       </p>
     </InfoCard>
     <InfoCard icon="text-cursor-input" heading="The fields stay in each copy.">

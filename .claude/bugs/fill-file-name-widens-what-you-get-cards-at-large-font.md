@@ -59,3 +59,30 @@ is 21 characters, past the 20 the `.nowrap` comment allows.
 first `InfoCard`: the two `<code class="nowrap">` file names. Pointing back
 to the caption's figure, or a name the column holds, are the directions the
 first audit's home ticket took.
+
+## Fixed on 16 December 2026
+
+Commit: `fix(fill): Let the receipt file names break after their first word` on
+fix/prelaunch-2.
+
+What changed: in `src/pages/fill-pdf-forms-from-excel/index.astro`, each of
+the two file names is now `<code translate="no">` holding two `.nowrap`
+pieces, `key-receipt` and `row 2.pdf` (`row 4.pdf`), with an ordinary space
+between them. The text, the words and the `translate="no"` are as they were;
+a name may break after `key-receipt` and nowhere else.
+`tests/fill-page.test.ts` gained a test that every unbreakable piece of code
+in a card fits the card's 218 px text column at 320 px with the 20 px root
+(11.31 px a character, from 237.6 px for 21 characters).
+
+Figures (agent-browser 0.34.0, fresh builds, 20 px root):
+
+- Before: the first card's right edge at 319.6 px against the container's
+  300 px at 320 px; all three cards past the container at 320 to 339 px, and
+  the comma starting a line at 320 to 343 px, light, store button, phone and
+  Firefox states.
+- After: the card's right edge at 300.0 px and its text column 218 px at
+  320 px; `key-receipt` 124.5 px and `row 2.pdf` 101.8 px, each on its own
+  line there. No card past the container and no comma at a line's start at
+  any width from 320 to 1440 px, both roots, light and dark (store button),
+  and at 320 to 400 px in the phone and Firefox states (dark phone state also
+  320 to 1440 px).

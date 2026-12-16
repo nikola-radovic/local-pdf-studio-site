@@ -306,6 +306,35 @@ describe('the built spreadsheet page', () => {
     expect(figures.filter((figure) => !entry.includes(figure)), 'every figure is read from the manifest').toEqual([]);
   });
 
+  it("keeps every unbreakable code piece in a card inside the card's 218 px text column at 320 px with the 20 px root", () => {
+    // Measured in Chrome with a 20 px root (agent-browser 0.34.0, the built page, 16 December 2026):
+    // key-receipt row 2.pdf, 21 characters of the mono stack at 18.8 px, is 237.6 px in a card's
+    // text. The stack draws every character at one width, so a piece's width is its length times
+    // that figure over 21. A card at 320 px is 280 px, with 62 px of padding and border.
+    // fill-file-name-widens-what-you-get-cards-at-large-font: a wider piece widened the cards' track.
+    const COLUMN = 218;
+    const perCharacter = 237.6 / 21;
+    const pieces = (code: Element): string[] => {
+      if (code.closest('.nowrap')) return [text(code)];
+      return Array.from(code.childNodes).flatMap((node) =>
+        node.nodeType === 1 && (node as Element).classList.contains('nowrap')
+          ? [text(node as Element)]
+          : (node.textContent ?? '').split(/\s+/).filter((piece) => piece !== ''),
+      );
+    };
+    const codes = Array.from(page().querySelectorAll('main .info-card code'));
+    expect(codes.length, 'the cards quote file names and values').toBeGreaterThan(0);
+    for (const code of codes) {
+      for (const piece of pieces(code)) {
+        const width = Math.round(piece.length * perCharacter * 10) / 10;
+        expect(
+          width,
+          `"${piece}" is ${width} px at the 20 px root, wider than a card's ${COLUMN} px column at 320 px`,
+        ).toBeLessThanOrEqual(COLUMN);
+      }
+    }
+  });
+
   it('shows the related jobs that are live', () => {
     const links = Array.from(page().querySelectorAll('main [data-block="related"] a')).map((link) =>
       link.getAttribute('href'),
