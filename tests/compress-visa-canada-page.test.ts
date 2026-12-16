@@ -4,9 +4,9 @@
  * upload-limit pages. Global setup has built dist/; these checks read the built
  * HTML, which is also what a visitor with scripts off gets.
  *
- * IRCC's limit is IRCC's fact: its three help answers were read on 10 December
- * 2026 (each "Date modified: 2026-11-30"), and the page links, dates and quotes
- * them, no firmer than they are.
+ * IRCC's limit is IRCC's fact: its three help answers were read again on 16
+ * December 2026 (each "Date modified: 2026-12-14", every quoted sentence still
+ * there), and the page links, dates and quotes them, no firmer than they are.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,7 +32,9 @@ const IRCC = {
   reduce: 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1213',
   severalFiles: 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1160',
 } as const;
-const READ_ON = '2026-12-10';
+const READ_ON = '2026-12-16';
+/** The "Date modified" all three answers carried when read (ircc-answers-changed-after-the-page-read-them). */
+const CHANGED_ON = '2026-12-14';
 /** The department's name as canada.ca writes it, with the short form after it. */
 const SPELLED_OUT = 'Immigration, Refugees and Citizenship Canada (IRCC)';
 
@@ -294,7 +296,7 @@ describe('the built Canada visa page', () => {
     });
   });
 
-  it("links and dates each IRCC help answer where the page quotes it, read on 10 December 2026", () => {
+  it("links and dates each IRCC help answer where the page quotes it, read on 16 December 2026", () => {
     const main = page().querySelector('main');
     for (const [name, href] of Object.entries(IRCC)) {
       const links = Array.from(main?.querySelectorAll(`a[href="${href}"]`) ?? []);
@@ -308,6 +310,14 @@ describe('the built Canada visa page', () => {
       }
     }
     expect(ownText(page()), 'the day is written out').toContain(formatDay(READ_ON));
+  });
+
+  it('gives the day IRCC last changed its answers as they say it on the day they were read', () => {
+    const answer = block(page(), 'questions').querySelectorAll('[data-part="question"]');
+    const limit = Array.from(answer).find((entry) => text(entry.querySelector('h3')) === 'What is IRCC’s size limit?');
+    expect(limit?.querySelector(`time[datetime="${CHANGED_ON}"]`), 'the answers’ "Date modified"').not.toBeNull();
+    expect(text(limit ?? null)).toContain(`Both were read on ${formatDay(READ_ON)}, and both were last changed on ${formatDay(CHANGED_ON)}.`);
+    expect(page().querySelector('main time[datetime="2026-11-30"]'), 'the old date is gone').toBeNull();
   });
 
   it("says what IRCC's help says about the limit and nothing firmer", () => {
