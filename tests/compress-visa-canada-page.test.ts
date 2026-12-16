@@ -348,7 +348,7 @@ describe('the built Canada visa page', () => {
       ['10 MB', /10 MB/],
       ['counted in thousands of bytes', /thousands of bytes/i],
       ['only photos shrink', /only photos shrink/i],
-      ['a PDF of typed text barely changes', /typed text[^.]*barely|barely[^.]*typed text/i],
+      ['nothing in a PDF of typed text shrinks', /nothing in a PDF of typed text shrinks/i],
       ['a photo of over 100 million pixels is left as it is', /100 million pixels/],
       ['it says when a size is out of reach', /out of reach/i],
       ['and which part is why', /\bwhy\b/i],
@@ -361,6 +361,26 @@ describe('the built Canada visa page', () => {
     ];
     const missing = wanted.filter(([, pattern]) => !pattern.test(limits)).map(([name]) => name);
     expect(missing, 'every limit is stated').toEqual([]);
+  });
+
+  it('keeps the README’s conditions on the estimate and on what shrinks (compress-claims-drop-readme-qualifiers)', () => {
+    const doc = page();
+    // README line 52: the Save menu shows "a live estimate", and the saved size can differ from it.
+    expect(PAGE.description, 'the description promises no result before Save and no fit').not.toMatch(
+      /see the result|get a PDF that fits/i,
+    );
+    expect(PAGE.description, 'it says what the menu shows: an estimate').toMatch(/\bestimate\b/);
+    expect(PAGE.description.length).toBeLessThanOrEqual(155);
+    expect(text(block(doc, 'top').querySelector('.lead')), 'the lead says the size is estimated').toMatch(
+      /see an estimate before you save/,
+    );
+    // README: "only JPEG photos shrink (text, fonts and PNG-like, JBIG2, CCITT and /DeviceCMYK pictures stay as they are".
+    const limits = text(block(doc, 'limits'));
+    expect(limits, 'only JPEG photos shrink').toMatch(/Only photos shrink, and only JPEG ones\./);
+    expect(limits, 'a photo stored like a PNG or in printing colours does not').toMatch(
+      /photos stored like a PNG or in printing colours, stay as they are/,
+    );
+    expect(limits, 'a figure or a plain statement, not "barely"').not.toMatch(/\bbarely\b/i);
   });
 
   it("asks section 6's four questions and the too-large one, each answered in two to four sentences", () => {

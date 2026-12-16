@@ -163,7 +163,7 @@ export const pages: readonly PageEntry[] = [
     label: 'Compress for a Canada visa upload',
     title: 'Compress a PDF for a Canada Visa (IRCC) Upload, Offline',
     description:
-      'Too large for the IRCC portal? Pick a size, see the result before you save, and get a PDF that fits. Your passport scan never leaves your computer.',
+      'Too large for the IRCC portal? Pick a size, see an estimate before you save, and shrink its photos to fit. Your passport scan never leaves your computer.',
     headline: 'Compress a PDF to fit the Canada visa (IRCC) upload limit.',
     campaign: 'compress-visa-canada',
     related: ['clean-scan', 'remove-personal-info', 'redact'],

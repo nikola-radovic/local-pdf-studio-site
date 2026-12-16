@@ -47,3 +47,19 @@ characters, written by hand, so the owner approves a new one) and
 lead must keep the top button above 568 px at 320 x 568 (the lead is 24 words
 today, and the button's bottom edge was measured at 533.9 to 551.7 px across
 the job pages).
+
+## Fixed on 16 December 2026
+
+Commit: `fix(compress): Restored the README's estimate and JPEG conditions` on `fix/prelaunch-2`. Released from hold by the owner on 16 December 2026.
+
+| Where | Before | After |
+|---|---|---|
+| Description (meta, link-preview text, the Article entry, which take it from the registry) | "Too large for the IRCC portal? Pick a size, see the result before you save, and get a PDF that fits. Your passport scan never leaves your computer." (149) | "Too large for the IRCC portal? Pick a size, see an estimate before you save, and shrink its photos to fit. Your passport scan never leaves your computer." (153) |
+| Lead | "... gives, and see the size before you save." (24 words) | "... gives, and see an estimate before you save." (24 words) |
+| Limits 2, body | "Only photos shrink: text, fonts, drawings and pictures it cannot shrink, such as some black-and-white scans, stay as they are and count against the size. So **a PDF of typed text barely changes**." | "Only photos shrink, and only JPEG ones. Text, fonts, drawings and other pictures, such as black-and-white scans and photos stored like a PNG or in printing colours, stay as they are and count against the size. So **nothing in a PDF of typed text shrinks**." |
+
+Source: the extension's README line 52 (1.6.1): "The Save menu shows a live estimate", "the saved size can differ from it", "only JPEG photos shrink (text, fonts and PNG-like, JBIG2, CCITT and `/DeviceCMYK` pictures stay as they are and count against the size)". No run measured a typed-text PDF, so the sentence states what the README says, not a figure. The card's title "Only photos shrink." and "Why not just" are unchanged (the ticket says that paragraph reads correctly once Limits 2 says JPEG).
+
+Tests (`tests/compress-visa-canada-page.test.ts`): new, "keeps the README's conditions on the estimate and on what shrinks" (before: failed on the description); changed, in "states every limit...": old `['a PDF of typed text barely changes', /typed text[^.]*barely|barely[^.]*typed text/i]`, new `['nothing in a PDF of typed text shrinks', /nothing in a PDF of typed text shrinks/i]`.
+
+Figures: the top button's bottom at 320 x 568, 16 px root: 542.80 px before and after in all three states (store, phone, Firefox), the lead five lines (150 px). A first wording, "see the estimated size before you save", made the lead six lines and the button 572.80 px, over the fold; it was not kept. Sweep 320 to 1440 px, both roots: no sideways scroll. The link preview is drawn from the headline and the sheet, which did not change: not remade.
