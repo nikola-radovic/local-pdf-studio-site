@@ -27,8 +27,8 @@ const built = source === null ? null : parseHtml(source);
 const BLOCKS = ['top', 'in-short', 'steps', 'what-you-get', 'limits', 'why-not', 'questions', 'related', 'end'];
 const POSITIONS = ['top', 'steps', 'end'] as const;
 
-/** The seven languages the README says are built in. */
-const LANGUAGES = ['English', 'Spanish', 'Portuguese', 'French', 'German', 'Italian', 'Russian'];
+/** The eight languages the README (1.7.0) says are built in. */
+const LANGUAGES = ['English', 'Spanish', 'Portuguese', 'French', 'German', 'Italian', 'Russian', 'Serbian'];
 
 /** Section 6's questions, in its words and order. */
 const QUESTIONS = [
@@ -392,9 +392,9 @@ describe('the built Clean up a scan page', () => {
     expect(fax, 'named as a fax-style scan').toMatch(/fax/i);
     expect(fax, 'it is left as it is: not straightened or whitened').toMatch(/not straightened or whitened|left as it (?:is|was)/i);
     expect(fax, 'its text is still recognized').toMatch(/still recogni[sz]ed/i);
-    const languages = items.find((item) => /seven languages/i.test(item)) ?? '';
+    const languages = items.find((item) => /eight languages/i.test(item)) ?? '';
     const unnamed = LANGUAGES.filter((language) => !languages.includes(language));
-    expect(unnamed, 'the seven languages are named in one limit').toEqual([]);
+    expect(unnamed, 'the eight languages are named in one limit').toEqual([]);
   });
 
   it("asks section 6's five questions, each answered in two to four sentences", () => {

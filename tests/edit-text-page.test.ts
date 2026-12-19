@@ -233,8 +233,8 @@ describe('the built Edit text page', () => {
     expect(all, 'not "nothing else on the page moves": the paragraph itself re-wraps (manifest)').not.toMatch(
       /nothing else on the page moves/i,
     );
-    expect(all, 'a reader with a scan learns it reads English only, before the install button').toMatch(
-      /scan[^.]*English only|English only[^.]*scan/i,
+    expect(all, 'a reader with a scan learns which language it reads, before the install button (README 53, 1.7.0)').toMatch(
+      /scan[^.]*the language set in Recognize text/i,
     );
     const button = steps.querySelector('[data-install-button="steps"]');
     expect(button, 'an install button after the steps').not.toBeNull();
@@ -270,7 +270,7 @@ describe('the built Edit text page', () => {
       ['invisible', /invisible/i],
       ['filled with a pattern', /pattern/i],
       ['cannot be edited yet', /\byet\b/],
-      ['on scans it reads English only', /scan[^.]*English only|English only[^.]*scan/i],
+      ['on scans it reads the language set in Recognize text', /scan[^.]*the language set in Recognize text/i],
       ['the check covers outside the paragraph, not its line breaks', /line breaks/i],
     ];
     const missing = wanted.filter(([, pattern]) => !pattern.test(limits)).map(([name]) => name);
@@ -292,7 +292,7 @@ describe('the built Edit text page', () => {
       expect(answer).toBeLessThanOrEqual(4);
     }
     const answer = (index: number): string => text(questions[index]?.querySelector('[data-part="answer"]'));
-    expect(answer(2), 'a scan is read in English only').toMatch(/English/);
+    expect(answer(2), 'a scan is read in the language set in Recognize text').toMatch(/the language set in Recognize text/);
     expect(answer(3), 'answered from the README: Find and replace').toContain('Find and replace');
     expect(answer(3), 'and Replace all').toContain('Replace all');
   });

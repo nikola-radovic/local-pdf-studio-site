@@ -2,7 +2,7 @@
 /**
  * Clean up a scanned PDF (plan section 6, "5. Clean up a scanned PDF"). Every
  * sentence about the product is traced to the extension's README (version
- * 1.6.1, its "Recognize text (OCR)" entry) or to the clean-scan entry of
+ * 1.7.0, its "Recognize text (OCR)" entry) or to the clean-scan entry of
  * src/assets/captures/MANIFEST.md, and every figure to the manifest. No other
  * product is named. "OCR" appears once, in the lead, after its plain words.
  *
@@ -138,7 +138,7 @@ const BOILER_HITS = [
       <p><strong class="key">A page that already has text is skipped</strong>: it is not cleaned, and its text is not recognized again.</p>
     </InfoCard>
     <InfoCard icon="info" heading="Other scripts are not built in.">
-      <p><strong class="key">Text is recognized in seven languages</strong>: English, Spanish, Portuguese, French, German, Italian and Russian. Languages in other scripts, such as Chinese or Arabic, are not built in.</p>
+      <p><strong class="key">Text is recognized in eight languages</strong>: English, Spanish, Portuguese, French, German, Italian, Russian and Serbian in Latin or Cyrillic letters. Languages in other scripts, such as Chinese or Arabic, are not built in.</p>
     </InfoCard>
     <InfoCard icon="info" heading="Turn a sideways page upright first.">
       <p>A sideways page <strong class="key">reads best turned upright first</strong>, and <ProductName /> can rotate pages before you run it.</p>
@@ -161,7 +161,7 @@ const BOILER_HITS = [
       <p>Yes: tick <Control>Whiten paper</Control>. It finds the paper’s colour across the page and turns everything close to it white, so grey or yellowed paper comes out white while a large stamp keeps its colour. A photo on the page is lightened too (see Limits).</p>
     </Question>
     <Question question="Does it make the scan searchable?">
-      <p>Yes. Text recognition adds an invisible text layer over the scan that you can search, select and copy, and <Control>Save PDF</Control> keeps that layer in the file. It reads the seven languages listed under Limits.</p>
+      <p>Yes. Text recognition adds an invisible text layer over the scan that you can search, select and copy, and <Control>Save PDF</Control> keeps that layer in the file. It reads the eight languages listed under Limits.</p>
     </Question>
     <Question question="Does it work on photos from a phone?">
       <p>Yes, once the photo is a page of a PDF: a photo on a white page, as <Control>Photos to PDF</Control> makes it, counts as a scan. Only the photo’s own rectangle is cleaned, so its white margins stay, and it is turned within its own frame. Turn a sideways photo upright first (see Limits).</p>

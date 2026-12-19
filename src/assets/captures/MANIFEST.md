@@ -113,6 +113,7 @@ Extension: version 1.6.1 as built in the extension repository's `dist` folder
 on 15 December 2026, copied and loaded unpacked (the same copy as the redact
 run above); agent-browser 0.34.0's Chrome 152; light colour scheme; a fresh
 profile; device scale factor 2.
+`95fad01` was released as 1.7.0, with no change to `src/` but the privacy address.
 
 Steps: window 1280 x 1500; open `lease-letter.pdf` from the home screen; set
 the zoom to 100 % (the page's canvas 1224 x 1584 px); screenshot the canvas
@@ -255,6 +256,7 @@ Extension: version 1.6.1 as built in the extension repository's `dist` folder
 on 15 December 2026 (its `main` branch at `95fad01` that day), copied and
 loaded unpacked; agent-browser 0.34.0's Chrome 152; light colour scheme; a
 fresh profile; device scale factor 2.
+`95fad01` was released as 1.7.0, with no change to `src/` but the privacy address.
 
 Steps: window 1280 x 1500; open `reference-letter.pdf` from the home screen;
 set the zoom to 100 % (the page's canvas 612 x 792 CSS px, 1224 x 1584 px);
@@ -436,6 +438,7 @@ Extension: version 1.6.1 as built in the extension repository's `dist` folder
 on 15 December 2026, copied and loaded unpacked (the copy of the redact run);
 agent-browser 0.34.0's Chrome 152; light colour scheme; a fresh profile;
 device scale factor 2.
+`95fad01` was released as 1.7.0, with no change to `src/` but the privacy address.
 
 Steps: window 1280 x 1500; open `notice-scan-full.pdf` from the home screen;
 zoom 100 % (canvas 1224 x 1584 px); screenshot the canvas (before sheet).
@@ -675,6 +678,7 @@ Extension: version 1.6.1 as built in the extension repository's `dist` folder
 on 15 December 2026, copied and loaded unpacked (the copy of the redact run);
 agent-browser 0.34.0's Chrome 152; light colour scheme; a fresh profile;
 device scale factor 2.
+`95fad01` was released as 1.7.0, with no change to `src/` but the privacy address.
 
 Steps: window 1280 x 1500; open `garden-proposal-full.pdf` from the home
 screen; zoom 100 %. **Document tools** → **Check before sharing…**; wait 4 s;

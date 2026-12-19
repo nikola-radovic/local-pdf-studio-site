@@ -2,7 +2,7 @@
 /**
  * Edit PDF text in the same font (plan section 6, "3. Edit PDF text in the same
  * font"). Every sentence about the product is traced to the extension's README
- * (version 1.6.1) or to the edit-text entry of src/assets/captures/MANIFEST.md
+ * (version 1.7.0) or to the edit-text entry of src/assets/captures/MANIFEST.md
  * and its note under "Differs from the plan", and every figure to the
  * manifest. No other product is named.
  *
@@ -81,7 +81,7 @@ const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584
     <Step number={1} heading="Open the PDF and choose Edit text.">
       <p>
         Choose the file on <ProductName />’s home screen, then <Control>Edit text</Control>: it outlines the page’s
-        own paragraphs with dashed lines. On a scanned page, it reads English only, and outlines the scan line by line.
+        own paragraphs with dashed lines. On a scanned page, it reads the language set in <Control>Recognize text</Control>, and outlines the scan line by line.
       </p>
     </Step>
     <Step number={2} heading="Click the paragraph you want to change.">
@@ -158,10 +158,10 @@ const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584
         decorative text: outlined, clipped or invisible letters, or letters filled with a pattern.
       </p>
     </InfoCard>
-    <InfoCard icon="info" heading="Scans are edited in English only.">
+    <InfoCard icon="info" heading="Scans are edited in eight languages.">
       <p>
-        On a scanned page, <Control>Edit text</Control> reads English only, though <Control>Recognize text</Control>,
-        which makes a scan searchable, reads seven languages. <strong class="key">A changed line can grow only into
+        On a scanned page, <Control>Edit text</Control> reads the language set in <Control>Recognize text</Control>,
+        which makes a scan searchable in eight languages, with Serbian in Latin or Cyrillic letters. <strong class="key">A changed line can grow only into
         the free paper beside it</strong>, and a longer one is refused rather than wrapped. Some kinds of scan are not
         rewritten yet, and <Control>Edit text</Control> says so on such a page.
       </p>
@@ -207,8 +207,8 @@ const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584
     </Question>
     <Question question="Can I edit a scanned PDF?">
       <p>
-        Yes, if its text is English. <Control>Edit text</Control> reads a scanned page on your computer with English
-        text recognition (OCR) and outlines each line. A changed word is drawn from matching letters elsewhere on the
+        Yes, in eight languages (see Limits). <Control>Edit text</Control> reads a scanned page on your computer with
+        text recognition (OCR) in the language set in <Control>Recognize text</Control>, and outlines each line. A changed word is drawn from matching letters elsewhere on the
         page, so it keeps the scan’s type and ink; a letter the page never shows comes from the closest look-alike font.
         Some kinds of scan are left as they are for now (see the limits above), and <Control>Edit text</Control> says so
         on the scanned page.

@@ -6,7 +6,7 @@
  * what else it does, what it does not do, who makes it, end.
  *
  * Every sentence about the product is traced to the extension's README.md
- * (version 1.6.1), to the home and edit-text entries of
+ * (version 1.7.0), to the home and edit-text entries of
  * src/assets/captures/MANIFEST.md, or, where it says what the extension sends,
  * to the extension's PRIVACY.md in its own terms ("by default"). "Its menus and
  * messages are in English only" is read from the extension itself: it has no
@@ -63,7 +63,10 @@ const otherJobs: OtherJob[] = [
   { text: 'Merge PDFs into one, and reorder, rotate or delete their pages', icon: 'combine' },
   { text: 'Split a PDF, or cut scanned two-page spreads in half', icon: 'scissors' },
   { text: 'Sign: draw, type or add a picture of your signature, and use it again in other PDFs', icon: 'file-signature' },
-  { text: 'Text recognition (OCR): make a scanned page searchable, in seven languages', icon: 'scan-text' },
+  {
+    text: 'Text recognition (OCR): make a scanned page searchable, in eight languages, with Serbian in Latin or Cyrillic letters',
+    icon: 'scan-text',
+  },
   { text: 'Protect a PDF with a password', icon: 'lock' },
   { text: 'Add a text or picture watermark, on every page or on the pages you list', icon: 'stamp' },
   { text: 'Compare two PDFs word by word', icon: 'git-compare' },
@@ -229,7 +232,7 @@ const software = {
         </li>
         <li class="card not-card">
           <span class="icon-tile"><Icon name="x" /></span>
-          <p class="narrow-text">Its menus and messages are in English only. Text recognition reads English, Spanish, Portuguese, French, German, Italian and Russian; text in other scripts, such as Chinese or Arabic, is not read.</p>
+          <p class="narrow-text">Its menus and messages are in English only. Text recognition reads English, Spanish, Portuguese, French, German, Italian, Russian and Serbian; text in other scripts, such as Chinese or Arabic, is not read.</p>
         </li>
       </ul>
     </div>

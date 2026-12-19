@@ -253,9 +253,9 @@ describe('Edit PDF text in the same font', () => {
     );
   });
 
-  it('E5: Limits 4 says that Recognize text, with its seven languages, is a second tool (README 66)', () => {
+  it('E5: Limits 4 says that Recognize text, with its eight languages, is a second tool (README 66, 1.7.0)', () => {
     expect(text(limits(doc)[3])).toMatch(
-      /^On a scanned page, Edit text reads English only, though Recognize text, which makes a scan searchable, reads seven languages\. /,
+      /^On a scanned page, Edit text reads the language set in Recognize text, which makes a scan searchable in eight languages, with Serbian in Latin or Cyrillic letters\. /,
     );
   });
 
