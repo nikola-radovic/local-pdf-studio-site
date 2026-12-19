@@ -24,7 +24,7 @@ export const site = {
   /** The extension version the pages were checked against, and the day they were checked (YYYY-MM-DD). */
   extension: {
     version: '1.7.0',
-    checkedOn: '2026-12-09',
+    checkedOn: '2026-12-19',
   },
 
   maker: {

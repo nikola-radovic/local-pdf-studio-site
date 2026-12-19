@@ -74,3 +74,20 @@ last edit corrects both.
 Repro: `.claude/repro/footer-check-date.sh` exits 1 while a live page's footer
 gives a day before the page first existed (the registry's `published`, or the
 page file's first commit). On f005692 it failed on 5 of 9 live pages.
+
+## Fixed on 19 December 2026
+
+Commit: `fix(config): Moved the pages' check day to 19 December 2026` on `fix/release-1-7-0`.
+
+`site.extension.checkedOn` is 2026-12-19, the owner's answer for this run: the day the run read every live page against the extension's release 1.7.0 (README.md and PRIVACY.md), after the last change. The three fact tickets the 14 December choice waited on are fixed: compress-claims-drop-readme-qualifiers and network-check-shows-the-tab-only on 16 December, and copied-policy-differs-from-chrome-and-the-extension today, from the extension's PRIVACY.md at `69dc007`. That copy was the last change to the pages' words. After it the run read About's and the privacy page's own text against it; the seven other pages build as they did when the run read every live page against README 1.7.0 earlier today, and none of them names either corrected Chrome statement.
+
+Before (`.claude/repro/footer-check-date.sh` on this branch, `checkedOn` 2026-12-09): exit 1, "5 of 9 live pages give a check day before the page existed" (Compress, Clean up and Remove personal information, published 2026-12-10; About and Privacy, first committed 2026-12-10), each footer reading "pages checked on 9 December 2026". After: exit 0, "0 of 9", each footer (and the 404 page's) reading "Version 1.7.0, pages checked on 19 December 2026."
+
+| Job page | `datePublished` | `dateModified` before | after |
+|---|---|---|---|
+| Fill, Redact, Edit text | 2026-12-09 | 2026-12-09 | 2026-12-19 |
+| Compress, Clean up, Remove personal information | 2026-12-10 | 2026-12-10 | 2026-12-19 |
+
+Regression test: `tests/check-date.test.ts` (new, two checks). Before the change the first, the repro's rule against the suite's build, failed for this ticket's reason on the same five pages; the second, each job page's `dateModified` the later of `checkedOn` and `published`, held already, as the layout computes it. Suite: 27 files, 517 passed, 3 skipped (the counter-off checks).
+
+Figures (agent-browser 0.34.0, an iframe resized at every pixel from 320 to 1440 px on Home, Redact and About, both roots, the store-button state; real resizes at the 20 px root at 13 widths from 320 to 1440 px matched it): the footer's check line, one character longer, takes two lines from 320 to 352 px and from 768 to 1056 px at the 16 px root (was 320 to 346 and 768 to 1039), and from 320 to 440 px and 960 to 1321 px at the 20 px root (was 320 to 433 and 960 to 1299); its longest line is 49 characters (was 48). The date stays on one line at every width. At every width and both roots: no sideways scroll, no line past its edge, and in the Get it list and the footer's three columns no item over another and nothing outside its own box.
