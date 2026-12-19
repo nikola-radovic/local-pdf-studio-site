@@ -4,12 +4,11 @@
  * section of the site's own, "This website". Global setup has built dist/;
  * these checks read the built HTML.
  *
- * The only other differences from the copy: the page names its own address
- * where the policy says where it is published (both the "Published at:" line
- * and section 9's sentence, as the owner chose), and each section anchor of the
- * old published page is on the same heading here. Markup may change (the menu
- * paths in `kbd`, the table's scroll box, a figure kept with its unit); words
- * may not.
+ * The copy gives this page's own address where it says where it is published
+ * (the "Published at:" line and section 9's sentence), so the page shows it as
+ * it is. The only other difference: each section anchor of the old published
+ * page is on the same heading here. Markup may change (the menu paths in
+ * `kbd`, the table's scroll box, a figure kept with its unit); words may not.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -32,10 +31,16 @@ const doc = parseHtml(RAW || '<!DOCTYPE html><html><body></body></html>');
 const SOURCE_FILE = join(ROOT, 'src/policy/PRIVACY.md');
 const SOURCE = readFileSync(SOURCE_FILE, 'utf8');
 
-/** The address the page names as where the policy is published: its own. */
+/** The address the copy gives as where the policy is published: this page's own. */
 const NEW_ADDRESS = 'https://localpdfstudio.com/privacy/';
-/** The old published page's address, which the copy names. */
+/** The old published page's address, which the copy gave until the extension's 1.7.0. */
 const OLD_ADDRESS = 'https://nikola-radovic.github.io/local-pdf-studio/';
+
+/**
+ * src/lib/policy.ts keeps a code address of up to this many characters on one line. A longer one is
+ * left to break: no 320 px line at the 20 px root holds it (tests/job-page.test.ts, unbreakable code).
+ */
+const SHORT_ADDRESS = 20;
 
 /** The day Umami's documentation was read for "This website". */
 const UMAMI_READ_ON = '2026-12-10';
@@ -169,7 +174,28 @@ describe('privacy page: the copied source', () => {
     expect(SOURCE, 'the record’s published address is the one the copy names').toContain(
       `**Published at:** <${policySource.publishedAt}>`,
     );
-    expect(policySource.publishedAt).toBe(OLD_ADDRESS);
+    expect(policySource.publishedAt, 'the copy gives the website’s own address').toBe(NEW_ADDRESS);
+    expect(SOURCE, 'section 9 gives it too').toContain(`This policy is published at <${NEW_ADDRESS}>.`);
+    expect(SOURCE.includes(OLD_ADDRESS), 'the copy names the old address nowhere').toBe(false);
+  });
+});
+
+describe('privacy page: the two Chrome statements (copied-policy-differs-from-chrome-and-the-extension)', () => {
+  // Chrome's Prompt API page, read on 19 December 2026: "At least 22 GB of free space on the volume that
+  // contains your Chrome profile", and the model's "exact size may vary as the browser updates the model.
+  // To determine the current size, visit chrome://on-device-internals". It gives no model size.
+  it('gives no size for Chrome’s model, and the free space Chrome asks for', () => {
+    const text = straight(collapse(copy()?.textContent));
+    expect(text, 'no figure Chrome’s page does not give').not.toMatch(/about 4\s+GB/u);
+    expect(text).toContain('Its exact size may vary as Chrome updates the model; to determine the current size, visit chrome://on-device-internals.');
+    expect(text).toContain('Chrome requires at least 22 GB of free space on the volume that contains your Chrome profile.');
+  });
+
+  // Chrome's warning for access to every site, "change" included (the ticket's item 2).
+  it('quotes Chrome’s warning for every site in full', () => {
+    const text = straight(collapse(copy()?.textContent));
+    expect(text).not.toContain('read data on the sites you visit');
+    expect(text).toContain('Chrome asks you to grant the Extension permission to "Read and change all your data on all websites" (<all_urls>).');
   });
 });
 
@@ -199,10 +225,10 @@ describe('privacy page: built and named', () => {
 });
 
 describe('privacy page: the policy word for word', () => {
-  it('shows every word of PRIVACY.md in order, the published address aside', () => {
+  it('shows every word of PRIVACY.md in order, its published address included', () => {
     const block = copy();
     expect(block, 'the policy sits in one element marked data-verbatim').not.toBeNull();
-    const source = words(markdownBlocks(SOURCE.replaceAll(OLD_ADDRESS, NEW_ADDRESS)).join(' '));
+    const source = words(markdownBlocks(SOURCE).join(' '));
     const shown = words(
       [
         collapse(doc.querySelector('h1')?.textContent),
@@ -249,7 +275,7 @@ describe('privacy page: the policy word for word', () => {
   it('keeps each code span of PRIVACY.md character for character, straight quotes included', () => {
     const block = copy();
     expect(block).not.toBeNull();
-    const source = [...SOURCE.replaceAll(OLD_ADDRESS, NEW_ADDRESS).matchAll(/`([^`]+)`/gu)].map((match) => match[1]);
+    const source = [...SOURCE.matchAll(/`([^`]+)`/gu)].map((match) => match[1]);
     const shown = block ? Array.from(block.querySelectorAll('code')).map((el) => el.textContent ?? '') : [];
     expect(source.length, 'PRIVACY.md has code spans').toBeGreaterThan(0);
     expect(shown, 'the code spans, in order, unchanged').toEqual(source);
@@ -358,23 +384,30 @@ describe('privacy page: markup that keeps the words', () => {
     );
   });
 
-  it('keeps each figure with its unit, and each chrome:// address, on one line', () => {
+  it('keeps each figure with its unit, and each short chrome:// address, on one line', () => {
     const block = copy();
     expect(block).not.toBeNull();
     const text = collapse(block?.textContent);
     const figures = [...text.matchAll(/\b\d+ (?:GB|MB|KB|hours?)\b/gu)].map((match) => match[0]);
     expect(figures, 'the copy’s figures with a unit, in document order (sections 3.2 and 3.4)').toEqual([
       '24 hours',
-      '4 GB',
+      '22 GB',
     ]);
     const kept = block ? Array.from(block.querySelectorAll('.nowrap')).map((el) => collapse(el.textContent)) : [];
     for (const figure of figures) expect(kept, `"${figure}" is one unbreakable unit`).toContain(figure);
     const addresses = block
       ? Array.from(block.querySelectorAll('code')).filter((el) => /^chrome:\/\//u.test(el.textContent ?? ''))
       : [];
-    expect(addresses.length, 'the chrome://extensions addresses').toBeGreaterThan(0);
-    for (const code of addresses)
+    const short = addresses.filter((code) => [...(code.textContent ?? '')].length <= SHORT_ADDRESS);
+    expect(short.length, 'the chrome://extensions addresses').toBeGreaterThan(0);
+    for (const code of short)
       expect(code.classList.contains('nowrap'), `${code.textContent} stays on one line`).toBe(true);
+    const long = addresses.filter((code) => !short.includes(code));
+    expect(long.map((code) => code.textContent), 'the one address longer than a line holds (section 3.4)').toEqual([
+      'chrome://on-device-internals',
+    ]);
+    for (const code of long)
+      expect(code.classList.contains('nowrap'), `${code.textContent} is left to break: kept whole it would run past a 320 px line`).toBe(false);
   });
 });
 

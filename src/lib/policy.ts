@@ -1,12 +1,11 @@
 /**
  * The extension's privacy policy as the /privacy/ page shows it: the HTML
  * Astro's own Markdown processor makes of `src/policy/PRIVACY.md`, with the
- * page's markup and the site's address. Not one word of the policy changes
- * here except the address it is published at.
+ * page's markup. Not one word of the policy changes here.
  *
  * Every step matches exact words and throws when they are not there, so a later
  * copy of a changed policy fails the build until this module follows it,
- * instead of shipping a page that silently lost an anchor or an address.
+ * instead of shipping a page that silently lost an anchor.
  */
 
 import { CONTROL_NAMES, EXTENSION_MESSAGES, spaced } from './words.ts';
@@ -53,9 +52,6 @@ const MENU_PATHS = [
  */
 const CHROME_MENU_PATHS = new Set(['Chrome settings → AI → On-device AI']);
 
-/** How many places the policy names its published address: the "Published at:" line and section 9. */
-const PUBLISHED_AT_LINKS = 2;
-
 /** A figure and its unit, kept on one line. */
 const FIGURE_WITH_UNIT = /\b(\d+) (GB|MB|KB|hours?)\b/gu;
 
@@ -83,10 +79,6 @@ const LONGEST_WHOLE_NAME = 15;
 export interface PolicyOptions {
   /** The page's headline, which must be the policy's own title: the page writes it as its H1. */
   title: string;
-  /** The address the policy names as where it is published (the old one in the copy). */
-  oldAddress: string;
-  /** The address the page names instead: the page's own. */
-  address: string;
 }
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -138,18 +130,6 @@ function setAnchors(html: string): string {
   const missing = POLICY_ANCHORS.filter((entry) => !used.has(entry.id)).map((entry) => entry.heading);
   if (missing.length > 0) throw new Error(`policyHtml: no heading reads ${missing.map((heading) => `"${heading}"`).join(', ')}.`);
   return result;
-}
-
-/** Names the page's own address wherever the policy says where it is published. */
-function moveAddress(html: string, oldAddress: string, address: string): string {
-  const link = new RegExp(`<a href="${escapeRegExp(oldAddress)}">${escapeRegExp(oldAddress)}</a>`, 'g');
-  const found = html.match(link)?.length ?? 0;
-  if (found !== PUBLISHED_AT_LINKS) {
-    throw new Error(`policyHtml: the policy names its address ${found} times, not ${PUBLISHED_AT_LINKS}.`);
-  }
-  const moved = html.replace(link, `<a href="${address}">${address}</a>`);
-  if (moved.includes(oldAddress)) throw new Error('policyHtml: the old address is still on the page.');
-  return moved;
 }
 
 /** Sets each menu path as keyboard text, the extension's kept from page translation; an arrow left outside one throws. */
@@ -223,14 +203,13 @@ function keepCode(html: string): string {
 }
 
 /**
- * The policy's HTML for the page: anchors, address, menu paths, the extension's names kept from page
+ * The policy's HTML for the page: anchors, menu paths, the extension's names kept from page
  * translation, the table's scroll box, code names' breaks, and code kept from page translation.
  */
 export function policyHtml(compiled: string, options: PolicyOptions): string {
   const titled = dropTitle(compiled, options.title);
   const anchored = setAnchors(titled);
-  const moved = moveAddress(anchored, options.oldAddress, options.address);
-  const marked = keepNames(markMenuPaths(moved));
+  const marked = keepNames(markMenuPaths(anchored));
   return keepCode(breakCodeNames(keepUnits(scrollTables(marked))));
 }
 

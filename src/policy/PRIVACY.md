@@ -1,8 +1,8 @@
 # Privacy Policy for Local PDF Studio
 
 **Effective date:** 2026-04-19
-**Last updated:** 2026-12-08
-**Published at:** <https://nikola-radovic.github.io/local-pdf-studio/>
+**Last updated:** 2026-12-19
+**Published at:** <https://localpdfstudio.com/privacy/>
 
 Local PDF Studio ("the Extension") is a client-side PDF manipulation tool that runs entirely inside your browser. This policy explains what data the Extension handles, where it is stored, and the only external service it contacts.
 
@@ -55,13 +55,13 @@ You can turn the switch off at any time. Chrome keeps its own answer, which you 
 
 ## 3. Outbound Network Connections
 
-By default the Extension makes **no outbound network connections**, because it contains no code that contacts the developer, an analytics service, or any other server on its own. It requests no host permissions at install time. Its Content Security Policy forbids loading or executing remote code (`script-src 'self'`). Text recognition (OCR) is no exception: the recognition engine and its language models (English, Spanish, Portuguese, French, German, Italian and Russian) are packaged inside the Extension and load from it, so recognizing the text of a scan downloads nothing and sends nothing. The language you last picked for text recognition is kept in `localStorage` with your other preferences. The only network requests it can ever make are the ones you trigger yourself, described in Sections 3.1 and 3.2 — fetching a PDF link or an image you chose — and each one starts from something you did: opening a PDF link with the redirect toggle on, or choosing an entry in the right-click menu. Translation (Section 3.3) runs on Chrome's own on-device model; the Extension sends no text anywhere, and the one download involved is made by Chrome, not by Extension code. So does **Ask this document** (Section 3.4). **Read aloud** (Section 3.5) speaks only with voices Chrome marks as running on your computer.
+By default the Extension makes **no outbound network connections**, because it contains no code that contacts the developer, an analytics service, or any other server on its own. It requests no host permissions at install time. Its Content Security Policy forbids loading or executing remote code (`script-src 'self'`). Text recognition (OCR) is no exception: the recognition engine and its language models (English, Spanish, Portuguese, French, German, Italian, Russian, and Serbian in Latin and Cyrillic) are packaged inside the Extension and load from it, so recognizing the text of a scan downloads nothing and sends nothing. The language you last picked for text recognition is kept in `localStorage` with your other preferences. The only network requests it can ever make are the ones you trigger yourself, described in Sections 3.1 and 3.2 — fetching a PDF link or an image you chose — and each one starts from something you did: opening a PDF link with the redirect toggle on, or choosing an entry in the right-click menu. Translation (Section 3.3) runs on Chrome's own on-device model; the Extension sends no text anywhere, and the one download involved is made by Chrome, not by Extension code. So does **Ask this document** (Section 3.4). **Read aloud** (Section 3.5) speaks only with voices Chrome marks as running on your computer.
 
 ### 3.1 Optional: "Use Studio for all PDFs"
 
 Settings → Browser contains an opt-in toggle that makes the Extension open web links ending in `.pdf` instead of Chrome's built-in PDF viewer. When you turn it on:
 
-- Chrome asks you to grant the Extension permission to read data on the sites you visit (`<all_urls>`). This permission is required for the Extension to redirect PDF URLs; it is **not** used to read, record, or modify any other page.
+- Chrome asks you to grant the Extension permission to "Read and change all your data on all websites" (`<all_urls>`). This permission is required for the Extension to redirect PDF URLs; it is **not** used to read, record, or modify any other page.
 - When you open a `.pdf` link, the Extension's background worker fetches **that URL only**, on your device, with the same cookies your browser would have sent. The bytes are stored in the Extension's IndexedDB and handed to the viewer, exactly as if you had dragged the file in.
 - No URL, file, or metadata is sent to the developer or any third party.
 
@@ -92,7 +92,7 @@ Settings → Editor contains an opt-in switch, off by default; until you turn it
 
 - Your question and the text of the document's pages are handed to Chrome's on-device `LanguageModel` API and never leave your computer. The Extension contacts no AI service, has no cloud fallback and ships no model of its own.
 - An answer shows only passages of your document: the ones the model points to, found word for word on the pages and marked there. Nothing the model writes in its own words is shown.
-- The first time you ask, **Chrome** may download its built-in model, about 4 GB, from Google. That download is started by your click, performed and stored by Chrome outside the Extension, and it carries none of your document's text and not your question. Chrome keeps the model under its own setting (Chrome settings → AI → On-device AI); turning Ask this document off does not remove it. Once the model is installed, questions work offline.
+- The first time you ask, **Chrome** may download its built-in model from Google. Its exact size may vary as Chrome updates the model; to determine the current size, visit `chrome://on-device-internals`. Chrome requires at least 22 GB of free space on the volume that contains your Chrome profile. That download is started by your click, performed and stored by Chrome outside the Extension, and it carries none of your document's text and not your question. Chrome keeps the model under its own setting (Chrome settings → AI → On-device AI); turning Ask this document off does not remove it. Once the model is installed, questions work offline.
 - Questions and answers are kept in memory only while the document is open, and are never stored. The switch is kept in `localStorage` with your other preferences.
 
 ### 3.5 Read aloud
@@ -144,7 +144,7 @@ The Extension is not directed at children under 13 and does not knowingly collec
 
 ## 9. Changes to This Policy
 
-This policy is published at <https://nikola-radovic.github.io/local-pdf-studio/>. If it changes in any material way, the updated version will be published at that same URL, with a new "Last updated" date. Continued use of the Extension after an update constitutes acceptance of the revised policy.
+This policy is published at <https://localpdfstudio.com/privacy/>. If it changes in any material way, the updated version will be published at that same URL, with a new "Last updated" date. Continued use of the Extension after an update constitutes acceptance of the revised policy.
 
 ## 10. Contact
 

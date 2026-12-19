@@ -9,13 +9,13 @@ export const policySource = {
   repository: 'local-pdf-studio',
   file: 'PRIVACY.md',
   /** The extension's commit the copy was taken from. */
-  commit: 'c4a956cf88e906d04110ae3920953d1d5580f87a',
-  /** SHA-256 of the copy's bytes (19,043 bytes). */
-  sha256: '884374f31a53c77ceb5ac4f3164c65c8c75b41d812cb83c850a6616c129e75a8',
+  commit: '69dc007d10232034fdc3617361d5a92a00a12146',
+  /** SHA-256 of the copy's bytes (19,263 bytes). */
+  sha256: '29aada6d6bccf42ea4de73d45540b9decae681e809d0869e12a3af8c961641f0',
   /** The policy's own "Last updated" day. */
-  lastUpdated: '2026-12-08',
-  /** The address the copy names as where it is published; the page names the site's own instead. */
-  publishedAt: 'https://nikola-radovic.github.io/local-pdf-studio/',
+  lastUpdated: '2026-12-19',
+  /** The address the copy names as where it is published: the privacy page's own. */
+  publishedAt: 'https://localpdfstudio.com/privacy/',
   /** The day the copy was taken (YYYY-MM-DD). */
-  copiedOn: '2026-12-10',
+  copiedOn: '2026-12-19',
 } as const;

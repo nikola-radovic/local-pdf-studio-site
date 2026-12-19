@@ -1,9 +1,9 @@
 ---
 /**
  * The extension's privacy policy, word for word, from src/policy/PRIVACY.md,
- * with the markup src/lib/policy.ts gives it (the old page's anchors, this
- * site's address, the menu paths in `kbd`, the table's scroll box). It is
- * marked `data-verbatim`, so the site's word rules leave the copied text alone.
+ * with the markup src/lib/policy.ts gives it (the old page's anchors, the
+ * menu paths in `kbd`, the table's scroll box). It is marked `data-verbatim`,
+ * so the site's word rules leave the copied text alone.
  *
  * With `section`, it shows only that section's body (About quotes section 6),
  * and with `opening` too, only the section's first paragraph (About quotes
@@ -24,9 +24,8 @@
  * repository's own Markdown, compiled at build time.
  */
 import { policyHtml, policyOpening, policySection } from '../lib/policy.ts';
-import { absoluteUrl, getPage } from '../lib/registry.ts';
+import { getPage } from '../lib/registry.ts';
 import { compiledContent } from '../policy/PRIVACY.md';
-import { policySource } from '../policy/source.ts';
 import Icon from './Icon.astro';
 
 interface PolicyTextProps {
@@ -58,11 +57,7 @@ function reshape(html: string): string {
 }
 
 const page = getPage('privacy');
-const whole = policyHtml(await compiledContent(), {
-  title: page.headline,
-  oldAddress: policySource.publishedAt,
-  address: absoluteUrl(page.path),
-});
+const whole = policyHtml(await compiledContent(), { title: page.headline });
 const html = reshape(
   section === undefined ? whole : opening ? policyOpening(whole, section) : policySection(whole, section),
 );
