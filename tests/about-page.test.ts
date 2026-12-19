@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { site } from '../src/config/site.ts';
+import { site, taggedStoreUrl } from '../src/config/site.ts';
 import { policyOpening, policySection } from '../src/lib/policy.ts';
 import { getPage, isLive } from '../src/lib/registry.ts';
 import { policySource } from '../src/policy/source.ts';
@@ -63,7 +63,8 @@ describe('about page: built and named', () => {
 
 describe('about page: who makes it', () => {
   it('names the maker and gives their address as text, both from the site config; the footer links it', () => {
-    // The owner, 15 December 2026: no links in a section's text, as on the home page.
+    // The owner, 15 December 2026: no links in a section's text, as on the home page, but the
+    // store's badge's two (the listing and the publisher guide; see the section 1 check below).
     const section = sectionOf('who-makes-it');
     expect(section, 'a section headed "Who makes it" (#who-makes-it)').not.toBeNull();
     expect(collapse(section?.querySelector('h2')?.textContent)).toBe('Who makes it');
@@ -77,9 +78,19 @@ describe('about page: who makes it', () => {
     const text = textOf(section);
     expect(text).toMatch(/does not collect, receive or have access to/u);
     expect(text).toMatch(/no account system, no login, no usage tracking and no error reporting service/u);
+    // The section's text links nothing (the owner, 15 December 2026) but the store's badge: while
+    // `site.store.badge` is set, its quote links the listing and its guide sentence the guide
+    // (tests/store-badge.test.ts). The button to section 1 comes last.
+    const badge = site.store.badge;
     const links = Array.from(section?.querySelectorAll('a') ?? []);
-    expect(links.map((a) => a.getAttribute('href')), 'one link: the button to section 1').toEqual(['/privacy/#collection']);
-    expect(links[0]?.classList.contains('button'), 'it is a button').toBe(true);
+    expect(
+      links.map((a) => a.getAttribute('href')),
+      'the badge’s two links while it is set, then the button to section 1',
+    ).toEqual([...(badge ? [taggedStoreUrl(PAGE.campaign), badge.guide.url] : []), '/privacy/#collection']);
+    expect(links.at(-1)?.classList.contains('button'), 'the last is a button').toBe(true);
+    for (const link of links.slice(0, -1)) {
+      expect(link.classList.contains('button'), `the badge’s link to ${link.getAttribute('href')} is text, not a button`).toBe(false);
+    }
   });
 });
 
@@ -220,14 +231,26 @@ describe('about page: could this change?', () => {
 });
 
 describe('about page: no appeal', () => {
-  it('has no store link in main but the end band’s, which carries the page’s tag and position', () => {
+  it('has no store button in main but the end band’s; the badge’s quote links the listing as its source', () => {
     const links = Array.from(doc.querySelectorAll(`main a[href^="${site.store.url}"]`));
-    expect(links.length, 'the end band’s store link').toBeGreaterThan(0);
+    expect(links.filter((link) => link.closest('[data-block="end"]')).length, 'the end band’s store link').toBeGreaterThan(0);
     for (const link of links) {
-      expect(link.closest('[data-block="end"]'), 'a store link outside the end band').not.toBeNull();
       expect(link.getAttribute('href')).toContain('utm_campaign=about');
-      expect(link.getAttribute('data-umami-event-position')).toBe('end');
+      if (link.closest('[data-block="end"]')) {
+        expect(link.getAttribute('data-umami-event-position')).toBe('end');
+        continue;
+      }
+      // The one other: the store's badge quote, while `site.store.badge` is set (tests/store-badge.test.ts).
+      expect(
+        link.closest('[data-block="who-makes-it"] p[data-part="store-badge"]'),
+        'a store link outside the end band and the badge’s quote',
+      ).not.toBeNull();
+      expect(link.classList.contains('button'), 'the badge’s link is text, not a button').toBe(false);
+      expect(link.getAttribute('data-umami-event-position')).toBe('badge');
     }
+    expect(links.filter((link) => !link.closest('[data-block="end"]')).length, 'the badge’s one link, while it is set').toBe(
+      site.store.badge ? 1 : 0,
+    );
   });
 });
 

@@ -7,6 +7,11 @@
  *
  * Where each sentence comes from:
  * - The maker's name and address: `site.maker` (src/config/site.ts).
+ * - The store's badge, after the maker's paragraph: the listing's words, the
+ *   publisher guide's "cannot pay" and the day each was read, all from
+ *   `site.store.badge` (`StoreBadge detail`); with it null, none of it shows.
+ *   It links the listing and the guide, where "Who makes it" had no link in
+ *   its text (the owner, 15 December 2026): the badge's request asks for both.
  * - The developer receives no data; no account, login, usage tracking or error
  *   reporting: the privacy policy's section 1 (src/policy/PRIVACY.md).
  * - Works with the internet off, its code on the computer: the extension's
@@ -43,6 +48,7 @@ import PolicyText from '../../components/PolicyText.astro';
 import ProductName from '../../components/ProductName.astro';
 import Check from '../../components/Check.astro';
 import Icon from '../../components/Icon.astro';
+import StoreBadge from '../../components/StoreBadge.astro';
 import Words from '../../components/Words.astro';
 import { site } from '../../config/site.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -97,6 +103,7 @@ const CHROME = {
           <ProductName /> is made by {site.maker.name}. Write to <span translate="no">{site.maker.email}</span> with
           a question, a problem or a doubt about anything on this page.
         </p>
+        <StoreBadge campaign={page.campaign} detail />
         <p>
           The developer does not collect, receive or have access to any of your data, of any kind. There is no
           account system, no login, no usage tracking and no error reporting service.

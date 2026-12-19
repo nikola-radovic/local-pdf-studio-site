@@ -1,0 +1,47 @@
+---
+/**
+ * The store's badge in "Who makes it" (the home page and About): the words the
+ * extension's Chrome Web Store listing shows under its name, beside this site's
+ * address, quoted word for word inside the page's quotation marks, with the
+ * listing linked and the day it was read, as the Canada page quotes IRCC. The
+ * words are Google's, not the extension's, so they stay open to page
+ * translation (`data-verbatim`, no `translate="no"`). The link is a store link
+ * with the page's campaign, counted at the position `badge`.
+ *
+ * About's version (`detail`) adds the publisher guide's own words on paying for
+ * a badge, linked and dated, and what the badge is not about: the three checks
+ * that follow on About show what the extension does with a file.
+ *
+ * Everything here comes from `site.store.badge` (src/config/site.ts); while it
+ * is null this renders nothing. No picture, icon or logo (DESIGN.md), and no
+ * style of its own: the paragraphs sit in the section's `.reading` column.
+ * Each paragraph stays on one source line, so no word is glued to a link or a
+ * day (`compressHTML` drops the space at a line break next to one).
+ */
+import { site } from '../config/site.ts';
+import { formatDay } from '../lib/dates.ts';
+import StoreLink from './StoreLink.astro';
+
+interface StoreBadgeProps {
+  /** The page's campaign tag, for the link to the listing. */
+  campaign: string;
+  /** About's version: adds the publisher guide's sentence and what the badge is not about. */
+  detail?: boolean;
+}
+
+const { campaign, detail = false } = Astro.props as StoreBadgeProps;
+const badge = site.store.badge;
+---
+
+{
+  badge && (
+    <Fragment>
+      <p data-part="store-badge">On <StoreLink campaign={campaign} position="badge">the extension’s Chrome Web Store listing</StoreLink>, read on <time datetime={badge.readOn}>{formatDay(badge.readOn)}</time>, a badge under its name and beside this site’s address reads: <span data-verbatim>“{badge.words}”</span></p>
+      {
+        detail && (
+          <p data-part="store-badge-limits"><a href={badge.guide.url}>Google’s guide for publishers</a>, read on <time datetime={badge.guide.readOn}>{formatDay(badge.guide.readOn)}</time>, says that <span data-verbatim>“{badge.guide.says}”</span>. The badge is about who publishes the extension, not about what the extension does with a file: that is what the three checks below show.</p>
+        )
+      }
+    </Fragment>
+  )
+}

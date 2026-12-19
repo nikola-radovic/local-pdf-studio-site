@@ -13,7 +13,9 @@
  * `_locales` folder and no `default_locale`. How to open Chrome's Network panel
  * was read in Chrome's two DevTools guides on 11 December 2026. That Chrome,
  * not the extension, makes the download translation and Ask this document may
- * need is the privacy policy's section 3.
+ * need is the privacy policy's section 3. Who makes it quotes the store's
+ * badge from `site.store.badge`, the listing linked and the day read
+ * (`StoreBadge`); the rest of what the site says about it is on About.
  */
 import Check from '../components/Check.astro';
 import Control from '../components/Control.astro';
@@ -24,6 +26,7 @@ import InstallButton from '../components/InstallButton.astro';
 import JobRow from '../components/JobRow.astro';
 import JsonLd from '../components/JsonLd.astro';
 import ProductName from '../components/ProductName.astro';
+import StoreBadge from '../components/StoreBadge.astro';
 import Words from '../components/Words.astro';
 import { definition, site } from '../config/site.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -247,6 +250,7 @@ const software = {
             <ProductName /> is made by {site.maker.name}, who does not collect, receive or have access to any data from
             the extension. Write to <span translate="no">{site.maker.email}</span> with a question or a problem.
           </p>
+          <StoreBadge campaign={page.campaign} />
           {
             isLive('about') && (
               <p class="section-more">

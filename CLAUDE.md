@@ -54,7 +54,11 @@ says how). It is not part of the build; its output is committed.
 ```
 src/
   config/site.ts       The values that change: domain, store address and its tag,
-                       extension version and checked date, maker, Umami website ID
+                       the store's badge (`store.badge`: the listing's words
+                       and Google's two pages, each with the day read; the
+                       listing can drop the badge, and then the value must
+                       follow: null takes it off every page), extension
+                       version and checked date, maker, Umami website ID
   config/pages.ts      The page registry: every page, planned or live
   lib/                 Registry helpers, the counter, date formatting,
                        words.ts (the extension's control names, for Words),
@@ -71,7 +75,8 @@ src/
                        three checks), OnThisPage (the privacy page's list of
                        sections), InfoCard (a fact or limit card) and
                        CardSource (a linked card's foot), JobLink (a small
-                       job card), Icon, the
+                       job card), Icon, StoreBadge (the store's badge in Who
+                       makes it), the
                        job page's parts (InstallButton, DocumentSheet,
                        BeforeAfter, Screenshot, InShort, Step, LimitsList,
                        Question, InstallBand, Breadcrumbs, InstallStateScript),
@@ -231,9 +236,10 @@ DECISIONS.md           One line per decision a run made
   `?utm_source=website&utm_medium=site&utm_campaign=PAGE`, where `PAGE` is the
   page's campaign tag in the registry. `StoreLink` writes it.
 - Every click on a store button is counted by the page counter, with the page
-  and the position (top, steps, end, header). `StoreLink` adds Umami's
+  and the position (top, steps, end, header, badge). `StoreLink` adds Umami's
   `data-umami-event="store-click"` attributes; the footer's link counts as
-  `footer`.
+  `footer`. `badge` is the text link to the listing in the badge's quote
+  (home and About, Who makes it).
 - The footer has one plain store link with no tag. The store's `robots.txt`
   blocks tagged addresses for crawlers, so this is the one link a search engine
   can follow to the listing.

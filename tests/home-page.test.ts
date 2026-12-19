@@ -325,16 +325,24 @@ describe('the built home page', () => {
     expect(Boolean(who.querySelector('a[href="/about/"]')), 'a link to About exactly when it is live').toBe(isLive('about'));
   });
 
-  it('gives Who makes it one link, a Learn more button to About, and the address as text', () => {
-    // The owner, 15 December 2026: no links in the text, a button under it.
+  it('gives Who makes it a Learn more button to About, the badge’s listing link, and the address as text', () => {
+    // The owner, 15 December 2026: no links in the text, a button under it. The one link in the
+    // text is the store's badge quote's, to its source, the listing, while `site.store.badge` is
+    // set (tests/store-badge.test.ts).
     const who = block(page(), 'who-makes-it');
     const links = Array.from(who.querySelectorAll('a'));
-    expect(links.map((a) => a.getAttribute('href')), 'the one link is the button to About').toEqual(
-      isLive('about') ? ['/about/'] : [],
-    );
+    expect(links.map((a) => a.getAttribute('href')), 'the badge’s listing link while it is set, then the button to About').toEqual([
+      ...(site.store.badge ? [taggedStoreUrl(PAGE.campaign)] : []),
+      ...(isLive('about') ? ['/about/'] : []),
+    ]);
+    if (site.store.badge) {
+      expect(links[0]?.classList.contains('button'), 'the badge’s link is text, not a button').toBe(false);
+      expect(links[0]?.getAttribute('data-umami-event-position'), 'counted at the badge').toBe('badge');
+    }
     if (isLive('about')) {
-      expect(links[0].classList.contains('button'), 'it is a button').toBe(true);
-      expect(text(links[0]), 'its name says where it goes').toBe('Learn more about who makes it');
+      const button = links.at(-1);
+      expect(button?.classList.contains('button'), 'it is a button').toBe(true);
+      expect(text(button), 'its name says where it goes').toBe('Learn more about who makes it');
     }
     expect(text(who), 'the address is still given, as text').toContain(site.maker.email);
   });

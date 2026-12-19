@@ -24,7 +24,7 @@ export function counterScript(
 }
 
 /** Where a store link sits on the page; sent with every store click the counter records. */
-export type StoreLinkPosition = 'header' | 'top' | 'steps' | 'end' | 'footer';
+export type StoreLinkPosition = 'header' | 'top' | 'steps' | 'end' | 'footer' | 'badge';
 
 /** Where an install button sits on a page: the top, after the steps, or the final band. */
 export type InstallPosition = 'top' | 'steps' | 'end';

@@ -9,6 +9,55 @@ const domain = 'localpdfstudio.com';
 const storeUrl =
   'https://chromewebstore.google.com/detail/local-pdf-studio-offline/ocfegjfhboadmbpompimnbbpegjgoded';
 
+/** One of Google's pages on the store's badges, and the day it was read (YYYY-MM-DD). */
+export interface BadgeSource {
+  url: string;
+  /** The page's own title. */
+  title: string;
+  readOn: string;
+}
+
+/** The badge the store's listing shows beside this site's address, as read on the listing. */
+export interface StoreBadge {
+  /** The badge's label on the listing, word for word: its two sentences, without its "Learn more." */
+  words: string;
+  /** The day the listing was read (YYYY-MM-DD). */
+  readOn: string;
+  /** Google's help, the page the label's "Learn more" opens. */
+  help: BadgeSource;
+  /** Google's guide for publishers, and the words of it About quotes. */
+  guide: BadgeSource & { says: string };
+}
+
+/**
+ * The badge the listing shows under the extension's name, beside this site's
+ * address. `words` are its label, which the listing gives as the badge link's
+ * label and as its tooltip; the listing names the badge nowhere. The help page
+ * and the guide each name two badges, Editors' Choice and Established
+ * Publisher, and say a badge cannot be paid for; neither ties the listing's
+ * words to a name, so the pages say "a badge". The home page and About quote
+ * `words` in "Who makes it" (`StoreBadge`); About also quotes `guide.says`.
+ * The help page is not linked: it is kept to be read again with the other two.
+ *
+ * When the listing drops the badge, set this to null: nothing of it shows on
+ * any page.
+ */
+const badge: StoreBadge | null = {
+  words: 'Created by the owner of the listed website. The publisher has a good record with no history of violations.',
+  readOn: '2026-12-19',
+  help: {
+    url: 'https://support.google.com/chrome_webstore/answer/1050673',
+    title: 'Tips for using the Chrome Web Store',
+    readOn: '2026-12-19',
+  },
+  guide: {
+    url: 'https://developer.chrome.com/docs/webstore/discovery#badges',
+    title: 'Discovery on the Chrome Web Store',
+    readOn: '2026-12-19',
+    says: 'developers cannot pay to receive Chrome Web Store badges',
+  },
+};
+
 export const site = {
   name: 'Local PDF Studio',
   domain,
@@ -19,6 +68,8 @@ export const site = {
     url: storeUrl,
     /** Query every store button carries; `utm_campaign` is the page's campaign tag. */
     utm: { source: 'website', medium: 'site' },
+    /** Typed wide, so the pages type-check with the badge set and with it null. */
+    badge: badge as StoreBadge | null,
   },
 
   /** The extension version the pages were checked against, and the day they were checked (YYYY-MM-DD). */
