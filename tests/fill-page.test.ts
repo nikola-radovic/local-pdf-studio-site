@@ -149,36 +149,16 @@ describe('the built spreadsheet page', () => {
     ).toBe(true);
   });
 
-  it('shows the list as a real table of its three rows, and under it the three receipts it filled, each with its arrow and file name', () => {
+  it('shows the film of the list filled into one form per row, its caption naming the list and the folder it saved to', () => {
     const figure = block(page(), 'top').querySelector('figure');
     expect(figure, 'the top holds a figure').not.toBeNull();
-    const table = figure?.querySelector('table');
-    expect(table, 'the spreadsheet is an HTML table, so its text can be read and copied').not.toBeNull();
-    const { header, rows } = seedCsv();
-    const headings = Array.from(table?.querySelectorAll('thead th') ?? []).map((cell) => text(cell));
-    expect(headings.slice(-header.length), "the table's header row is the list's column names").toEqual(header);
-    const bodyRows = Array.from(table?.querySelectorAll('tbody tr') ?? []);
-    expect(bodyRows.length, 'three rows, as in tenants.csv').toBe(rows.length);
-    bodyRows.forEach((row, index) => {
-      const cells = Array.from(row.querySelectorAll('td')).map((cell) => text(cell));
-      expect(cells, `row ${index + 2} holds the list's cells, a blank one included`).toEqual(rows[index]);
-    });
-    const items = Array.from(figure?.querySelectorAll('.receipt-list > li') ?? []);
-    expect(items.length, 'three filled receipts, one per row').toBe(rows.length);
-    items.forEach((item, index) => {
-      const row = rows[index] ?? [];
-      const receipt = item.querySelector('[role="img"]');
-      expect(receipt?.getAttribute('aria-label') ?? '', `receipt ${index + 1} is described with its row's name`).toContain(row[0] ?? '(no name)');
-      const boxes = Array.from(receipt?.querySelectorAll('.receipt-box') ?? []).map((box) => text(box));
-      expect(boxes, `receipt ${index + 1}'s boxes hold its row's text cells`).toEqual(row.slice(0, 4));
-      const ticked = receipt?.querySelector('.receipt-check svg') !== null;
-      expect(ticked, `receipt ${index + 1}'s box is ticked only when its Parking fob cell reads Yes`).toBe(row[4] === 'Yes');
-      expect(text(item.querySelector('.receipt-name')), 'each named by its file').toBe(`key-receipt row ${index + 2}.pdf`);
-      const arrow = item.querySelector('[data-part="mark"]');
-      expect(arrow, 'a coral arrow from the list to each receipt').not.toBeNull();
-      expect(text(arrow), 'with a label for the mark').not.toBe('');
-    });
-    expect(figure?.querySelector('img'), 'the receipts are drawn, not pictures').toBeNull();
+    expect(figure?.querySelector('video'), 'the film of the job is the top figure (20 December 2026)').not.toBeNull();
+    const caption = text(figure?.querySelector('figcaption'));
+    const { rows } = seedCsv();
+    expect(caption, 'the list the film fills from').toContain('tenants.csv');
+    expect(caption, `one filled PDF for each of its ${rows.length} rows`).toMatch(new RegExp(`\\b${rows.length} filled PDFs\\b`));
+    expect(caption, 'saved to a folder').toContain('Save to folder');
+    expect(text(figure?.querySelector('[data-part="mark"]')), 'the coral line on the poster, named for screen readers').not.toBe('');
   });
 
   it('answers "in short" in three to five steps and 60 words at most', () => {
@@ -416,58 +396,6 @@ describe('the built spreadsheet page', () => {
     }
     expect(wrong).toEqual([]);
   });
-});
-
-describe('the receipt row below 48em (fill-third-receipt-hidden-without-a-cut-edge)', () => {
-  // The suite cannot lay out a page, so this works the row out from the built CSS: the
-  // receipts' width, gap and any container rule on the scroll box, at every window width
-  // from 320 px to 48em at both roots. A receipt must stand across the box's right edge,
-  // at least 24 px of it in view and 24 px out of it, so the row always shows a cut edge
-  // (no scrollbar shows on overlay-scrollbar systems).
-  const css = Array.from(page().querySelectorAll('style')).map((style) => style.textContent ?? '').join('\n');
-  const rule = (body: string, property: string): string | null =>
-    new RegExp(`(?:^|;|\\{)${property}:([^;}]+)`).exec(body)?.[1]?.trim() ?? null;
-  const listRules = Array.from(css.matchAll(/\.receipt-list\[[^\]]*\]\{([^}]*)\}/g), (match) => match[1]);
-  const base = listRules.find((body) => rule(body, 'grid-auto-flow') === 'column') ?? '';
-  const container = /@container \((?:min-width:\s*|width\s*>=\s*)([\d.]+)rem\)\s*\{\.receipt-list\[[^\]]*\]\{([^}]*)\}\}/.exec(css);
-
-  /** A CSS length of the forms the row uses (rem, %, min(), calc()) in px. */
-  function px(value: string, rem: number, box: number): number {
-    const expression = value
-      .replace(/([\d.]+)rem/g, (_, n: string) => `(${n}*${rem})`)
-      .replace(/([\d.]+)%/g, (_, n: string) => `(${n}*${box}/100)`)
-      .replace(/\bmin\(/g, 'Math.min(')
-      .replace(/\bcalc\(/g, '(');
-    if (!/^[\d\s.+\-*/(),Mathmin]*$/.test(expression)) throw new Error(`cannot read ${value}`);
-    return Number(new Function(`return ${expression};`)());
-  }
-
-  it('reads the row from the built CSS', () => {
-    expect(rule(base, 'grid-auto-columns'), 'a receipt’s width').not.toBeNull();
-    expect(rule(base, 'gap'), 'the gap between receipts').not.toBeNull();
-  });
-
-  for (const rem of [16, 20]) {
-    it(`always cuts a receipt at the box's right edge, at least 24 px in and 24 px out (${rem} px root)`, () => {
-      const bare: number[] = [];
-      const narrow: number[] = [];
-      for (let window = 320; window < 48 * rem; window += 1) {
-        const box = window - 2 * rem; // the gutter below 48em is 1rem a side
-        const inContainer = container !== null && box >= Number(container[1]) * rem;
-        const columns = (inContainer ? rule(container[2], 'grid-auto-columns') : null) ?? rule(base, 'grid-auto-columns') ?? '';
-        const width = px(columns, rem, box);
-        const gap = px(rule(base, 'gap') ?? '0', rem, box);
-        if (width < 189) narrow.push(window); // "Tenant name" holds one line from 189 px (DECISIONS.md)
-        const cut = [0, 1, 2].some((index) => {
-          const start = index * (width + gap);
-          return start <= box - 24 && start + width >= box + 24;
-        });
-        if (!cut) bare.push(window);
-      }
-      expect(bare, 'window widths where no receipt is cut at the edge').toEqual([]);
-      expect(narrow, 'window widths where a receipt is under 189 px').toEqual([]);
-    });
-  }
 });
 
 describe('the way to the spreadsheet page', () => {

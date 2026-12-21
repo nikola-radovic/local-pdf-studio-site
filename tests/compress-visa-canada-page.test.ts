@@ -206,39 +206,18 @@ describe('the built Canada visa page', () => {
     );
   });
 
-  it('shows the saved scan once beside a size gauge whose coral 2 MB line is the mark', () => {
+  it('shows the film of the scan fitted under 2 MB, its caption giving the sizes as the message after Save reads them', () => {
     const top = block(page(), 'top');
     const figures = Array.from(top.querySelectorAll('figure'));
     expect(figures.length, 'one figure at the top').toBe(1);
     const figure = figures[0];
-    const sheets = Array.from(top.querySelectorAll('[data-part="sheet"]'));
-    expect(sheets.length, 'one sheet: the page looks the same before and after, so it is shown once').toBe(1);
-    expect(pixels(sheets[0]?.querySelector('img')), 'the whole saved page (after-sheet.jpg)').toEqual({ width: 1584, height: 1224 });
-    const src = sheets[0]?.querySelector('img')?.getAttribute('src') ?? '';
-    expect(src, 'a JPEG sheet falls back to JPEG, not to a PNG several times its size').toMatch(/\.jpe?g(?:\?|$)/);
-    const gauge = figure?.querySelector('[data-part="size-gauge"]');
-    expect(gauge, 'the size gauge').not.toBeNull();
-    const rows = Array.from(gauge?.querySelectorAll('li') ?? []).map((row) => text(row));
-    expect(rows, 'the file as opened and as saved, each with its bytes (MANIFEST.md)').toEqual([
-      'scan.pdf, as opened 4,972,735 bytes',
-      'scan.pdf, as saved 1,496,134 bytes',
-    ]);
-    const bars = Array.from(gauge?.querySelectorAll('.gauge-bar') ?? []).map((bar) =>
-      Number.parseFloat(/width:\s*([\d.]+)%/.exec(bar.getAttribute('style') ?? '')?.[1] ?? 'NaN'),
-    );
-    expect(bars, 'each bar is its bytes over 5,000,000').toEqual([99.455, 29.923]);
-    const mark = figure?.querySelector('[data-part="mark"]');
-    expect(mark, 'the 2 MB line is the mark').not.toBeNull();
-    expect(text(mark), 'with its label').toBe('2 MB limit');
-    expect(mark?.getAttribute('style'), 'at 2,000,000 of 5,000,000 bytes').toContain('left: 40.000%');
-    for (const image of Array.from(top.querySelectorAll('img'))) {
-      expect(image.getAttribute('loading'), `${image.getAttribute('alt')}: in the first screen, loaded at once`).toBe(
-        'eager',
-      );
-    }
-    expect(text(figure?.querySelector('figcaption')), 'the caption gives both sizes').toMatch(
-      /4,972,735 bytes to 1,496,134 bytes/,
-    );
+    expect(figure?.querySelector('video'), 'the film of the job is the top figure (20 December 2026)').not.toBeNull();
+    expect(pixels(figure?.querySelector('video')), 'drawn at the film’s own shape').toEqual({ width: 1920, height: 1046 });
+    const caption = text(figure?.querySelector('figcaption'));
+    expect(caption, 'the control the film sets').toContain('Fit under');
+    expect(caption, 'the sizes the film shows, as its message gives them').toMatch(/5\sMB\b[^.]*1\.4\sMB\b/);
+    expect(caption, 'no byte count: the film shows none (the bytes are What you get’s run)').not.toMatch(/bytes/);
+    expect(text(figure?.querySelector('[data-part="mark"]')), 'the coral line on the poster, named for screen readers').not.toBe('');
   });
 
   it('keeps the message after Save in the captures folder, cut inside its own border, though the top no longer shows it', () => {
@@ -533,8 +512,8 @@ describe('the built Canada visa page', () => {
   }
 
   it('loads the top pictures at once and every other one late, each in AVIF and WebP with a fallback', () => {
+    // The top shows the film, and the steps are text only, so the page may hold no picture file; any it holds follows the rule.
     const images = Array.from(page().querySelectorAll('main img'));
-    expect(images.length).toBeGreaterThan(0);
     const wrong: string[] = [];
     for (const image of images) {
       const name = image.getAttribute('alt') ?? image.getAttribute('src') ?? '(no alt)';

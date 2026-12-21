@@ -6,14 +6,10 @@
  * and its note under "Differs from the plan", and every figure to the
  * manifest. No other product is named.
  *
- * The top figure is the whole lease renewal letter before and after the rent
- * was retyped, side by side (BeforeAfter), the coral arrow between them as the
- * mark, and the rent highlighted on both pages by the site's own coral wash: the run and
- * its figures are "The full-page lease letter" in the manifest.
+ * The top figure is the film (ToolVideo, from the job page template): the
+ * rent retyped from $1,495 to $1,535. What you get gives a run of the same
+ * edit, "The lease letter typed to $1,535" in the manifest, and its figures.
  */
-import afterSheet from '../../assets/captures/edit-text/lease-after-sheet.png';
-import beforeSheet from '../../assets/captures/edit-text/lease-before-sheet.png';
-import BeforeAfter from '../../components/BeforeAfter.astro';
 import Control from '../../components/Control.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
@@ -25,14 +21,6 @@ import JobPageLayout from '../../layouts/JobPageLayout.astro';
 import { getPage } from '../../lib/registry.ts';
 
 const page = getPage('edit-text');
-
-/**
- * The rent on both 1224 x 1584 sheets: the wash runs x 576 to 659 and y 731 to
- * 766, inside the word gaps on either side of the figure's ink (x 582 to 654,
- * y 738 to 759; "be" ends at 573 and "due" starts at 661) and clear of the
- * next line's ink, which starts at y 772 (MANIFEST.md).
- */
-const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584 };
 ---
 
 <JobPageLayout
@@ -45,27 +33,12 @@ const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584
     a look-alike font is used, and missing letters are named.
   </p>
 
-  <BeforeAfter
-    slot="figure"
-    eager
-    arrow="Rent retyped"
-    before={{
-      src: beforeSheet,
-      highlights: [RENT],
-      alt: 'A lease renewal letter from Harbor Lane Property Co. to Jordan Ellis, a full page of text in Georgia, as opened. The rent paragraph, in the middle of the page, reads $1,495.',
-    }}
-    after={{
-      src: afterSheet,
-      highlights: [RENT],
-      alt: 'The same letter after the edit, saved: the rent reads $1,450 in the same Georgia, and no line break has moved.',
-    }}
-  >
-    A lease renewal letter before and after its rent, highlighted on both pages, was retyped from $1,495 to $1,450. <Control
-      >Edit text</Control
-    > named the font, <Control>Original font: Georgia</Control>, and read <Control>Verified</Control> after <Control
+  <Fragment slot="figure">
+    A lease renewal letter, its rent retyped from $1,495 to $1,535 with <Control>Edit text</Control>. The bar names
+    the font, <Control>Original font: Georgia</Control>, and reads <Control>Verified</Control> after <Control
       >Done</Control
     >; no line break moved.
-  </BeforeAfter>
+  </Fragment>
 
   <InShort
     slot="in-short"
@@ -107,7 +80,7 @@ const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584
   <Fragment slot="what-you-get">
     <InfoCard icon="scan-text" heading="The fonts were named before the edit.">
       <p>
-        In the lease renewal letter above, the rent was retyped from $1,495 to $1,450. Before the edit, <strong
+        In the lease renewal letter in the film, the rent was retyped from $1,495 to $1,535. Before the edit, <strong
           class="key">16 of the letter’s 17 outlined blocks of text</strong
         > read <Control>Original font: Georgia</Control>, and the heading
         read <Control>Original font: Georgia Bold</Control>.
@@ -115,21 +88,21 @@ const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584
     </InfoCard>
     <InfoCard icon="text-search" heading="The old rent is gone.">
       <p>
-        A search of the saved file finds $1,450 once and $1,495 nowhere. The page uses the same five Georgia fonts it
+        A search of the saved file finds $1,535 once and $1,495 nowhere. The page uses the same five Georgia fonts it
         used before, and <strong class="key">no other font was added</strong>.
       </p>
     </InfoCard>
     <InfoCard icon="ruler" heading="No line break moved.">
       <p>
         The paragraph was set again from its first line, and each word stayed on its line. That line now ends
-        518.4&nbsp;points from the page’s left edge, 0.6&nbsp;points further than before, and the next one sits
-        0.4&nbsp;points lower. <strong class="key">The letter’s other 24 lines are where they were</strong>, to within
+        517.3&nbsp;points from the page’s left edge, 0.5&nbsp;points short of where it ended before, and the next one
+        sits 0.4&nbsp;points lower. <strong class="key">The letter’s other 24 lines are where they were</strong>, to within
         0.1&nbsp;points.
       </p>
     </InfoCard>
     <InfoCard icon="activity" heading="No request was made.">
       <p>
-        The file went from 74,105&nbsp;bytes to 67,446&nbsp;bytes. During Save, <strong class="key">the browser tab the
+        The file went from 74,105&nbsp;bytes to 67,449&nbsp;bytes. During Save, <strong class="key">the browser tab the
         letter was open in made no request</strong>.
       </p>
     </InfoCard>
@@ -183,8 +156,8 @@ const RENT = { x: 576 / 1224, y: 731 / 1584, width: 83 / 1224, height: 35 / 1584
     </p>
     <p>
       The words typed on top sit in a text box of their own, in whatever font you pick, so they match the line only
-      when you have the document’s font. <Control>Edit text</Control> changes the paragraph itself: in the letter above,
-      a search of the saved file finds the new rent and not the old one.
+      when you have the document’s font. <Control>Edit text</Control> changes the paragraph itself: in the letter in the
+      film, a search of the saved file finds the new rent and not the old one.
     </p>
   </Fragment>
 

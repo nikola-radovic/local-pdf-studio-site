@@ -6,9 +6,6 @@
  * What it says about Adobe Acrobat was read on Adobe's own page on 9 December
  * 2026, and is linked and dated where it is said.
  */
-import afterSheet from '../../assets/captures/redact/reference-after-sheet.png';
-import beforeSheet from '../../assets/captures/redact/reference-before-sheet.png';
-import BeforeAfter from '../../components/BeforeAfter.astro';
 import Control from '../../components/Control.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
@@ -40,21 +37,9 @@ const ADOBE_READ_ON = '2026-12-09';
   </p>
 
   <Fragment slot="figure">
-    <BeforeAfter
-      eager
-      before={{
-        src: beforeSheet,
-        alt: 'A full page of text. It is a tenant reference from Harbor Lane Property Co. about Jordan Ellis, with an email address near the top, a phone number in the middle and an email address at the foot.',
-      }}
-      after={{
-        src: afterSheet,
-        alt: 'The same letter after Save: three black boxes where the two email addresses and the phone number were, and the rest of the page as it was.',
-      }}
-      arrow="Saved with 3 removed"
-    >
-      A tenant reference before and after. <Control>Find personal data</Control> boxed its two email addresses and its
-      phone number, near the top, in the middle and at the foot, and Save removed the text under the boxes.
-    </BeforeAfter>
+    A tenant reference searched for its email address, then <Control>Find personal data</Control> and <Control
+      >Mark 3 for redaction</Control
+    >, and <Control>Save PDF</Control>. In the saved copy the same search answers “<Message>No matches</Message>”.
   </Fragment>
 
   <InShort
@@ -97,7 +82,7 @@ const ADOBE_READ_ON = '2026-12-09';
   <Fragment slot="what-you-get">
     <InfoCard icon="scan-search" heading="None of the three is left.">
       <p>
-        In the tenant reference shown above, <Control>Find personal data</Control> found 3 items on 1&nbsp;page: two email
+        In the tenant reference, <Control>Find personal data</Control> found 3 items on 1&nbsp;page: two email
         addresses and a phone number. After Save, <strong class="key">a search of the saved file finds none of the
         three</strong>, where the original held each once.
       </p>
@@ -182,15 +167,15 @@ const ADOBE_READ_ON = '2026-12-09';
     <Question question="How do I know it is really gone?">
       <p>
         Save reads the file back and checks it (step 4). You can check too: open the saved file and search for a word
-        you removed. In the tenant reference above, a search for one of its removed email addresses answered “<Message>No
+        you removed. In the tenant reference in the film, a search for one of its removed email addresses answered “<Message>No
         matches</Message>”.
       </p>
     </Question>
     <Question question="Can I do it without sending the file anywhere?">
       <p>
         Yes. <ProductName /> runs in Chrome on your own computer: the PDF is opened, not uploaded, and it works with
-        the internet off. In the run above, the request log of the PDF’s tab showed nothing leaving the computer
-        during Save (see What you get). The log covers that tab only, not what the extension does in the background.
+        the internet off. In the tenant reference’s run, the request log of the PDF’s tab showed nothing leaving the
+        computer during Save (see What you get). The log covers that tab only, not what the extension does in the background.
       </p>
     </Question>
     <Question question="Can it find every email and phone number?">

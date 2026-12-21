@@ -214,7 +214,7 @@ describe('the built Redact page', () => {
     expect(blocks, 'top, in short, steps, what you get, limits, why not just, questions, related, end').toEqual(wanted);
   });
 
-  it('opens with the headline, the lead, the install button, the definition and the before and after sheets', () => {
+  it('opens with the headline, the lead, the install button, the definition and the film', () => {
     const top = block(page(), 'top');
     expect(text(top.querySelector('h1'))).toBe(PAGE.headline);
     const lead = top.querySelector('.lead');
@@ -230,15 +230,12 @@ describe('the built Redact page', () => {
       Boolean(button && definitionLine && button.compareDocumentPosition(definitionLine) & 4),
       'the definition follows the button',
     ).toBe(true);
-    const pair = top.querySelector('[data-part="before-after"]');
-    expect(pair, 'the before-and-after pair sits in the top block').not.toBeNull();
-    expect(pair?.querySelectorAll('[data-part="sheet"] img').length, 'two sheets: before and after').toBe(2);
-    expect(text(pair), 'the pair names which sheet is which').toMatch(/Before.*After/i);
-    const mark = pair?.querySelector('[data-part="mark"]');
-    expect(mark, 'a coral arrow between the sheets is the mark').not.toBeNull();
-    expect(mark?.closest('[data-part="sheet"]'), 'drawn between the sheets, not on one: nothing is written on the picture').toBeNull();
+    const figures = Array.from(top.querySelectorAll('figure'));
+    expect(figures.length, 'the film is the top’s only figure: it took the sheets’ place (20 December 2026)').toBe(1);
+    expect(figures[0]?.querySelector('video'), 'the top figure is the film of the job').not.toBeNull();
+    const mark = figures[0]?.querySelector('[data-part="mark"]');
+    expect(mark, 'the coral line on the poster is the mark').not.toBeNull();
     expect(text(mark), 'its label, for screen readers').not.toBe('');
-    expect(top.querySelectorAll('figure').length, 'the pair is the top’s only figure: the find bar left it (16 December 2026)').toBe(1);
   });
 
   it('answers "in short" in three to five steps and 60 words at most', () => {
@@ -529,9 +526,9 @@ describe('the words on the Redact page', () => {
 
 describe('the pictures on the Redact page', () => {
   it('loads the top pictures at once and every other one late, each in AVIF and WebP with a fallback', () => {
+    // The top shows the film, and the steps are text only, so the page may hold no picture file; any it holds follows the rule.
     const doc = page();
     const images = Array.from(doc.querySelectorAll('main img'));
-    expect(images.length).toBeGreaterThan(0);
     const wrong: string[] = [];
     for (const image of images) {
       const name = image.getAttribute('alt') ?? image.getAttribute('src') ?? '(no alt)';

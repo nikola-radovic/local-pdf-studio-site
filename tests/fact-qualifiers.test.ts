@@ -158,24 +158,16 @@ describe('the other pages keep the README’s conditions', () => {
     );
   });
 
-  it('item 13: the edit’s alt says plainly what moved (since 16 December 2026, the full-page letter: no line break)', () => {
-    const alts = Array.from(built('edit-pdf-text-same-font').querySelectorAll('img')).map(
-      (image) => image.getAttribute('alt') ?? '',
-    );
-    expect(alts.some((alt) => alt.includes('the word is has moved')), 'read aloud, "the word is has" is garbled').toBe(
-      false,
-    );
-    expect(alts.some((alt) => alt.includes('no line break has moved')), 'the after sheet says no line break moved').toBe(
-      true,
-    );
+  it('item 13: the edit’s film caption says plainly what moved (since 20 December 2026, the film: no line break)', () => {
+    const caption = text(block(built('edit-pdf-text-same-font'), 'top').querySelector('figure > figcaption'));
+    expect(caption, 'read aloud, "the word is has" is garbled').not.toContain('the word is has moved');
+    expect(caption, 'the caption says no line break moved').toMatch(/no line break moved/);
   });
 
-  it('item 14: the diploma alt says what the picture shows, not its byte count', () => {
-    const sheets = Array.from(
-      block(built('compress-pdf-for-canada-visa'), 'top').querySelectorAll('[data-part="sheet"] img'),
-    ).map((image) => image.getAttribute('alt') ?? '');
-    expect(sheets.length, 'the saved sheet, shown once since 16 December 2026; the gauge gives the bytes').toBe(1);
-    for (const alt of sheets) expect(alt, 'the picture shows no byte count; the caption gives it').not.toMatch(/bytes/);
+  it('item 14: the diploma film’s caption gives the sizes the film shows, not a byte count', () => {
+    const caption = text(block(built('compress-pdf-for-canada-visa'), 'top').querySelector('figure > figcaption'));
+    expect(caption, 'the film shows the message after Save, in MB').toMatch(/\bMB\b/);
+    expect(caption, 'the byte counts are What you get’s run, not the film’s').not.toMatch(/bytes/);
   });
 });
 

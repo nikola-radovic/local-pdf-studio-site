@@ -96,8 +96,8 @@ describe('the Edit text page in the registry', () => {
   it('is live, with its after sheet for the link preview, its home row and the day it went live', () => {
     expect(PAGE.status, 'the page goes live in the registry in the same change').toBe('live');
     expect(PAGE.path).toBe('/edit-pdf-text-same-font/');
-    expect(PAGE.previewSheet, 'the link preview and the home row show the edited letter').toBe(
-      'src/assets/captures/edit-text/lease-after-sheet.png',
+    expect(PAGE.previewSheet, 'the link preview shows the letter as the film saves it, the rent at $1,535').toBe(
+      'src/assets/captures/edit-text/lease-1535-after-sheet.png',
     );
     expect(existsSync(join(ROOT, PAGE.previewSheet ?? '-'))).toBe(true);
     expect(PAGE.published ?? '', 'the article entry needs the day the page went live').toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -168,38 +168,19 @@ describe('the built Edit text page', () => {
     ).toBe(true);
   });
 
-  it('shows the whole letter before and after, the rent highlighted on both, and the coral arrow between them', () => {
+  it('shows the film of the rent retyped to $1,535, its caption naming the font and the check', () => {
     const top = block(page(), 'top');
     const figures = top.querySelectorAll('figure');
     expect(figures.length, 'one figure at the top').toBe(1);
     const figure = figures[0];
-    const sheets = Array.from(figure?.querySelectorAll('[data-part="sheet"]') ?? []);
-    expect(sheets.length, 'two sheets: the letter before and after').toBe(2);
-    for (const sheet of sheets) {
-      expect(pixels(sheet.querySelector('img')), 'the whole page, not a cut of it').toEqual({ width: 1224, height: 1584 });
-      const highlight = sheet.querySelector('[data-part="highlight"]');
-      expect(highlight, 'the rent is highlighted on each sheet').not.toBeNull();
-      expect(highlight?.getAttribute('aria-hidden'), 'the wash is drawn, not read').toBe('true');
-      expect(sheet.querySelector('[data-part="mark"]'), 'the mark is the arrow between the sheets').toBeNull();
-    }
-    expect(
-      sheets.map((sheet) => sheet.querySelector('[data-part="highlight"]')?.getAttribute('style')),
-      'the same spot on both sheets',
-    ).toEqual(Array(2).fill(sheets[0]?.querySelector('[data-part="highlight"]')?.getAttribute('style')));
-    const [before, after] = sheets.map((sheet) => sheet.querySelector('img')?.getAttribute('alt') ?? '');
-    expect(before, 'the before sheet is described with the old rent').toContain('$1,495');
-    expect(after, 'the after sheet is described with the new rent').toContain('$1,450');
-    expect(text(figure), 'each sheet is labelled').toMatch(/Before.*After/i);
-    const mark = figure?.querySelector('[data-part="mark"]');
-    expect(mark, 'the coral arrow between the sheets').not.toBeNull();
-    expect(text(mark), 'with its label for screen readers').not.toBe('');
-    expect(figure?.querySelector('[data-part="mark"] svg')?.getAttribute('aria-hidden')).toBe('true');
-    expect(text(figure?.querySelector('figcaption')), 'the caption names the font').toContain('Original font: Georgia');
-    for (const image of Array.from(figure?.querySelectorAll('img') ?? [])) {
-      expect(image.getAttribute('loading'), `${image.getAttribute('alt')}: in the first screen, loaded at once`).toBe(
-        'eager',
-      );
-    }
+    const video = figure?.querySelector('video');
+    expect(video, 'the film of the edit is the top figure (20 December 2026)').not.toBeNull();
+    expect(pixels(video), 'drawn at the film’s own shape').toEqual({ width: 1920, height: 1046 });
+    const caption = text(figure?.querySelector('figcaption'));
+    expect(caption, 'the rent the film types, from the old figure to the new').toMatch(/\$1,495[^.]*\$1,535/);
+    expect(caption, 'the caption names the font').toContain('Original font: Georgia');
+    expect(caption, 'and what the bar reads after Done').toContain('Verified');
+    expect(text(figure?.querySelector('[data-part="mark"]')), 'the coral line on the poster, named for screen readers').not.toBe('');
   });
 
   it('answers "in short" in three to five steps and 60 words at most', () => {
@@ -344,7 +325,7 @@ describe('the built Edit text page', () => {
 
   it('gives what you get with figures from the captures manifest only', () => {
     const got = text(block(page(), 'what-you-get'));
-    expect(got, 'the edit itself: the rent retyped').toMatch(/\$1,495[^.]*\$1,450|\$1,450[^.]*\$1,495/);
+    expect(got, 'the edit itself: the rent retyped, as the film types it').toMatch(/\$1,495[^.]*\$1,535|\$1,535[^.]*\$1,495/);
     const figures = got.match(/\d[\d,]*\d/g) ?? [];
     expect(figures.length, 'the result is given with figures from the real run').toBeGreaterThan(0);
     const entry = manifestEntry();
@@ -422,8 +403,8 @@ describe('the built Edit text page', () => {
   });
 
   it('loads the top pictures at once and every other one late, each in AVIF and WebP with a fallback', () => {
+    // The top shows the film, and the steps are text only, so the page may hold no picture file; any it holds follows the rule.
     const images = Array.from(page().querySelectorAll('main img'));
-    expect(images.length).toBeGreaterThan(0);
     const wrong: string[] = [];
     for (const image of images) {
       const name = image.getAttribute('alt') ?? image.getAttribute('src') ?? '(no alt)';

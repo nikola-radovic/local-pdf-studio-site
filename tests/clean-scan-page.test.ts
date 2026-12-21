@@ -271,34 +271,15 @@ describe('the built Clean up a scan page', () => {
     expect(ownText(page()), 'where people search for it, after its plain words').toMatch(/text recognition \(OCR\)/i);
   });
 
-  it('shows the scan before and after, side by side, the coral arrow between them and the search hits on the after sheet', () => {
+  it('shows the film of the scan cleaned and searched, its caption naming the clean-up ticks', () => {
     const top = block(page(), 'top');
-    const pair = top.querySelector('[data-part="before-after"]');
-    expect(pair, 'the before-and-after pair is the top figure').not.toBeNull();
-    expect(top.querySelector('figure'), 'the first figure at the top is the pair').toBe(pair);
-    const sheets = Array.from(top.querySelectorAll('[data-part="sheet"]'));
-    expect(sheets.length, 'two sheets: the scan as opened and as saved').toBe(2);
-    expect(text(pair), 'each sheet is labelled').toMatch(/Before.*After/i);
-    const [before, after] = sheets;
-    for (const sheet of sheets) expect(sheet.querySelector('[data-part="mark"]'), 'no mark on a sheet').toBeNull();
-    const mark = pair?.querySelector('[data-part="mark"]');
-    expect(mark, 'the coral arrow between the sheets is the mark').not.toBeNull();
-    expect(text(mark), 'with its label for screen readers').not.toBe('');
-    expect(before?.querySelectorAll('[data-part="highlight"]').length, 'nothing to find on the scan as opened').toBe(0);
-    expect(
-      after?.querySelectorAll('[data-part="highlight"]').length,
-      'the three places Find in document found boiler (manifest: 1 of 3)',
-    ).toBe(3);
-    expect(after?.querySelector('img')?.getAttribute('alt'), 'the description says what the highlights mark').toMatch(
-      /boiler is highlighted/,
-    );
-    for (const sheet of sheets) {
-      const src = sheet.querySelector('img')?.getAttribute('src') ?? '';
-      expect(src, 'a JPEG sheet falls back to JPEG, not to a PNG several times its size').toMatch(/\.jpe?g(?:\?|$)/);
-      expect(sheet.querySelector('img')?.getAttribute('loading'), 'in the first screen: loaded at once').toBe('eager');
-    }
-    const caption = text(pair?.querySelector('figcaption'));
-    for (const name of ['Straighten', 'Whiten paper']) expect(caption, `the caption names ${name}`).toContain(name);
+    const figures = Array.from(top.querySelectorAll('figure'));
+    expect(figures.length, 'one figure at the top').toBe(1);
+    const figure = figures[0];
+    expect(figure?.querySelector('video'), 'the film of the job is the top figure (20 December 2026)').not.toBeNull();
+    const caption = text(figure?.querySelector('figcaption'));
+    for (const name of ['Recognize text', 'Straighten', 'Whiten paper']) expect(caption, `the caption names ${name}`).toContain(name);
+    expect(text(figure?.querySelector('[data-part="mark"]')), 'the coral line on the poster, named for screen readers').not.toBe('');
   });
 
   it('answers "in short" in three to five steps and 60 words at most', () => {
@@ -498,8 +479,8 @@ describe('the built Clean up a scan page', () => {
   }
 
   it('loads the top pictures at once and every other one late, each in AVIF and WebP with a fallback', () => {
+    // The top shows the film, and the steps are text only, so the page may hold no picture file; any it holds follows the rule.
     const images = Array.from(page().querySelectorAll('main img'));
-    expect(images.length).toBeGreaterThan(0);
     const wrong: string[] = [];
     for (const image of images) {
       const name = image.getAttribute('alt') ?? image.getAttribute('src') ?? '(no alt)';

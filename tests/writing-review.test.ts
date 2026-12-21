@@ -197,7 +197,9 @@ describe('Fill forms from a spreadsheet', () => {
     expect(matched, 'the matching rule is step 3’s').not.toMatch(/column names are the field names/);
     expect(matched).toContain('so every field had its column chosen already (step 3).');
     expect(ticks, 'row 3’s blank cell is the caption’s').not.toMatch(/Row 3 left that cell blank/);
-    expect(ticks).toBe('Rows 2 and 4 read Yes under Parking fob, so their boxes are ticked; row 3’s stays unticked, as the pictures show.');
+    expect(ticks, 'the film shows no filled receipt: no "as the pictures show" (20 December 2026)').toBe(
+      'Rows 2 and 4 read Yes under Parking fob, so their boxes are ticked; row 3’s stays unticked.',
+    );
     const fillable = question(doc, 'Do the filled PDFs stay fillable?');
     expect(fillable, 'What you get gives the fields').toContain('Yes, as What you get shows: every field stays a field, so a value can still be changed.');
     expect(fillable, 'README 69: Batch recipes’ Flatten fuses them').toMatch(/Batch recipes with Flatten/);
@@ -293,7 +295,7 @@ describe('Compress for a Canada visa upload', () => {
   it('K9, K2, K3: What you get points to step 4’s estimate and splits its figures (MANIFEST.md)', () => {
     const [run = '', counted = '', others = ''] = paragraphs(doc, 'what-you-get');
     expect(run).toBe(
-      'The diploma in the pictures above is a one-page scan. With Fit under set to 2 MB, the Save menu gave the estimate quoted in step 4, and Save took the file from 4,972,735 bytes to 1,496,134 bytes.',
+      'The diploma is a one-page scan. With Fit under set to 2 MB, the Save menu gave the estimate quoted in step 4, and Save took the file from 4,972,735 bytes to 1,496,134 bytes.',
     );
     expect(counted).toBe(
       'The 2 MB choice counts 2,000,000 bytes, and the saved file is under that. So it is under every figure IRCC’s help gives, from 2 MB to 5 MB, however its online accounts count a megabyte.',
@@ -377,7 +379,7 @@ describe('Remove personal information', () => {
   it('P2: What you get ties the attached file to the list’s foot (MANIFEST.md)', () => {
     const [found = ''] = paragraphs(doc, 'what-you-get');
     expect(found).toContain(
-      'The attached file is not one of the 11: the foot of the list names it, “Left out of every saved copy: 1 file in the attachment list.”',
+      'The attached file is not one of the 9: the foot of the list names it, “Left out of every saved copy: 1 file in the attachment list.”',
     );
   });
 

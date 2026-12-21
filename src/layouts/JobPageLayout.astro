@@ -5,7 +5,8 @@
  *
  *   top (headline; the lead: the result in one sentence, and a short privacy
  *   line of the page's own only while the button still ends above the fold at
- *   320 x 568; the install button; the definition; before-and-after figure),
+ *   320 x 568; the install button; the definition; the job's film, its
+ *   caption's first sentence in the `figure` slot),
  *   in short, steps (and an install button), what you get, limits, why not
  *   just..., questions, related (only while a related job is live), end.
  *
@@ -13,17 +14,20 @@
  * holds at most 30 words (the suite's `lead-length` rule); the definition
  * sentence sits under the button, so the button stays in the first screen. Title,
  * description, headline, address and campaign come from the registry entry.
- * Structured data: breadcrumbs and an article entry with author and dates.
+ * Structured data: breadcrumbs, an article entry with author and dates, and
+ * the film's video entry (name, description, poster, file, day and length).
  */
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import InstallBand from '../components/InstallBand.astro';
 import InstallButton from '../components/InstallButton.astro';
 import JsonLd from '../components/JsonLd.astro';
 import RelatedPages from '../components/RelatedPages.astro';
+import ToolVideo from '../components/ToolVideo.astro';
 import Words from '../components/Words.astro';
 import type { PageEntry } from '../config/pages.ts';
 import { definition, site } from '../config/site.ts';
 import { formatDay } from '../lib/dates.ts';
+import { filmPoster } from '../lib/films.ts';
 import { absoluteUrl, previewImagePath, relatedLivePages } from '../lib/registry.ts';
 import BaseLayout from './BaseLayout.astro';
 
@@ -43,6 +47,10 @@ if (page.kind !== 'job') throw new Error(`${page.id}: JobPageLayout is for job p
 if (missing.length > 0) throw new Error(`${page.id}: the job page template needs the slots ${missing.join(', ')}.`);
 if (!page.published) throw new Error(`${page.id}: a job page needs its published day in the registry.`);
 formatDay(page.published); // throws on a malformed day
+const film = page.film;
+if (!film) throw new Error(`${page.id}: a job page needs its film in the registry.`);
+formatDay(film.published);
+const poster = await filmPoster(film);
 
 const url = absoluteUrl(page.path);
 const modified = site.extension.checkedOn > page.published ? site.extension.checkedOn : page.published;
@@ -68,6 +76,15 @@ const structuredData = {
       image: absoluteUrl(previewImagePath(page.id)),
       mainEntityOfPage: url,
     },
+    {
+      '@type': 'VideoObject',
+      name: page.label,
+      description: film.description,
+      thumbnailUrl: absoluteUrl(poster),
+      contentUrl: absoluteUrl(film.file),
+      uploadDate: film.published,
+      duration: `PT${film.seconds}S`,
+    },
   ],
 };
 ---
@@ -87,7 +104,9 @@ const structuredData = {
         <InstallButton campaign={page.campaign} position="top" />
         <p class="caption measure"><Words text={definition} /></p>
       </div>
-      <div class="top-figure"><slot name="figure" /></div>
+      <div class="top-figure">
+        <ToolVideo film={film} label={page.label} poster={poster}><slot name="figure" /></ToolVideo>
+      </div>
     </div>
   </section>
 

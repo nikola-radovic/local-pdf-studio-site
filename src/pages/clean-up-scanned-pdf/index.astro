@@ -6,13 +6,10 @@
  * src/assets/captures/MANIFEST.md, and every figure to the manifest. No other
  * product is named. "OCR" appears once, in the lead, after its plain words.
  *
- * The top is the full-page notice before and after the run ("The full-page
- * notice" in the manifest), the coral arrow between them as the mark, and the
- * three places Find in document found `boiler` highlighted on the after page.
+ * The top figure is the film (ToolVideo, from the job page template): the
+ * full-page notice cleaned and searched. What you get gives the manifest's run
+ * on the same notice ("The full-page notice") and its figures.
  */
-import afterSheet from '../../assets/captures/clean-scan/full-after-sheet.jpg';
-import beforeSheet from '../../assets/captures/clean-scan/full-before-sheet.jpg';
-import BeforeAfter from '../../components/BeforeAfter.astro';
 import Control from '../../components/Control.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
@@ -25,27 +22,6 @@ import JobPageLayout from '../../layouts/JobPageLayout.astro';
 import { getPage } from '../../lib/registry.ts';
 
 const page = getPage('clean-scan');
-
-/** A figure and its unit never part (CLAUDE.md, "Figures"), in strings as in markup. */
-const NBSP = String.fromCharCode(160);
-
-/**
- * The three places Find in document found `boiler` on the saved page, in px of
- * the 1224 x 1584 sheet (MANIFEST.md). Each wash spans its word from the
- * middle of the gap before it to the middle of the gap after it (the heading's
- * "Boiler" starts its line), and 3 px above and below the viewer's own hit box.
- */
-const SHEET = { width: 1224, height: 1584 };
-const BOILER_HITS = [
-  { left: 142, right: 216, top: 441, bottom: 468 },
-  { left: 352, right: 417, top: 937, bottom: 964 },
-  { left: 596, right: 662, top: 1128, bottom: 1155 },
-].map((hit) => ({
-  x: hit.left / SHEET.width,
-  y: hit.top / SHEET.height,
-  width: (hit.right - hit.left) / SHEET.width,
-  height: (hit.bottom - hit.top) / SHEET.height,
-}));
 ---
 
 <JobPageLayout
@@ -58,21 +34,11 @@ const BOILER_HITS = [
   </p>
 
   <Fragment slot="figure">
-    <BeforeAfter
-      eager
-      before={{
-        src: beforeSheet,
-        alt: `A full-page notice from Harbor Lane Property Co. to the residents of Building B about a boiler service, scanned on grey paper turned 2${NBSP}degrees, with a shadow along its left edge.`,
-      }}
-      after={{
-        src: afterSheet,
-        alt: 'The same notice after Recognize text with Straighten and Whiten paper ticked: level, on white paper, with a faint grey band left along its left edge. The word boiler is highlighted where a search found it: in the heading, in the middle of the page and near its foot.',
-        highlights: BOILER_HITS,
-      }}
-      arrow="Cleaned and searchable"
-    >
-      A scanned notice on grey paper, turned 2&nbsp;degrees, before and after <Control>Recognize text</Control> with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked. Its 237&nbsp;words can now be searched and copied: the highlights are where <Control>Find in document</Control> found <code translate="no">boiler</code>.
-    </BeforeAfter>
+    A scanned notice on grey paper, turned 2&nbsp;degrees, through <Control>Recognize text</Control> with <Control
+      >Straighten</Control
+    > and <Control>Whiten paper</Control> ticked. Its 237&nbsp;words can then be searched: <Control
+      >Find in document</Control
+    > finds <code translate="no">boiler</code>.
   </Fragment>
 
   <InShort
@@ -105,7 +71,7 @@ const BOILER_HITS = [
 
   <Fragment slot="what-you-get">
     <InfoCard icon="image" heading="A grey scan, turned and shadowed.">
-      <p>The notice in the pictures above is a one-page scan at 200&nbsp;dots&nbsp;per&nbsp;inch, on grey paper turned 2&nbsp;degrees, <strong class="key">with a scanner’s shadow along its left edge</strong>. It was run with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked.</p>
+      <p>The notice in the film is a one-page scan at 200&nbsp;dots&nbsp;per&nbsp;inch, on grey paper turned 2&nbsp;degrees, <strong class="key">with a scanner’s shadow along its left edge</strong>. It was run with <Control>Straighten</Control> and <Control>Whiten paper</Control> ticked.</p>
     </InfoCard>
     <InfoCard icon="sun" heading="The page came out level and white.">
       <p>The page <strong class="key">came out level on white paper</strong>, and the shadow stayed as a faint grey band along the left edge, now slanted. Text recognition found 237&nbsp;words, the same words in the same order as the notice’s own text.</p>
@@ -167,7 +133,7 @@ const BOILER_HITS = [
       <p>Yes, once the photo is a page of a PDF: a photo on a white page, as <Control>Photos to PDF</Control> makes it, counts as a scan. Only the photo’s own rectangle is cleaned, so its white margins stay, and it is turned within its own frame. Turn a sideways photo upright first (see Limits).</p>
     </Question>
     <Question question="Will the file get smaller?">
-      <p>For the notice above, it got smaller: from 299,511&nbsp;bytes to 257,169&nbsp;bytes, with the text layer and its font added. The cleaned scan is stored in 233,051&nbsp;bytes, where the original took 298,566&nbsp;bytes. Without a <Control>Clean up</Control> tick the scan stays as it was, and the text layer and its font are added to the file.</p>
+      <p>Saved, the notice got smaller: from 299,511&nbsp;bytes to 257,169&nbsp;bytes, with the text layer and its font added. The cleaned scan is stored in 233,051&nbsp;bytes, where the original took 298,566&nbsp;bytes. Without a <Control>Clean up</Control> tick the scan stays as it was, and the text layer and its font are added to the file.</p>
     </Question>
   </Fragment>
 </JobPageLayout>

@@ -237,8 +237,8 @@ describe('the Remove personal information page in the registry', () => {
   it('is live, with its after sheet for the link preview, its home row, the day it went live and a live related job', () => {
     expect(PAGE.status, 'the page goes live in the registry in the same change').toBe('live');
     expect(PAGE.path).toBe('/remove-personal-information-from-pdf/');
-    expect(PAGE.previewSheet, 'the link preview and the home row show the clean copy’s page').toBe(
-      'src/assets/captures/remove-personal-info/full-after-sheet.png',
+    expect(PAGE.previewSheet, 'the link preview shows the courtyard proposal’s clean copy, as the film saves it').toBe(
+      'src/assets/captures/remove-personal-info/courtyard-after-sheet.png',
     );
     expect(existsSync(join(ROOT, PAGE.previewSheet ?? '-'))).toBe(true);
     expect(PAGE.published ?? '', 'the article entry needs the day the page went live').toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -291,47 +291,17 @@ describe('the built Remove personal information page', () => {
     ).toBe(true);
   });
 
-  it('shows the page it read beside what the file carried, each row left out or kept, with the coral arrow between', () => {
+  it('shows the film of the courtyard proposal checked and saved clean, its caption naming the check and its count', () => {
     const top = block(page(), 'top');
     const figures = Array.from(top.querySelectorAll('figure'));
     expect(figures.length, 'one top figure').toBe(1);
     const figure = figures[0];
-    expect(figure?.getAttribute('data-part')).toBe('inside-file');
-    const sheets = Array.from(figure?.querySelectorAll('[data-part="sheet"]') ?? []);
-    expect(sheets.length, 'one sheet: the proposal as opened').toBe(1);
-    expect(pixels(sheets[0]?.querySelector('img')), 'the whole page (full-before-sheet.png)').toEqual({
-      width: 1224,
-      height: 1584,
-    });
-    expect(sheets[0]?.querySelector('[data-part="mark"]'), 'no mark on the sheet: what changed is not on it').toBeNull();
-    const rows = Array.from(figure?.querySelectorAll('.inside-row') ?? []).map((row) => ({
-      what: text(row.querySelector('.inside-name')),
-      value: text(row.querySelector('.inside-value')),
-      state: text(row.querySelector('.inside-state')),
-    }));
-    expect(rows, 'the list’s rows as Check before sharing showed them, and the attached file (manifest)').toEqual([
-      { what: 'Text under a box', value: 'Our cost on this job is $8,750, a margin of 26 percent.', state: 'Left out' },
-      { what: 'Author', value: 'Dana Whitfield', state: 'Left out' },
-      { what: 'Five more properties', value: 'Title, Subject, Keywords, Creator, Created', state: 'Left out' },
-      { what: 'Note by Dana Whitfield', value: 'Take the cost line out before this goes to the client.', state: 'Left out' },
-      { what: 'Attached file', value: 'cost-notes.txt', state: 'Left out' },
-      { what: 'Form field', value: 'approved_by: Jordan Ellis', state: 'Kept' },
-      { what: 'Email address', value: 'dana.whitfield@lindqvist-design.example', state: 'Kept' },
-      { what: 'Phone number', value: '(212) 555-0142', state: 'Kept' },
-    ]);
-    for (const row of Array.from(figure?.querySelectorAll('.inside-row') ?? [])) {
-      expect(text(row), 'the item and its state read apart, not run together').toMatch(/ (?:Left out|Kept)$/);
-    }
-    const marks = Array.from(figure?.querySelectorAll('[data-part="mark"]') ?? []);
-    expect(marks.length, 'one mark: the arrow from the file to the clean copy').toBe(1);
-    expect(marks[0]?.closest('.inside-head'), 'in the list’s head').not.toBeNull();
-    expect(text(marks[0]), 'with its label for screen readers').not.toBe('');
-    for (const image of Array.from(figure?.querySelectorAll('img') ?? [])) {
-      expect(image.getAttribute('loading'), `${image.getAttribute('alt')}: in the first screen, loaded at once`).toBe('eager');
-    }
+    expect(figure?.querySelector('video'), 'the film of the job is the top figure (20 December 2026)').not.toBeNull();
+    expect(pixels(figure?.querySelector('video')), 'drawn at the film’s own shape').toEqual({ width: 1920, height: 1046 });
     const caption = text(figure?.querySelector(':scope > figcaption'));
     expect(caption, 'the caption names the control').toContain('Check before sharing');
-    expect(caption, 'and what the list counted (manifest)').toMatch(/11 found/);
+    expect(caption, 'and what the list counted (manifest, the courtyard run)').toMatch(/\b9 found\b/);
+    expect(text(figure?.querySelector('[data-part="mark"]')), 'the coral line on the poster, named for screen readers').not.toBe('');
   });
 
   it('says near the top that personal data is found by pattern, not names or postal addresses, so the reader reads the page', () => {
@@ -458,22 +428,16 @@ describe('the built Remove personal information page', () => {
     expect(missing, 'every limit is stated').toEqual([]);
   });
 
-  it('credits each reading to the run that made it (remove-top-list-and-answers-outrun-the-full-proposal-run)', () => {
+  it('credits each reading to the run that made it: the courtyard proposal the film shows (remove-top-list-and-answers-outrun-the-full-proposal-run)', () => {
     const doc = page();
-    const caption = text(block(doc, 'top').querySelector('figure > figcaption'));
-    // The rows put Author before Title and the attached file mid-list: they are not in the list's order.
-    expect(caption, 'the caption claims no order for the drawn rows').not.toMatch(/\border\b/i);
-    expect(caption, 'it names the attached file as the list’s foot gave it (manifest), no word glued to the control').toContain(
-      'what Check before sharing listed, 11 found, and the attached file its foot names.',
-    );
-    // Properties and metadata was opened on the shorter garden-proposal.pdf only (MANIFEST.md); the full run never opened it.
+    // Properties and metadata was opened on courtyard-proposal.pdf and on its clean copy, in the film and in the run the manifest records.
     const sentencesWith = (answer: string, pattern: RegExp) =>
       answer.split(/(?<=\.)\s+/).filter((sentence) => pattern.test(sentence));
     const author = sentencesWith(question(doc, QUESTIONS[0] ?? ''), /Not set/);
     const count = sentencesWith(question(doc, QUESTIONS[1] ?? ''), /six fields/);
     for (const sentence of [...author, ...count]) {
-      expect(sentence, 'read on the shorter copy, not on the proposal above').toMatch(/shorter copy of the same proposal/);
-      expect(sentence).not.toMatch(/proposal above|on the proposal it/);
+      expect(sentence, 'read on the courtyard proposal').toMatch(/courtyard proposal/);
+      expect(sentence, 'not on the garden proposal or its shorter copy').not.toMatch(/shorter copy|garden/);
     }
     expect(author.length + count.length, 'both readings are still given').toBe(2);
   });
@@ -508,7 +472,7 @@ describe('the built Remove personal information page', () => {
 
   it('gives what you get with figures from the captures manifest only', () => {
     const got = text(block(page(), 'what-you-get'));
-    expect(got, 'the run: from the seed’s size to the clean copy’s').toMatch(/5,293 bytes[^.]*2,464 bytes/);
+    expect(got, 'the run: from the seed’s size to the clean copy’s').toMatch(/4,530 bytes[^.]*3,412 bytes/);
     const figures = got.match(/\d[\d,.]*\d|\d/g) ?? [];
     const entry = manifestEntry();
     expect(figures.filter((figure) => !entry.includes(figure)), 'every figure is read from the manifest').toEqual([]);
@@ -600,8 +564,8 @@ describe('the built Remove personal information page', () => {
   }
 
   it('loads the top pictures at once and every other one late, each in AVIF and WebP with a fallback', () => {
+    // The top shows the film, and the steps are text only, so the page may hold no picture file; any it holds follows the rule.
     const images = Array.from(page().querySelectorAll('main img'));
-    expect(images.length).toBeGreaterThan(0);
     const wrong: string[] = [];
     for (const image of images) {
       const name = image.getAttribute('alt') ?? image.getAttribute('src') ?? '(no alt)';

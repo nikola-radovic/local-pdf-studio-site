@@ -10,51 +10,18 @@
  * Needs Google Chrome or Chromium; set CHROME_PATH if it is not found. Chrome
  * runs headless with a throwaway profile.
  */
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { pages, type PageEntry } from '../src/config/pages.ts';
 import { site } from '../src/config/site.ts';
 import { livePages, previewImagePath } from '../src/lib/registry.ts';
+import { dataUrl, escapeHtml, findChrome, IMAGE_TYPES, screenshot } from './lib/headless-picture.ts';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-
-function findChrome(): string {
-  const candidates = [
-    process.env.CHROME_PATH,
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-  ];
-  const found = candidates.find((path) => path && existsSync(path));
-  if (!found) throw new Error('Chrome not found. Set CHROME_PATH to the Chrome or Chromium binary.');
-  return found;
-}
-
-function dataUrl(path: string, type: string): string {
-  return `data:${type};base64,${readFileSync(path).toString('base64')}`;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
-
-const IMAGE_TYPES: Record<string, string> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-};
 
 function cardHtml(page: PageEntry): string {
   // Fonts are inlined: Chrome refuses font files from file:// pages.
@@ -106,37 +73,9 @@ ${sheet}
 </body></html>`;
 }
 
-function pngSize(path: string): { width: number; height: number } {
-  const bytes = readFileSync(path);
-  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
-}
-
 function render(chrome: string, page: PageEntry, workDir: string): string {
-  const htmlPath = join(workDir, `${page.id}.html`);
-  writeFileSync(htmlPath, cardHtml(page));
   const outPath = join(root, 'public', previewImagePath(page.id));
-  mkdirSync(dirname(outPath), { recursive: true });
-  execFileSync(
-    chrome,
-    [
-      '--headless=new',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--force-device-scale-factor=1',
-      `--user-data-dir=${join(workDir, 'profile')}`,
-      `--window-size=${WIDTH},${HEIGHT}`,
-      '--virtual-time-budget=5000',
-      `--screenshot=${outPath}`,
-      pathToFileURL(htmlPath).href,
-    ],
-    { stdio: 'pipe' },
-  );
-  const size = pngSize(outPath);
-  if (size.width !== WIDTH || size.height !== HEIGHT) {
-    throw new Error(`${outPath} is ${size.width} x ${size.height}, not ${WIDTH} x ${HEIGHT}.`);
-  }
+  screenshot({ chrome, workDir, name: `${page.id}.html`, html: cardHtml(page), outPath, width: WIDTH, height: HEIGHT, scale: 1 });
   return outPath;
 }
 

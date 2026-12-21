@@ -42,6 +42,8 @@ the user, not for a run.
 | `npx vitest run` (or `npm test`) | Builds the site in a global setup, then runs every check |
 | `npm run previews` | Makes the 1200 x 630 link-preview picture of each live page into `public/og/` (needs Chrome) |
 | `npm run previews -- <id> ...` | Only the named pages, live or planned |
+| `npm run posters` | Makes the poster of each job page's film into `src/assets/films/` (needs Chrome) |
+| `npm run posters -- <id> ...` | Only the named pages |
 
 The commit hook runs `typecheck` and `lint` by those names; the /feature and
 /fix gates run `npx vitest run`. All three must pass before a commit.
@@ -62,13 +64,15 @@ src/
   config/pages.ts      The page registry: every page, planned or live
   lib/                 Registry helpers, the counter, date formatting,
                        words.ts (the extension's control names, for Words),
-                       icons.ts (the icon names) and on-this-page.ts (which
-                       section the privacy page's list marks)
+                       icons.ts (the icon names), on-this-page.ts (which
+                       section the privacy page's list marks) and films.ts
+                       (a film's built poster)
   layouts/BaseLayout.astro   Head (title, description, canonical, link-preview
                        tags, `structured-data` slot, install state, counter),
                        header, footer
   layouts/JobPageLayout.astro  The job page template: section 5's blocks in
-                       order, breadcrumbs and article structured data
+                       order, the job's film at the top, breadcrumbs, and
+                       article and video structured data
   components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd,
                        Logo, the home page's JobRow (a job card) and
                        EditedLetter (its drawn top picture), Check (one of the
@@ -77,8 +81,8 @@ src/
                        CardSource (a linked card's foot), JobLink (a small
                        job card), Icon, StoreBadge (the store's badge in Who
                        makes it), the
-                       job page's parts (InstallButton, DocumentSheet,
-                       BeforeAfter, Screenshot, InShort, Step, LimitsList,
+                       job page's parts (InstallButton, ToolVideo (the
+                       job's film), Screenshot, InShort, Step, LimitsList,
                        Question, InstallBand, Breadcrumbs, InstallStateScript),
                        the coral Mark, and the words' parts (Control, Words,
                        ProductName, Message)
@@ -88,11 +92,14 @@ src/
   styles/              tokens.css (DESIGN.md's values), base.css, fonts.css (generated)
   assets/captures/     Real pictures of the extension, one folder per campaign tag;
                        MANIFEST.md records the seed, steps and figures of each
+  assets/films/        The films' posters (`npm run posters`, committed)
 public/
   fonts/               The two WOFF2 files and their OFL licences
   og/                  Link-preview pictures, one per live page (committed)
+  videos/              The job pages' films, `<page id>.mp4` (committed)
   favicon.svg, favicon.ico
-scripts/               make-previews.ts, subset-fonts.py
+scripts/               make-previews.ts, make-posters.ts, subset-fonts.py
+  lib/                 headless-picture.ts (Chrome's screenshot, for both)
   seeds/               Fictional seed documents for the captures, each with the
                        script that makes it (`node scripts/seeds/<script>.ts`)
 tests/
@@ -102,6 +109,8 @@ tests/
   fixtures/broken-pages.ts   The fixture pages: the build, broken one way each
   registry.test.ts, config.test.ts
   lib/site-rules.ts    The rules; lib/expectations.ts builds them from the registry
+  lib/mp4.ts           Reads a film's tracks and length, for the `video` rule
+  lib/png.ts           Reads a poster's pixels, for the posters' test
 DESIGN.md              The look, and what the site will not have
 DEPLOY.md              The owner's publishing checklist
 DECISIONS.md           One line per decision a run made
@@ -120,8 +129,11 @@ DECISIONS.md           One line per decision a run made
    through `<JsonLd slot="structured-data" data={...} />`. A job page renders
    in `JobPageLayout` instead, filling its named slots
    (`src/pages/redact-pdf-without-adobe/index.astro` is the example); it writes
-   the H1, the install buttons, the breadcrumbs and the structured data itself,
-   and needs the page's `published` day in the registry.
+   the H1, the install buttons, the film, the breadcrumbs and the structured
+   data itself, and needs the page's `published` day and its `film` in the
+   registry: the film as `public/videos/<id>.mp4`, its length, size, day and
+   description, and its poster's "Where" line. Its `figure` slot holds the
+   film caption's first sentence, what the film shows.
 4. Set its `status` to `'live'` in the same change. The header, footer, job
    lists, related links, 404 page and sitemap pick it up from there. A built
    page that is still `'planned'`, or a live page that is not built, fails the
@@ -135,6 +147,7 @@ DECISIONS.md           One line per decision a run made
    (`top`, `steps`, `end`); never write a store address by hand.
 6. Run `npm run previews -- <id>` and commit the picture in `public/og/`. When
    the page's after-sheet picture exists, set `previewSheet` and run it again.
+   For a job page, run `npm run posters -- <id>` and commit its poster.
 7. The About page must carry an element with `id="how-to-check"`: the footer
    links to it.
 8. Run `npm run typecheck`, `npm run lint` and `npx vitest run`, then check
@@ -303,6 +316,7 @@ pages in `tests/fixtures/broken-pages.ts` that prove it fails.
 | `figures` | a range without its unit on the second figure, a figure and unit joined by an ordinary space, or a count of zero written as "0 times" |
 | `lead-length` | a job page's lead is missing or over 30 words |
 | `top-mark` | the first figure at a page's top has no coral mark, or the mark has no label |
+| `video` | a film has no poster, no fixed width and height or no controls, may download before Play (`preload` other than `none`), plays by itself or loops, is not one MP4 file, has a sound track, or is not in a figure whose caption links to a part of the page (its text version) |
 | `link-preview` | link-preview tags differ from the page, or its picture is not a 1200 x 630 PNG |
 | `font-budget` | the font files total over 110 KB |
 | `font-coverage` | the text uses a character the fonts do not carry |

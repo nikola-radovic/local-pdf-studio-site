@@ -7,15 +7,12 @@
  * of src/assets/captures/MANIFEST.md, and every figure to the manifest. No other
  * product is named.
  *
- * The top is the full-page proposal as opened ("The full-page proposal" in the
- * manifest) beside a list drawn by the site of what the file carried, in the
- * order Check before sharing listed it, and whether the clean copy left each
- * out or kept it. The coral arrow from "In the file" to "In the clean copy" is
- * the mark.
+ * The top figure is the film (ToolVideo, from the job page template): the
+ * courtyard proposal's properties, Check before sharing, and its clean copy's
+ * properties. What you get, why not and the answers give the manifest's run on
+ * the same proposal ("The courtyard proposal") and its figures.
  */
-import beforeSheet from '../../assets/captures/remove-personal-info/full-before-sheet.png';
 import Control from '../../components/Control.astro';
-import DocumentSheet from '../../components/DocumentSheet.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
@@ -28,29 +25,6 @@ import { getPage } from '../../lib/registry.ts';
 
 const page = getPage('remove-personal-info');
 const redact = getPage('redact');
-
-/**
- * What the file carried, as Check before sharing listed it on the full-page
- * proposal (MANIFEST.md), with each value as the list showed it, and the
- * attached file the list's foot names. The rows are not in the list's order
- * (Author before Title, the attached file before the form field), so the
- * caption claims no order. `kept`: the row was left unticked,
- * so the clean copy still holds it. The five other properties are one row
- * here; the list gives each its own.
- */
-const INSIDE = [
-  { what: 'Text under a box', value: 'Our cost on this job is $8,750, a margin of 26 percent.', kept: false },
-  { what: 'Author', value: 'Dana Whitfield', kept: false },
-  { what: 'Five more properties', value: 'Title, Subject, Keywords, Creator, Created', kept: false, names: true },
-  { what: 'Note by Dana Whitfield', value: 'Take the cost line out before this goes to the client.', kept: false },
-  { what: 'Attached file', value: 'cost-notes.txt', kept: false },
-  { what: 'Form field', value: 'approved_by: Jordan Ellis', kept: true },
-  { what: 'Email address', value: 'dana.whitfield@lindqvist-design.example', kept: true },
-  { what: 'Phone number', value: '(212) 555-0142', kept: true },
-];
-
-/** The sheet beside the list: two fifths of the figure from 48em, the column below. */
-const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px), (min-width: 48em) 37vw, calc(100vw - 2rem)';
 ---
 
 <JobPageLayout
@@ -63,52 +37,12 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
     a black box. Nothing is uploaded.
   </p>
 
-  <figure slot="figure" class="inside-figure" data-part="inside-file">
-    <div class="inside-pair">
-      <DocumentSheet
-        eager
-        src={beforeSheet}
-        sizes={SHEET_SIZES}
-        alt="The proposal’s page as opened: a full page from Lindqvist Design Studio with a black box over one line and a yellow note beside it. It also has contact lines with an email address and a phone number, and a filled Approved by field."
-      />
-      <div class="inside">
-        <p class="inside-head">
-          <span class="label">In the file</span>{' '}
-          <span class="inside-arrow" data-part="mark">
-            <svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false">
-              <path d="M2 12h34M28 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" />
-            </svg>
-            <span class="visually-hidden">Saved as a clean copy</span>
-          </span>{' '}
-          <span class="label">In the clean copy</span>
-        </p>
-        <ul class="inside-rows">
-          {
-            INSIDE.map((row) => (
-              <li class:list={['inside-row', { 'inside-kept': row.kept }]}>
-                <p class="inside-what">
-                  <span class="inside-name">{row.what}</span>{' '}
-                  {row.names ? (
-                    <span class="inside-value">{row.value}</span>
-                  ) : (
-                    <span class="inside-value" data-verbatim translate="no">
-                      {row.value}
-                    </span>
-                  )}
-                </p>{' '}
-                <p class="inside-state">{row.kept ? 'Kept' : 'Left out'}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-    <figcaption class="caption">
-      The proposal’s page as opened, and what the file carried besides it: what{' '}
-      <Control>Check before sharing</Control> listed, 11 found, and the attached file its foot names. The rows ticked
-      and the attached file are not in the clean copy; the three rows left unticked stay.
-    </figcaption>
-  </figure>
+  <Fragment slot="figure">
+    The courtyard proposal’s properties in <Control>Properties and metadata…</Control>, then <Control
+      >Check before sharing</Control
+    >: 9&nbsp;found, the note ticked as well, and <Control>Save clean copy</Control>. In the clean copy, Author reads
+    “<Message>Not set</Message>”.
+  </Fragment>
 
   <InShort
     slot="in-short"
@@ -155,26 +89,23 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
   <Fragment slot="what-you-get">
     <InfoCard icon="list-checks" heading="The check listed what it found.">
       <p>
-        In the garden proposal shown above, <Control>Check before sharing</Control> found 11 items: the line under its black box,
-        six properties, a note, a filled form field, an email address and a phone number. <strong class="key">With the
-        note ticked as well, 8 were left out</strong>. The attached file is not one of the 11: the foot of the list names
-        it, “<Message>Left out of every saved copy: 1&nbsp;file in the attachment list.</Message>”
+        In the courtyard proposal in the film, <Control>Check before sharing</Control> found 9 items: six properties, a
+        note, an email address and a phone number. <strong class="key">With the note ticked as well, 7 were left
+        out</strong>. The attached file is not one of the 9: the foot of the list names it, “<Message>Left out of every
+        saved copy: 1&nbsp;file in the attachment list.</Message>”
       </p>
     </InfoCard>
     <InfoCard icon="file-check" heading="The clean copy has no properties.">
       <p>
-        The clean copy has no properties at all, no note and no attached file. <strong class="key">The line under the box
-        is gone from its text</strong>, and the box is still drawn. The form field, the email address and the phone number
-        are still there, because their rows were not ticked: run on the clean copy, the check finds those 3 and nothing
-        else.
+        The clean copy has <strong class="key">no properties at all, no note and no attached file</strong>. The email
+        address and the phone number are still on the page, because their rows were not ticked: run on the clean copy,
+        the check finds those 2 and nothing else.
       </p>
     </InfoCard>
-    <InfoCard icon="activity" heading="One request, to its own file.">
+    <InfoCard icon="activity" heading="No request was made.">
       <p>
-        The original, 5,293&nbsp;bytes, was byte for byte the same afterwards; the clean copy is 2,464&nbsp;bytes. During
-        the save, the browser tab made one request: the extension loading one of its own files. <strong class="key"
-          >Nothing went to any other address.</strong
-        >
+        The original, 4,530&nbsp;bytes, was byte for byte the same afterwards; the clean copy is 3,412&nbsp;bytes.
+        During the save, <strong class="key">the browser tab made no request</strong>.
       </p>
     </InfoCard>
   </Fragment>
@@ -239,12 +170,11 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
 
   <Fragment slot="why-not">
     <p>
-      The author’s name is one of six properties in the proposal above, and the file also held a line of text under a
-      black box, a note and an attached file.
+      The author’s name is one of six properties in the courtyard proposal, and the file also held a note and an
+      attached file.
     </p>
     <p>
-      Clearing the author by hand leaves the other five properties, the note and the line under the box in the file, where
-      that line is still readable text.
+      Clearing the author by hand leaves the other five properties, the note and the attached file in the PDF.
     </p>
   </Fragment>
 
@@ -252,15 +182,15 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
     <Question question="How do I remove the author’s name?">
       <p>
         Choose <Control>Check before sharing</Control> in <Control>Document tools</Control>: the Author row arrives ticked
-        with the other properties, and <Control>Save clean copy</Control> does not write a ticked one. On a shorter copy of
-        the same proposal, Author read “Dana Whitfield” before and “<Message>Not set</Message>” in the clean copy. The name stays where the page itself shows
+        with the other properties, and <Control>Save clean copy</Control> does not write a ticked one. In the courtyard
+        proposal, Author read “Dana Whitfield” before and “<Message>Not set</Message>” in the clean copy. The name stays where the page itself shows
         it, as in the proposal’s contact lines, until you box it with <Control>Redact</Control> and save.
       </p>
     </Question>
     <Question question="How do I clear the details in a PDF’s properties?">
       <p>
-        To read them, choose <Control>Properties and metadata…</Control> in <Control>Document tools</Control>: on a
-        shorter copy of the same proposal it counted six fields filled in. To clear them, save a clean copy with their rows ticked, as they
+        To read them, choose <Control>Properties and metadata…</Control> in <Control>Document tools</Control>: on the
+        courtyard proposal it counted six fields filled in. To clear them, save a clean copy with their rows ticked, as they
         arrive (see the question above). The proposal’s clean copy has no properties at all, not even the day it was
         made.
       </p>
@@ -292,111 +222,6 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
 
 <style>
   /*
-   * The top figure: the page beside what the file carried. Stacked on phones,
-   * side by side from 48em (the sheet two fifths). The list's head and rows
-   * share three columns, so the arrow stands over the gap between a row's item
-   * and its state. `min-width: 0` lets the figure narrow inside the top grid.
-   */
-  .inside-figure {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .inside-pair {
-    display: grid;
-    gap: 2rem var(--gutter);
-    align-items: center;
-  }
-
-  .inside {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto max-content;
-    column-gap: 0.75rem;
-  }
-
-  .inside-head,
-  .inside-rows,
-  .inside-row {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-
-  .inside-head {
-    align-items: center;
-    padding-bottom: 0.75rem;
-    color: var(--ink-soft);
-  }
-
-  .inside-head .label:last-child {
-    grid-column: 3;
-  }
-
-  .inside-arrow {
-    position: relative;
-    grid-column: 2;
-    color: var(--coral);
-    line-height: 0;
-  }
-
-  .inside-arrow svg {
-    width: 2rem;
-    height: auto;
-  }
-
-  .inside-rows {
-    padding: 0;
-    list-style: none;
-  }
-
-  .inside-row {
-    align-items: baseline;
-    padding-block: 0.5rem;
-    border-top: var(--hairline);
-  }
-
-  .inside-what {
-    display: grid;
-    grid-column: 1;
-    font-size: var(--text-caption);
-    font-weight: var(--weight-bold);
-    line-height: var(--leading-caption);
-  }
-
-  .inside-value {
-    color: var(--ink-soft);
-    font-weight: var(--weight-regular);
-  }
-
-  /* Left out: the value struck through; the state says so in words. */
-  .inside-row:not(.inside-kept) .inside-value {
-    text-decoration: line-through;
-  }
-
-  .inside-state {
-    grid-column: 3;
-    font-size: var(--text-caption);
-    font-weight: var(--weight-bold);
-  }
-
-  .inside-kept .inside-state {
-    color: var(--ink-soft);
-    font-weight: var(--weight-regular);
-  }
-
-  /* The right head wraps to two lines, so the items keep their room. */
-  .inside-head .label:last-child {
-    max-width: 6rem;
-  }
-
-  @media (min-width: 48em) {
-    .inside-pair {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    }
-  }
-
-  /*
    * Limits 4's cases: a bulleted list inside the item, indented by its bullets,
    * which are in soft ink. The limits list itself is ruled, not bulleted.
    */
@@ -411,5 +236,4 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
   .cases li::marker {
     color: var(--ink-soft);
   }
-
 </style>

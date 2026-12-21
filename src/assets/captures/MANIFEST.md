@@ -96,7 +96,7 @@ Figures read:
   from the same tab afterwards were both logged. The log covers that tab only,
   not the extension's service worker.
 
-### The full-page lease letter (the page's top since 16 December 2026)
+### The full-page lease letter (the page's top from 16 to 20 December 2026)
 
 Seed: `scripts/seeds/lease-letter.pdf` (this repository; printed by
 `scripts/seeds/make-lease-letter.ts` from `scripts/seeds/lease-letter.html`
@@ -160,6 +160,65 @@ Figures read:
   lower (baseline 397.1 pt, 397.5 pt in the seed), with its ends unmoved.
   The other 24 lines, the paragraph's third included, start and end at the
   same places, to 0.1 pt.
+- Network: the tab's request log, cleared just before Save PDF, held no
+  request after the save. Control: two fetches made from the same tab
+  afterwards were both logged.
+
+### The lease letter typed to $1,535 (What you get since 20 December 2026)
+
+The page's top is the film since 20 December 2026, and its edit types
+`$1,535`, so What you get gives this run of the same edit. Seed:
+`scripts/seeds/lease-letter.pdf`, 74,105 bytes (SHA-1 `7965e6aa…a5a5`, the
+same after the run).
+
+Extension: version 1.7.0 as built in the extension repository's `dist`
+folder (its manifest reads 1.7.0), loaded unpacked; agent-browser 0.34.0's
+Chrome 152; light colour scheme; a fresh profile; device scale factor 2;
+20 December 2026.
+
+Steps: window 1280 x 1500; open `lease-letter.pdf` from the home screen
+(the tour showed, and was skipped); set the zoom to 100 % (canvas
+1224 x 1584 px); screenshot the canvas. Choose **Edit text**; click the
+paragraph starting "The monthly rent"; in the editor select `495` of
+`$1,495` and type `535`; click **Done**; clear the tab's request log; Save
+PDF. Open the saved file from the home screen at 100 %; screenshot the
+canvas.
+
+| Picture | Size (px) | What it shows |
+|---|---|---|
+| `lease-1535-after-sheet.png` | 1224 x 1584 | The saved file's page, the rent reading `$1,535`; the page's link preview shows it |
+
+The before sheet of this run differs from `lease-before-sheet.png` (the
+1.6.1 run) in 43,945 pixels, by at most 1 in any colour channel. Its after
+sheet differs from its before sheet only at x 152 to 1034 and y 737 to 825
+(10,406 pixels, compared with `sharp`): the paragraph's first two lines.
+
+Figures read:
+
+- Every outlined block named its font beforehand: 17 blocks, 16
+  "(Original font: Georgia)" and the heading "(Original font: Georgia
+  Bold)".
+- After Done: toast "Changed the text. Save to keep the edit."; status
+  "Verified", its tooltip "Verified: nothing on the page changed outside
+  the edited text"; the font label "Original font: Georgia. The document's
+  own font draws every character, so the text keeps it."
+- Save toast: "Saved lease-letter.pdf". Seed 74,105 bytes; saved file
+  67,449 bytes.
+- In the extension's find bar on the saved file: `$1,495` "No matches";
+  `$1,535` "1 of 1"; `$1,450` "No matches".
+- Read with pdf.js 5.4.624 from both files: `$1,495` once in the seed and
+  0 times in the saved file; `$1,535` 0 times in the seed and once in the
+  saved file; the same five Georgia subsets drawn in both (`AAAAAA+Georgia`,
+  `BAAAAA+Georgia`, `CAAAAA+Georgia`, `EAAAAA+Georgia`,
+  `DAAAAA+Georgia-Bold`).
+- Lines, read with pdf.js from both files: 26 in each. The rent line
+  (baseline 414.8 pt) starts at 75.6 pt in both and ends at 517.3 pt
+  (517.8 pt in the seed): 0.5 pt short of where it ended. The paragraph's
+  second line sits 0.4 pt lower (baseline 397.1 pt, 397.5 pt in the seed),
+  its ends unmoved (75.6 pt to 504.2 pt), so no word crossed between the
+  two lines. The other 24 lines hold the same words and start and end at
+  the same places and baselines to 0.05 pt (the page says "to within
+  0.1 points"). The widest line ends at 528.8 pt in both.
 - Network: the tab's request log, cleared just before Save PDF, held no
   request after the save. Control: two fetches made from the same tab
   afterwards were both logged.
@@ -240,7 +299,7 @@ Figures read:
   (the extension loading its own worker file); nothing to any other host.
 
 
-### The reference letter (the page's top since 16 December 2026)
+### The reference letter (the page's top from 16 to 20 December 2026)
 
 Seed: `scripts/seeds/reference-letter.pdf` (this repository; printed by
 `scripts/seeds/make-reference-letter.ts` from `scripts/seeds/reference-letter.html`
@@ -422,7 +481,7 @@ Figures read:
 - Not read: the angle Straighten turned. The seed was turned by 2 degrees in
   its HTML; the extension does not show the angle it measured.
 
-### The full-page notice (the page's top since 16 December 2026)
+### The full-page notice (the page's top from 16 to 20 December 2026)
 
 Seed: `scripts/seeds/notice-scan-full.pdf` (this repository; made by
 `node scripts/seeds/make-notice-scan.ts notice-scan-full` from
@@ -664,7 +723,7 @@ Figures read:
   before, held one request, `GET chrome-extension://okkhcdhcfigngcjndfenppdhompkapoa/assets/redaction.worker-DdRInB58.js`
   (the extension's own worker file); nothing to any other host.
 
-### The full-page proposal (the page's top since 16 December 2026)
+### The full-page proposal (the page's top from 16 to 20 December 2026)
 
 Seed: `scripts/seeds/garden-proposal-full.pdf` (this repository; made by
 `node scripts/seeds/make-garden-proposal.ts full`), 5,293 bytes, one Letter
@@ -733,6 +792,81 @@ Figures read:
   before, held one request, `GET chrome-extension://gnpgofbpofldndnhffgfgpodcchnkdjd/assets/redaction.worker-DdRInB58.js`
   (the extension's own worker file, under this copy's own ID); nothing to
   any other host.
+
+### The courtyard proposal (the page's figures since 20 December 2026)
+
+The page's top is the film since 20 December 2026. Its document is the
+courtyard proposal, so What you get, why not and the answers give this run
+on the same file. Seed: `scripts/seeds/courtyard-proposal.pdf` (made by
+`node scripts/seeds/make-garden-proposal.ts film`), 4,530 bytes (SHA-1
+`eb7d8c4b…75028`), one Letter page: the full-page proposal with no line under
+a black box and no form field, carrying six properties, a note, an attached
+file (`cost-notes.txt`, 78 bytes), an email address and a phone number.
+
+Extension: version 1.7.0 as built in the extension repository's `dist`
+folder (its manifest reads 1.7.0), loaded unpacked; agent-browser 0.34.0's
+Chrome 152; light colour scheme; a fresh profile; device scale factor 2;
+20 December 2026.
+
+Steps: window 1280 x 1500; open `courtyard-proposal.pdf` from the home
+screen; zoom 100 %. **Document tools** → **Properties and metadata…**; close
+it. **Document tools** → **Check before sharing…**; tick **Note by Dana
+Whitfield**; clear the tab's request log; **Save clean copy**. Open the clean
+copy from the home screen at 100 % and screenshot the canvas; **Document
+tools** → **Check before sharing…**, then **Properties and metadata…**.
+
+| Picture | Size (px) | What it shows |
+|---|---|---|
+| `courtyard-after-sheet.png` | 1224 x 1584 | The clean copy's page: the text, the email address and the phone number as before, the note's yellow icon gone; the page's link preview shows it |
+
+Figures read:
+
+- Document tools menu on the seed: "Check before sharing… 7".
+- Properties and metadata on the seed: "6 fields are filled in and will be
+  written to the saved file."; Author "Dana Whitfield"; Created "Dec 4,
+  2026, 10:00 AM".
+- Check before sharing, as it arrived: "Read on this page — nothing is
+  uploaded"; "9 found · 6 to leave out": DOCUMENT PROPERTIES Title, Author,
+  Subject, Keywords, Creator and Created (each "Whole file", ticked);
+  COMMENTS AND MARKS "Note by Dana Whitfield" (Page 1, unticked); PERSONAL
+  DATA "Email address" and "Phone number" (Page 1, unticked). Foot: "Left
+  out of every saved copy: 1 file in the attachment list." After ticking the
+  note: "9 found · 7 to leave out".
+- Save toast: "Saved courtyard-proposal-clean.pdf · 7 chosen items left
+  out".
+- On disk: seed 4,530 bytes; clean copy 3,412 bytes. The seed was the same
+  file afterwards (the same SHA-1).
+- Network during Save clean copy: the tab's request log, cleared just
+  before, held no request. Control: two fetches made from the same tab
+  afterwards were both logged.
+- The clean copy: the Document tools menu shows no count; Check before
+  sharing reads "2 found · 0 to leave out" (the email address and the phone
+  number), with no attachment line at its foot; Properties and metadata
+  shows every field empty (Author "Not set") and Created "Not recorded".
+- Read with pdf.js 5.4.624: the seed holds six Info fields, one attachment
+  and one note annotation. The clean copy has no Info fields (its trailer
+  points to an empty Info dictionary, so the page says "no properties", not
+  that the dictionary is gone), no XMP, no attachment and no annotation; its
+  text still holds the email address, the phone number and the name in the
+  contact lines.
+
+## Films
+
+The job pages' films, in `public/videos/` (each `<page id>.mp4`), were
+recorded by the owner by hand from the recording script and cut on
+20 December 2026: H.264, 1920 x 1046 px, 30 frames a second, one picture
+track and no sound track, the movie box at the front. Lengths, as each
+file's movie header reads them: fill-from-excel 19.167 s, redact 30.134 s,
+edit-text 21.167 s, clean-scan 21.734 s, remove-personal-info 38.167 s,
+compress-visa-canada 19.167 s.
+
+Their posters, `src/assets/films/<page id>-poster.png`, are made by
+`npm run posters` at 1520 x 828 px: words only on the desk colour, no
+screenshot (the owner, 20 December 2026) and no painted Play button (the
+owner, 21 December 2026). The words are centred in the top 278 of 414 px of
+the poster's layout (its top 67 %), above Chrome's bar; the lowest word of
+each poster ends between rows 454 and 506 of 828 (compress-visa-canada's
+name takes two lines).
 
 ## Seen on the way
 

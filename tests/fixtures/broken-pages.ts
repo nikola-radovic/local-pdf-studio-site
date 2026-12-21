@@ -6,11 +6,12 @@
  * They change the copied build rather than hold whole HTML files, so they stay
  * true to the site's real markup as the layout changes.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { pages } from '../../src/config/pages.ts';
 import { site, taggedStoreUrl } from '../../src/config/site.ts';
 import { parseHtml, serializeHtml } from '../lib/html.ts';
+import { mp4File } from '../lib/mp4.ts';
 import type { RuleId, SiteRules } from '../lib/site-rules.ts';
 
 export interface FixtureSite {
@@ -57,6 +58,7 @@ export function createFixtureSite(dir: string): FixtureSite {
       writeFileSync(path, serializeHtml(doc));
     },
     writeFile(file, content) {
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
       writeFileSync(join(dir, file), content);
     },
   };
@@ -103,6 +105,21 @@ function pngHeader(width: number, height: number): Buffer {
   bytes.writeUInt32BE(width, 16);
   bytes.writeUInt32BE(height, 20);
   return bytes;
+}
+
+/** A film's attributes that keep the video rule: a poster, a fixed size, the browser's controls, nothing before Play. */
+const FILM_ATTRIBUTES = 'controls preload="none" playsinline poster="/og/home.png" width="1920" height="1046"';
+const FILM_FILE = 'videos/fixture.mp4';
+const FILM_CAPTION = '<figcaption>The job, filmed. <a href="#main">Its steps</a> say the same in words.</figcaption>';
+
+/** A film in a figure on the home page, its file written beside it: picture only, unless the case says otherwise. */
+function film(
+  s: FixtureSite,
+  { attributes = FILM_ATTRIBUTES, caption = FILM_CAPTION, file = mp4File(['vide'], 3), inFigure = true }: { attributes?: string; caption?: string; file?: Buffer; inFigure?: boolean } = {},
+): void {
+  s.writeFile(FILM_FILE, file);
+  const video = `<video ${attributes}><source src="/${FILM_FILE}" type="video/mp4"></video>`;
+  s.editPage(HOME, (doc) => append(doc, inFigure ? `<figure>${video}${caption}</figure>` : `<div>${video}</div>`));
 }
 
 const LONG_TITLE = 'Local PDF Studio: Offline PDF Editor for Chrome, No Upload Ever'; // 63 characters
@@ -529,6 +546,56 @@ export const brokenPages: BrokenPage[] = [
       }),
   },
   {
+    rule: 'video',
+    name: 'a film with no poster',
+    apply: (s) => film(s, { attributes: FILM_ATTRIBUTES.replace(' poster="/og/home.png"', '') }),
+  },
+  {
+    rule: 'video',
+    name: 'a film with no fixed width',
+    apply: (s) => film(s, { attributes: FILM_ATTRIBUTES.replace(' width="1920"', '') }),
+  },
+  {
+    rule: 'video',
+    name: "a film without the browser's controls",
+    apply: (s) => film(s, { attributes: FILM_ATTRIBUTES.replace('controls ', '') }),
+  },
+  {
+    rule: 'video',
+    name: 'a film that downloads before Play',
+    apply: (s) => film(s, { attributes: FILM_ATTRIBUTES.replace('preload="none"', 'preload="auto"') }),
+  },
+  {
+    rule: 'video',
+    name: 'a film that plays by itself',
+    apply: (s) => film(s, { attributes: `${FILM_ATTRIBUTES} autoplay muted` }),
+  },
+  {
+    rule: 'video',
+    name: 'a film that loops',
+    apply: (s) => film(s, { attributes: `${FILM_ATTRIBUTES} loop` }),
+  },
+  {
+    rule: 'video',
+    name: 'a film with a sound track',
+    apply: (s) => film(s, { file: mp4File(['vide', 'soun'], 3) }),
+  },
+  {
+    rule: 'video',
+    name: 'a film file that is not an MP4',
+    apply: (s) => film(s, { file: pngHeader(1920, 1046) }),
+  },
+  {
+    rule: 'video',
+    name: 'a film whose caption does not link to its text version',
+    apply: (s) => film(s, { caption: '<figcaption>The job, filmed.</figcaption>' }),
+  },
+  {
+    rule: 'video',
+    name: 'a film outside a figure',
+    apply: (s) => film(s, { inFigure: false }),
+  },
+  {
     rule: 'link-preview',
     name: 'a link-preview picture that is not 1200 x 630',
     apply: (s) => s.writeFile('og/home.png', pngHeader(600, 315)),
@@ -586,6 +653,10 @@ export const passingPages: FixtureCase[] = [
   {
     name: "a menu path of Chrome's own, in keyboard text open to translation",
     apply: (s) => s.editPage(HOME, (doc) => append(doc, '<p>Open <kbd>Chrome settings → AI → On-device AI</kbd> in Chrome.</p>')),
+  },
+  {
+    name: 'a film that plays on a click, with no sound, its caption linking to its steps',
+    apply: (s) => film(s),
   },
   {
     name: 'a described picture with fixed dimensions',

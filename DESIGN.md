@@ -284,8 +284,9 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   section they rest on. The maker's address is given as text there; the
   footer links it. Links to another site that source a claim (Adobe, Chrome,
   IRCC, Umami) stay in the sentence, with the day they were read. No movement
-  except a 150 ms colour change on hover and focus. The demo video plays on
-  click.
+  except a 150 ms colour change on hover and focus. A job page's film plays
+  on click only, with the browser's own controls: no autoplay, no loop, no
+  sound track, and nothing of it downloads before Play.
 
 "Phones" means below 48em (768 px at the default font size). Layout sizes are
 in rem too, so they keep their proportions at Chrome's Large font size.
@@ -318,40 +319,37 @@ in rem too, so they keep their proportions at Chrome's Large font size.
   stops short of every word the picture's description or caption names. A
   capture of a whole panel (a dialog, a message, a bar) never fades: its
   edges hold its buttons.
-- The first figure at a page's top carries the coral bracket and its short
-  label on what changed, as the sheets do (`Screenshot`'s `mark`). The label
+- The first figure at a page's top carries a coral mark with a short label
+  (the suite's `top-mark` rule): on a screenshot, the coral bracket on what
+  changed (`Screenshot`'s `mark`). The label
   sits on a scrap of white sheet paper, so it reads where it falls over the
   document's text. On the home page's drawing the mark is the new rent's
   coral underline, its label ("Edited") read by screen readers and not shown.
-  On the fill page the mark is a coral arrow from the list to each receipt,
-  and on the redact, Edit text and clean-scan pages a coral arrow between
-  the before and after sheets (`BeforeAfter`'s `arrow`), centred on their height,
-  from 48em; on phones the sheets stack and no arrow is drawn. Their
-  labels are read by screen readers only, at every width, so nothing is
-  written on those pictures. On the Edit text page the retyped rent also carries a
-  highlighter's coral wash on both sheets (`highlights`), multiplied into the
-  white paper so the figure stays black, with no border: drawn at a third of
-  its size, a word gap is about 2.5 px and a border would cross the next word.
-  The clean-scan page uses the same wash on its after sheet, on the three
-  places the extension's find bar found a word, at the boxes it drew.
-  On the remove-personal-info page most of what goes is not on the page, so
-  the proposal's page is shown once beside a list drawn in HTML of what the
-  file carried, in the extension's order: each row its item, its value (struck
-  through when left out) and its state, Left out or Kept. The coral arrow
-  between the list's heads, In the file and In the clean copy, is the mark.
-  On the compress page the page does not visibly change, so the saved sheet
-  is shown once beside a size gauge drawn in HTML: a bar for each size, the
-  saved one in ink, the original in a light grey, and the 2 MB limit as a
-  coral dashed line through both, its figure in bold ink under it (coral text
-  at 14 px is too faint on the paper).
+- A job page's top figure is the job's film (`ToolVideo`, the owner,
+  20 December 2026), in place of the before and after sheets: the browser's
+  own player at the figure's width, a hairline and the screenshots' corners
+  around it. Its caption says what the film shows, gives its length and
+  that it has no sound, and links to the steps, the film in words. Its
+  poster is one template for every job (template A): on the desk colour,
+  centred, the job's icon in its tile, "How it works", the job's name in the
+  serif with a short coral line under it, and where the job starts
+  ("Where: Toolbar, then **Redact**"). Words only: no screenshot (the owner,
+  20 December 2026) and no painted Play button (the owner, 21 December 2026),
+  because every browser draws its own bar over the film's foot and Chrome's
+  takes any click in its bottom 70 to 80 px, where a painted button lay on a
+  phone. The bar's own Play button, or a click above the bar, starts the
+  film. The words sit in the poster's top two thirds, above Chrome's bar,
+  whose shadow darkens the film's bottom 104 px at every width: on every
+  film from a 768 px window (600 px wide or more) the Where line ends above
+  that shadow. Below 768 px the bar covers the Where line, by the owner's
+  choice (21 December 2026). `npm run posters` makes them. The coral line is
+  the figure's mark, and the mark's label gives the poster's words to screen
+  readers.
 - Steps carry no picture. `Step`'s `screenshot` option and its phone crop are
   kept, unused: a picture shown there must draw its control's words at 80 % or
   more of their size in the extension on a 390 px phone.
 - The five store screenshots are not reused as they are: their headline is part
   of the picture, and words inside a picture do little for search.
-- Before and after sit side by side from 48em, not behind a slider. On phones
-  they stack, Before above After, each the page's width, so their text can be
-  read (the owner, 16 December 2026).
 - Each picture has a written description (alt text), fixed dimensions so the
   page does not jump, modern formats with a fallback, and loads late when it is
   below the first screen.
@@ -389,7 +387,7 @@ These are rules. A change that breaks one is wrong, however good it looks.
 
 ## Parts used on every page
 
-Header, footer, install button, document sheet, before-and-after pair, "In
+Header, footer, install button, the job's film, "In
 short" list, numbered step, the three checks, limits list, question list, job
 card (home page), small job link card (Related, the 404 page), icon, the drawn
 letter (home page), final install row, and "Send to my computer".
@@ -423,8 +421,7 @@ header's content edge; measured 16 December 2026).
 
 Built so far: the header, the footer, and the job page's parts in
 `src/components/`: the install button (`InstallButton`, with "Send to my
-computer"), the document sheet with its coral bracket (`DocumentSheet`), the
-before-and-after pair (`BeforeAfter`), the cropped screenshot (`Screenshot`),
+computer"), the job's film (`ToolVideo`), the cropped screenshot (`Screenshot`),
 the "In short" list (`InShort`), the numbered step (`Step`), the limits list
 (`LimitsList`), the question list (`Question`), the final install row
 (`InstallBand`) and the breadcrumbs. `src/layouts/JobPageLayout.astro` puts
@@ -437,8 +434,8 @@ three checks (`Check`) are cards that state something, an icon in place of a
 number; given a `link`, a check is a card that links, as on the home page
 and About. A stating card for a fact or a limit (`InfoCard`) is drawn the
 same way, with no number; `CardSource` writes a linked card's foot. `Icon` draws a Lucide icon by name (`src/lib/icons.ts`), and
-`EditedLetter` draws the home page's top. The coral mark (`Mark`) is shared by
-sheets and screenshots.
+`EditedLetter` draws the home page's top. The coral mark (`Mark`) is the
+screenshots'.
 `Control` sets a control name in a page's own text, `Words` does it for text
 from the registry or `site.ts` (`src/lib/words.ts` keeps the list of control
 names), and `ProductName` writes the product's name.

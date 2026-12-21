@@ -15,10 +15,12 @@
  *
  * The headline holds "(IRCC)" before the name is spelled out, so IRCC is not in
  * the suite's acronym list; the lead spells it out as canada.ca writes it.
+ *
+ * The top figure is the film (ToolVideo, from the job page template): the
+ * diploma scan fitted under 2 MB. Its caption gives the sizes the film shows,
+ * in MB; What you get gives the manifest's run on the same scan, in bytes.
  */
-import afterSheet from '../../assets/captures/compress-visa-canada/after-sheet.jpg';
 import Control from '../../components/Control.astro';
-import DocumentSheet from '../../components/DocumentSheet.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import InShort from '../../components/InShort.astro';
 import LimitsList from '../../components/LimitsList.astro';
@@ -41,24 +43,6 @@ const IRCC_REDUCE = 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1
 const IRCC_SEVERAL_FILES = 'https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=1160';
 const IRCC_READ_ON = '2026-12-16';
 const IRCC_CHANGED_ON = '2026-12-14';
-
-/*
- * The top figure is the saved diploma once (the page looks the same before and
- * after) beside a size gauge drawn in HTML: the file's size as opened and as
- * saved, on a scale to 5,000,000 bytes, with the 2 MB line in coral as the
- * mark. Sizes are bytes from the run (MANIFEST.md); a megabyte is
- * 1,000,000 bytes, as the extension counts it.
- */
-const SCALE = 5_000_000;
-const LIMIT = 2_000_000;
-const share = (bytes: number): string => `${((bytes / SCALE) * 100).toFixed(3)}%`;
-const SIZES = [
-  { name: 'as opened', bytes: 4_972_735, saved: false },
-  { name: 'as saved', bytes: 1_496_134, saved: true },
-];
-const TICKS = [0, 1, 2, 3, 4, 5];
-const byteFigure = (bytes: number): string => `${bytes.toLocaleString('en-US')}${NBSP}bytes`;
-const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px), (min-width: 48em) 37vw, calc(100vw - 2rem)';
 ---
 
 <JobPageLayout
@@ -70,60 +54,12 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
     Fit your PDF under 2&nbsp;MB, the lowest upload limit Immigration, Refugees and Citizenship Canada (IRCC) gives, and see an estimate before you save.
   </p>
 
-  <figure slot="figure" class="size-figure" data-part="size-figure">
-    <div class="size-pair">
-      <DocumentSheet
-        eager
-        src={afterSheet}
-        sizes={SHEET_SIZES}
-        alt="The scanned diploma from the Harbor Lane Institute of Design, awarded to Jordan Ellis, as saved under 2 MB: the same page as before, with the name, the gold seal and both signatures."
-      />
-      <div class="gauge" data-part="size-gauge">
-        <ol class="gauge-rows">
-          {
-            SIZES.map((size) => (
-              <li class:list={['gauge-row', { 'gauge-saved': size.saved }]}>
-                <p class="gauge-text">
-                  <span>
-                    <code translate="no">scan.pdf</code>, {size.name}
-                  </span>{' '}
-                  <span class="gauge-bytes">{byteFigure(size.bytes)}</span>
-                </p>
-                <span class="gauge-track" aria-hidden="true">
-                  <span class="gauge-bar" style={`width: ${share(size.bytes)}`} />
-                  <span class="gauge-line" style={`left: ${share(LIMIT)}`} />
-                </span>
-              </li>
-            ))
-          }
-        </ol>
-        <div class="gauge-axis">
-          {
-            TICKS.map((mb) =>
-              mb * 1_000_000 === LIMIT ? (
-                <span class="gauge-tick gauge-limit" data-part="mark" style={`left: ${share(mb * 1_000_000)}`}>
-                  {mb}&nbsp;MB<span class="visually-hidden"> limit</span>
-                </span>
-              ) : (
-                <span
-                  class:list={['gauge-tick', { 'gauge-minor': mb !== 0 && mb !== TICKS.at(-1) }]}
-                  aria-hidden="true"
-                  style={`left: ${share(mb * 1_000_000)}`}
-                >
-                  {mb === 0 ? '0' : `${mb}${NBSP}MB`}
-                </span>
-              ),
-            )
-          }
-        </div>
-      </div>
-    </div>
-    <figcaption class="caption">
-      The scanned diploma and its file’s size before and after Save, with <Control>Fit under</Control> set to 2&nbsp;MB:
-      from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes, under the coral 2&nbsp;MB line. The page looks the same, so it
-      is shown once.
-    </figcaption>
-  </figure>
+  <Fragment slot="figure">
+    The diploma scan, 5&nbsp;MB, through the Save menu: <Control>Compress images</Control> and <Control
+      >Fit under</Control
+    > 2&nbsp;MB, an estimate of about 1.4&nbsp;MB, then <Control>Save PDF</Control>. The message after it gives
+    5&nbsp;MB to 1.4&nbsp;MB.
+  </Fragment>
 
   <InShort
     slot="in-short"
@@ -146,7 +82,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       <p>The sizes are 300&nbsp;KB, 2&nbsp;MB and 10&nbsp;MB. 2&nbsp;MB is the one for IRCC: it matches the lowest limit in IRCC’s help on file sizes (see Questions).</p>
     </Step>
     <Step number={4} heading="Read the estimate, then click Save PDF.">
-      <p>Before you save, the menu estimates the new size: for the diploma above, “<Message>About 1.4&nbsp;MB, under 2&nbsp;MB (now 5&nbsp;MB)</Message>”. After Save, a message gives the size before and after.</p>
+      <p>Before you save, the menu estimates the new size: for the diploma in the film, “<Message>About 1.4&nbsp;MB, under 2&nbsp;MB (now 5&nbsp;MB)</Message>”. After Save, a message gives the size before and after.</p>
     </Step>
     <Step number={5} heading="Or start from the upload page: right-click the page itself.">
       <p>Choose <Control>Fit a PDF for an upload on this page</Control>: a <ProductName /> tab opens beside it and lists the upload fields that take a PDF, each with the size it states. Click <Control>Choose a PDF</Control> and, once it fits, <Control>Put it in the upload field</Control>; this route was not tried on IRCC’s portal.</p>
@@ -155,7 +91,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
 
   <Fragment slot="what-you-get">
     <InfoCard icon="shrink" heading="The scan came out smaller.">
-      <p>The diploma in the pictures above is a one-page scan. With <Control>Fit under</Control> set to 2&nbsp;MB, the Save menu gave the estimate quoted in step 4, and <strong class="key">Save took the file from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes</strong>.</p>
+      <p>The diploma is a one-page scan. With <Control>Fit under</Control> set to 2&nbsp;MB, the Save menu gave the estimate quoted in step 4, and <strong class="key">Save took the file from 4,972,735&nbsp;bytes to 1,496,134&nbsp;bytes</strong>.</p>
     </InfoCard>
     <InfoCard icon="ruler" heading="It is under every figure given.">
       <p>The 2&nbsp;MB choice counts 2,000,000&nbsp;bytes, and the saved file is under that. So <strong class="key">it is under every figure IRCC’s help gives</strong>, from 2&nbsp;MB to 5&nbsp;MB, however its online accounts count a megabyte.</p>
@@ -197,7 +133,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
 
   <Fragment slot="why-not">
     <p>For a PDF, IRCC’s <a href={IRCC_REDUCE}>answer on reducing file size</a> (read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>) suggests it, if you have photo-editing software: <span data-verbatim>“Saving your images at a lower resolution, such as 96&nbsp;DPI (dots per inch) or 150&nbsp;DPI, can greatly reduce image file size.”</span></p>
-    <p>That means finding the images the PDF was made from, editing each one, and making the PDF again. <Control>Fit under</Control> lowers the photos’ quality or size inside the PDF you already have, and shows the new size before you save, as it did for the diploma above.</p>
+    <p>That means finding the images the PDF was made from, editing each one, and making the PDF again. <Control>Fit under</Control> lowers the photos’ quality or size inside the PDF you already have, and shows the new size before you save, as it did for the diploma in the film.</p>
   </Fragment>
 
   <Fragment slot="questions">
@@ -205,7 +141,7 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
       <p>IRCC’s help pages give no single figure. Its <a href={IRCC_LIMITS}>answer on file size limits</a> lists 4&nbsp;MB or 5&nbsp;MB per file, by the online account you use: 4&nbsp;MB for the IRCC secure account, 5&nbsp;MB for the IRCC Portal. Its <a href={IRCC_REDUCE}>answer on reducing file size</a> adds: <span data-verbatim>“Depending on what you’re applying for, the limit can be as low as 2&nbsp;MB.”</span> Both were read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>, and both were last changed on <time datetime={IRCC_CHANGED_ON}>{formatDay(IRCC_CHANGED_ON)}</time>.</p>
     </Question>
     <Question question="Will my scan still be readable?">
-      <p>For the diploma above, the 2&nbsp;MB choice kept all 3168&nbsp;by&nbsp;2448&nbsp;pixels and stored the photo more tightly. A larger scan, or a smaller size, may be stored at lower quality or scaled down, to a fifth of its full size at the smallest step. So open the saved file and zoom in on its smallest print before you upload it.</p>
+      <p>For the diploma, the 2&nbsp;MB choice kept all 3168&nbsp;by&nbsp;2448&nbsp;pixels and stored the photo more tightly. A larger scan, or a smaller size, may be stored at lower quality or scaled down, to a fifth of its full size at the smallest step. So open the saved file and zoom in on its smallest print before you upload it.</p>
     </Question>
     <Question question="Can I put several documents into one PDF?">
       <p>Yes, and IRCC asks for it where a field takes one file. Its <a href={IRCC_SEVERAL_FILES}>answer on adding several files</a> (read on <time datetime={IRCC_READ_ON}>{formatDay(IRCC_READ_ON)}</time>) says <span data-verbatim>“You can only upload 1 file per field.”</span> <ProductName /> can merge PDFs into one, and reorder, rotate or delete their pages. Then fit the merged file under 2&nbsp;MB as in steps 2 to 4, and the estimate shows whether it fits.</p>
@@ -218,136 +154,3 @@ const SHEET_SIZES = '(min-width: 75em) 296px, (min-width: 60em) calc(25vw - 64px
     </Question>
   </Fragment>
 </JobPageLayout>
-
-<style>
-  .size-figure {
-    display: grid;
-    gap: 1rem;
-  }
-
-  /* The diploma and the gauge: stacked on phones, side by side from 48em, the gauge centred on the sheet's height. */
-  .size-pair {
-    display: grid;
-    gap: 2rem;
-    align-items: center;
-  }
-
-  .gauge {
-    display: grid;
-    gap: 0.75rem;
-    container-type: inline-size;
-  }
-
-  .gauge-rows {
-    display: grid;
-    gap: 1.25rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .gauge-row {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  /* The name on the left, wrapping if it must; the bytes on the right of its first line. */
-  .gauge-text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: 1rem;
-    font-size: var(--text-narrow);
-  }
-
-  .gauge-bytes {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .gauge-saved .gauge-bytes {
-    font-weight: var(--weight-bold);
-  }
-
-  .gauge-track {
-    position: relative;
-    display: block;
-    height: 1.5rem;
-    border-bottom: var(--hairline);
-  }
-
-  .gauge-bar {
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--ink-soft) 30%, transparent);
-  }
-
-  .gauge-saved .gauge-bar {
-    background: var(--ink);
-  }
-
-  /* The 2 MB line through each bar, past its top and bottom. */
-  .gauge-line {
-    position: absolute;
-    inset-block: -0.375rem;
-    width: 0;
-    border-left: 2px dashed var(--coral);
-    translate: -1px 0;
-  }
-
-  .gauge-axis {
-    position: relative;
-    height: 1.5em;
-    margin-top: 0.25rem;
-    color: var(--ink-soft);
-    font-size: var(--text-caption);
-  }
-
-  .gauge-tick {
-    position: absolute;
-    top: 0;
-    translate: -50% 0;
-    white-space: nowrap;
-  }
-
-  .gauge-tick:first-child {
-    translate: 0 0;
-  }
-
-  .gauge-tick:last-child {
-    translate: -100% 0;
-  }
-
-  /* The mark: the 2 MB figure in ink (coral text at 14 px is too faint on the paper), joined to the dashed line by a coral tick. */
-  .gauge-limit {
-    color: var(--ink);
-    font-weight: var(--weight-bold);
-  }
-
-  .gauge-limit::before {
-    content: '';
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    height: 0.5rem;
-    border-left: 2px solid var(--coral);
-    translate: -1px 0;
-  }
-
-  /*
-   * A narrow gauge labels 0, 2 MB and 5 MB only: at 280 px (320 px wide, a
-   * 20 px root) the six labels overlapped by 4.7 px.
-   */
-  @container (max-width: 22rem) {
-    .gauge-minor {
-      display: none;
-    }
-  }
-
-  @media (min-width: 48em) {
-    .size-pair {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    }
-  }
-</style>

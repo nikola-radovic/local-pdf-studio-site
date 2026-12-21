@@ -1,0 +1,83 @@
+---
+/**
+ * A job's film, in the top's figure in place of the before-and-after sheets
+ * (the owner, 20 December 2026). It plays on a click only, with the browser's
+ * own controls: no autoplay, no loop, and `preload="none"`, so nothing of the
+ * film downloads before Play; the poster is the one picture that loads. The
+ * films have no sound track. With scripts off it plays the same: the browser
+ * draws the controls.
+ *
+ * The poster (template A, `npm run posters`) is words only, centred, with no
+ * screenshot and no painted Play button (the owner, 20 and 21 December 2026):
+ * the browser's own bar starts the film. The coral line under the job's name
+ * is the figure's mark; the mark's label gives the poster's words to screen
+ * readers, so nothing more is written on the picture.
+ * The default slot is the caption's first sentence, what the film shows; the
+ * caption then gives its length and points to the steps, its text version.
+ */
+import type { FilmEntry } from '../config/pages.ts';
+import Words from './Words.astro';
+
+interface ToolVideoProps {
+  film: FilmEntry;
+  /** The page's label, the poster's headline ("Redact a PDF"). */
+  label: string;
+  /** The poster's built address (`filmPoster`). */
+  poster: string;
+}
+
+const { film, label, poster } = Astro.props as ToolVideoProps;
+const seconds = Math.round(film.seconds);
+---
+
+<figure class="tool-video" data-part="tool-video">
+  <div class="film">
+    <video controls preload="none" playsinline poster={poster} width={film.width} height={film.height}>
+      <source src={film.file} type="video/mp4" />
+    </video>
+    <span class="visually-hidden" data-part="mark">{label}, how it works. Where: <Words text={film.where} />.</span>
+  </div>
+  <figcaption class="caption">
+    <slot /> The film runs {seconds}&nbsp;seconds, with no sound; <a href="#steps-heading">the steps below</a> give
+    it in words.
+  </figcaption>
+</figure>
+
+<script>
+  /*
+   * A click on the picture of a film that has not played yet starts it.
+   * Chrome starts such a film only from its own Play button (headless Chrome
+   * 152 and Google Chrome 159, 20 December 2026); a click on the picture did
+   * nothing. The player's bar keeps every click in the film's bottom 70 to
+   * 80 px to itself at every width (measured at 320, 390 and 1280 px; at
+   * 70 px above the foot no pointer or click event reached the page), so this
+   * sees only clicks above the bar.
+   * After the browser has handled the click, a film still paused with nothing
+   * played is played; once it has played, every click is the browser's
+   * (pause, play). With scripts off, the bar's Play button plays it.
+   */
+  for (const video of document.querySelectorAll<HTMLVideoElement>('[data-part="tool-video"] video')) {
+    video.addEventListener('click', () => {
+      setTimeout(() => {
+        if (video.paused && video.played.length === 0) video.play().catch(() => undefined);
+      }, 0);
+    });
+  }
+</script>
+
+<style>
+  .tool-video {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* The poster's own desk colour fills the frame, as in mock-up 04: a hairline and the screenshots' corners. */
+  .film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--hairline);
+    border-radius: var(--radius-ui);
+    background: var(--desk);
+  }
+</style>

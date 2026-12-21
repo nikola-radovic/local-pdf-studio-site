@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseHtml } from './html.ts';
+import { readMp4 } from './mp4.ts';
 
 export const RULES = {
   'one-h1': 'exactly one H1',
@@ -35,6 +36,8 @@ export const RULES = {
   figures: 'a range carries its unit on both figures, a figure keeps its unit on its line, and a count of zero is not written as 0',
   'lead-length': "a job page's lead stays within its word limit",
   'top-mark': "the first figure at a page's top carries its coral mark and label",
+  video:
+    "a film has a poster, a fixed width and height and the browser's controls, downloads nothing before Play, never plays by itself or loops, is one MP4 file with no sound track, and its caption links to its text version on the page",
   'link-preview': 'link-preview tags match the page, and the picture is a 1200 x 630 PNG',
   'font-budget': 'the two font files total at most 110 KB',
   'font-coverage': 'the text uses only characters the fonts carry',
@@ -814,6 +817,40 @@ export function checkSite(distDir: string, rules: SiteRules): Violation[] {
       const mark = topFigure.querySelector('[data-part="mark"]');
       if (!mark) report('top-mark', file, 'the top figure has no coral mark on what changed');
       else if ((mark.textContent ?? '').trim() === '') report('top-mark', file, "the top figure's mark has no label");
+    }
+
+    // video: plays on a click only, with no sound, and points to its text version
+    for (const video of Array.from(doc.querySelectorAll('video'))) {
+      const sources = [video.getAttribute('src'), ...Array.from(video.querySelectorAll('source')).map((source) => source.getAttribute('src'))]
+        .filter((src): src is string => src !== null && src.trim() !== '');
+      const name = sources[0] ?? '(no source)';
+      if ((video.getAttribute('poster') ?? '').trim() === '') report('video', file, `${name} has no poster`);
+      for (const dimension of ['width', 'height']) {
+        if (!/^[1-9]\d*$/.test(video.getAttribute(dimension) ?? '')) report('video', file, `${name} has no fixed ${dimension}`);
+      }
+      if (!video.hasAttribute('controls')) report('video', file, `${name} has no controls: only a script could play it`);
+      if (video.getAttribute('preload') !== 'none') report('video', file, `${name} may download before Play: preload is not "none"`);
+      if (video.hasAttribute('autoplay')) report('video', file, `${name} plays by itself`);
+      if (video.hasAttribute('loop')) report('video', file, `${name} loops`);
+      if (sources.length !== 1) report('video', file, `${name}: ${sources.length} sources, wants one MP4 file`);
+      for (const src of sources) {
+        const resolved = resolveUrl(src, page.path);
+        if (resolved.kind !== 'internal') continue; // another host is external-request's
+        const target = targetOf(resolved.url);
+        if (!('file' in target)) continue; // a file not built is internal-link's
+        const info = readMp4(readFileSync(join(root, target.file)));
+        if (!info) report('video', file, `${src} is not an MP4 file with a readable movie box`);
+        else {
+          if (info.handlers.includes('soun')) report('video', file, `${src} has a sound track`);
+          if (!info.handlers.includes('vide')) report('video', file, `${src} has no picture track`);
+        }
+      }
+      const figure = video.closest('figure');
+      const caption = figure ? Array.from(figure.children).find((element) => element.tagName === 'FIGCAPTION') : undefined;
+      if (!caption) report('video', file, `${name} is not in a figure with a caption`);
+      else if (!caption.querySelector('a[href^="#"]')) {
+        report('video', file, `${name}: its caption does not link to its text version on the page`);
+      }
     }
 
     // link-preview

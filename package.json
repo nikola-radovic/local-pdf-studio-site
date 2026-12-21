@@ -15,7 +15,8 @@
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "previews": "node scripts/make-previews.ts"
+    "previews": "node scripts/make-previews.ts",
+    "posters": "node scripts/make-posters.ts"
   },
   "dependencies": {
     "astro": "^7.4.14"

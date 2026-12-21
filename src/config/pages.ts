@@ -61,6 +61,40 @@ export interface PageEntry {
    * links show the icon too.
    */
   jobRow?: JobRow;
+  /**
+   * A job page's film, its top figure: the job done in the extension, from
+   * where the tool is to the result. The page's template requires it.
+   */
+  film?: FilmEntry;
+}
+
+/**
+ * A film of a job, as the owner recorded it and the films were cut (20 December
+ * 2026), and its poster (template A), which `npm run posters` makes.
+ */
+export interface FilmEntry {
+  /** The film's address on this site: `/videos/<page id>.mp4`, a file in `public/videos/`. */
+  file: string;
+  /** The film's length in seconds, as its file reads (its movie header), to a hundredth. */
+  seconds: number;
+  /** The film's size in pixels, as its file reads. */
+  width: number;
+  height: number;
+  /** The day the film went on the page (YYYY-MM-DD): its video entry's `uploadDate`. */
+  published: string;
+  /** One sentence on what the film shows, for its video entry. */
+  description: string;
+  /**
+   * Repository path of the poster, `src/assets/films/<page id>-poster.png`
+   * (`npm run posters`): words only, no screenshot (the owner, 20 December 2026).
+   */
+  poster: string;
+  /**
+   * The poster's "Where" line: where the job starts, control names marked as
+   * in `Words`. Screen readers read it with the page's label, as the label of
+   * the figure's mark, the coral line under the job's name on the poster.
+   */
+  where: string;
 }
 
 export interface JobRow {
@@ -112,6 +146,17 @@ export const pages: readonly PageEntry[] = [
         'A key receipt filled from row 2 of a tenant list: Priya Nair, apartment 2A, 2 keys, 1 December 2026, and the parking fob box ticked.',
       icon: 'file-spreadsheet',
     },
+    film: {
+      file: '/videos/fill-from-excel.mp4',
+      seconds: 19.17,
+      width: 1920,
+      height: 1046,
+      published: '2026-12-20',
+      description:
+        'A tenant list saved as a CSV file fills a key receipt form in Local PDF Studio: each of the form’s five fields is matched to a column, and Save to folder saves one filled PDF for each of the list’s three rows.',
+      poster: 'src/assets/films/fill-from-excel-poster.png',
+      where: 'Home screen, then **Fill from a spreadsheet**',
+    },
   },
   {
     id: 'redact',
@@ -133,6 +178,17 @@ export const pages: readonly PageEntry[] = [
         'A tenant reference after Save, with three black boxes where its two email addresses and its phone number were.',
       icon: 'eye-off',
     },
+    film: {
+      file: '/videos/redact.mp4',
+      seconds: 30.13,
+      width: 1920,
+      height: 1046,
+      published: '2026-12-20',
+      description:
+        'A tenant reference in Local PDF Studio: a search finds its email address, Find personal data finds three items, Mark 3 for redaction boxes them, and in the saved copy the same search finds no match.',
+      poster: 'src/assets/films/redact-poster.png',
+      where: 'Toolbar, then **Redact**',
+    },
   },
   {
     id: 'edit-text',
@@ -146,14 +202,25 @@ export const pages: readonly PageEntry[] = [
     campaign: 'edit-text',
     related: ['fill-from-excel', 'redact'],
     status: 'live',
-    previewSheet: 'src/assets/captures/edit-text/lease-after-sheet.png',
+    previewSheet: 'src/assets/captures/edit-text/lease-1535-after-sheet.png',
     published: '2026-12-09',
     jobRow: {
       result:
         'Click a paragraph and retype it: the new words keep the document’s own font when the file holds their letters.',
       sheetAlt:
-        'A full page of a lease renewal letter from Harbor Lane Property Co. after the edit: its rent, in the middle of the page, now reads $1,450, in the letter’s own Georgia.',
+        'A full page of a lease renewal letter from Harbor Lane Property Co. after the edit: its rent, in the middle of the page, now reads $1,535, in the letter’s own Georgia.',
       icon: 'text-cursor-input',
+    },
+    film: {
+      file: '/videos/edit-text.mp4',
+      seconds: 21.17,
+      width: 1920,
+      height: 1046,
+      published: '2026-12-20',
+      description:
+        'A lease renewal letter in Local PDF Studio: Edit text outlines each block of text, the rent is retyped from $1,495 to $1,535, the bar names the font and reads Verified, and the letter is saved.',
+      poster: 'src/assets/films/edit-text-poster.png',
+      where: 'Toolbar, then **Edit text**',
     },
   },
   {
@@ -177,6 +244,17 @@ export const pages: readonly PageEntry[] = [
         'A scanned diploma from the Harbor Lane Institute of Design, awarded to Jordan Ellis, after Save with Fit under set to 2 MB.',
       icon: 'shrink',
     },
+    film: {
+      file: '/videos/compress-visa-canada.mp4',
+      seconds: 19.17,
+      width: 1920,
+      height: 1046,
+      published: '2026-12-20',
+      description:
+        'A diploma scan of about 5 MB in Local PDF Studio: in the Save menu, Compress images and Fit under 2 MB estimate about 1.4 MB, and Save brings the file under 2 MB.',
+      poster: 'src/assets/films/compress-visa-canada-poster.png',
+      where: 'Save menu, then **Fit under**',
+    },
   },
   {
     id: 'clean-scan',
@@ -199,6 +277,17 @@ export const pages: readonly PageEntry[] = [
         'A notice from Harbor Lane Property Co. about a boiler service, after Straighten and Whiten paper: level, on white paper.',
       icon: 'scan-text',
     },
+    film: {
+      file: '/videos/clean-scan.mp4',
+      seconds: 21.73,
+      width: 1920,
+      height: 1046,
+      published: '2026-12-20',
+      description:
+        'A crooked, grey scan of a notice in Local PDF Studio: Recognize text, with Straighten and Whiten paper ticked, turns the page level and white and finds its words, and a search then finds boiler on it.',
+      poster: 'src/assets/films/clean-scan-poster.png',
+      where: 'Document tools, then **Recognize text**',
+    },
   },
   {
     id: 'remove-personal-info',
@@ -212,14 +301,25 @@ export const pages: readonly PageEntry[] = [
     campaign: 'remove-personal-info',
     related: ['redact', 'compress-visa-canada'],
     status: 'live',
-    previewSheet: 'src/assets/captures/remove-personal-info/full-after-sheet.png',
+    previewSheet: 'src/assets/captures/remove-personal-info/courtyard-after-sheet.png',
     published: '2026-12-10',
     jobRow: {
       result:
         'See what a PDF carries besides its page, such as the author’s name or text under a black box, and save a clean copy without it.',
       sheetAlt:
-        'The clean copy of a garden proposal from Lindqvist Design Studio: the black box still drawn, the note beside it gone.',
+        'The clean copy of a courtyard planting proposal from Lindqvist Design Studio: its page as it was, the note beside the total gone.',
       icon: 'scan-search',
+    },
+    film: {
+      file: '/videos/remove-personal-info.mp4',
+      seconds: 38.17,
+      width: 1920,
+      height: 1046,
+      published: '2026-12-20',
+      description:
+        'A courtyard planting proposal in Local PDF Studio: its properties name the author, Check before sharing lists nine items, the note is ticked as well, Save clean copy leaves seven out, and the clean copy’s properties are empty.',
+      poster: 'src/assets/films/remove-personal-info-poster.png',
+      where: 'Document tools, then **Check before sharing**',
     },
   },
   {
