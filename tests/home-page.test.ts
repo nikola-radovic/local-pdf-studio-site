@@ -20,11 +20,30 @@ const built = existsSync(FILE) ? parseHtml(readFileSync(FILE, 'utf8')) : null;
 /** Section 6's blocks, in order, without "See it work" (the demo video waits for clearance). */
 const BLOCKS = ['top', 'jobs', 'why-it-stays', 'what-else', 'what-it-does-not-do', 'who-makes-it', 'end'];
 const NETWORK_PANEL = join(ROOT, 'src/assets/captures/home/network-panel.png');
-/** The top picture's description before it was drawn in HTML, kept as the drawing's text alternative. */
-const TOP_DESCRIPTION =
-  'Local PDF Studio’s Edit text bar, reading Original font: Georgia and Verified, above a lease renewal letter from Harbor Lane Property Co. to Jordan Ellis. Its rent paragraph reads $1,450, and every paragraph has a dashed outline.';
-const TOP_CAPTION =
-  'A lease renewal letter in Local PDF Studio, right after an edit: the rent now reads $1,450, set in the letter’s own font. The bar above it reads Original font: Georgia and Verified, which means nothing on the page changed outside the edited text.';
+/**
+ * The top's picture: the extension's whole window, part way through Edit text on the
+ * lease letter (src/assets/captures/MANIFEST.md, home), captured at 1280 x 800 CSS px
+ * and scale 2. The owner chose it on 19 December 2026 (DECISIONS.md): the real window
+ * with the five places where the site's jobs start ringed and named.
+ */
+const WINDOW = join(ROOT, 'src/assets/captures/home/window-edit-text.png');
+const VIEW = { width: 1280, height: 800, scale: 2 };
+/**
+ * The five places, in order, with the box of the control each ring circles, as the
+ * extension laid it out in the capture (CSS px: left, top, width, height), and the
+ * control names the label bolds.
+ */
+const PLACES = [
+  { label: 'Home screen: Fill from a spreadsheet', controls: ['Fill from a spreadsheet'], box: [12, 11.5, 32, 32] },
+  { label: 'Redact', controls: ['Redact'], box: [554.6, 11.5, 32, 32] },
+  { label: 'Edit text', controls: ['Edit text'], box: [758.6, 11.5, 32, 32] },
+  {
+    label: 'Document tools: Recognize text, Check before sharing',
+    controls: ['Document tools', 'Recognize text', 'Check before sharing'],
+    box: [1160, 11.5, 32, 32],
+  },
+  { label: 'Save menu: Fit under', controls: ['Fit under'], box: [1216, 728, 40, 48] },
+] as const;
 
 function page(): Document {
   expect(built, 'the home page must be built at / (dist/index.html)').not.toBeNull();
@@ -161,55 +180,87 @@ describe('the built home page', () => {
     expect(store?.getAttribute('data-umami-event-position')).toBe('top');
   });
 
-  it('draws the edited rent letter under its font bar at the top, with the picture description it had', () => {
+  it('shows the real extension window at the top, part way through Edit text, as one picture', () => {
     const figure = block(page(), 'top').querySelector('figure');
-    expect(figure?.querySelector('img'), 'the top figure is drawn in HTML, not a picture file').toBeNull();
-    const drawing = figure?.querySelector('[role="img"]');
-    expect(drawing?.getAttribute('aria-label'), 'its text alternative is the description the picture had').toBe(
-      TOP_DESCRIPTION,
+    expect(figure, 'the top holds the window figure').not.toBeNull();
+    expect(figure?.querySelector('[role="img"], [class^="drawn-"]'), 'the drawn letter is gone: the picture is the real window').toBeNull();
+    expect(readFileSync(join(ROOT, 'src/pages/index.astro'), 'utf8'), 'the home page no longer uses the drawing').not.toMatch(
+      /EditedLetter/,
     );
-    expect(drawing?.hasAttribute('data-verbatim'), "a drawing of the extension's screen is copied text").toBe(true);
-    expect(drawing?.getAttribute('translate'), 'and is kept from page translation').toBe('no');
-    const bar = text(drawing?.querySelector('.drawn-bar'));
-    for (const label of ['Edit text', 'Original font: Georgia', 'Verified']) {
-      expect(bar, `the bar reads ${label}`).toContain(label);
+    const images = Array.from(figure?.querySelectorAll('img') ?? []);
+    expect(images, 'one picture: the window').toHaveLength(1);
+    const img = images[0];
+    expect(img?.getAttribute('src') ?? '', 'the picture is the window capture').toMatch(/window-edit-text/);
+    const width = Number(img?.getAttribute('width'));
+    const height = Number(img?.getAttribute('height'));
+    expect(width > 0 && height > 0, 'a fixed width and height').toBe(true);
+    expect(Math.abs(height / width - VIEW.height / VIEW.width), 'drawn in the window’s own shape, 1280:800').toBeLessThan(0.002);
+    expect(img?.getAttribute('loading'), 'the first screen’s picture loads at once').toBe('eager');
+    expect(img?.getAttribute('fetchpriority'), 'and first').toBe('high');
+    const alt = img?.getAttribute('alt') ?? '';
+    for (const words of ['Local PDF Studio', 'Harbor Lane Property Co.', '$1,535', 'Edit text', 'Original font: Georgia', 'Verified']) {
+      expect(alt, `the description names ${words}`).toContain(words);
     }
-    expect(
-      drawing?.querySelector('del, s, strike'),
-      'no struck-through text: the extension replaces the words and shows only the new rent',
-    ).toBeNull();
-    expect(text(drawing), 'the old rent is not drawn').not.toContain('$1,495');
-    expect(
-      readFileSync(join(ROOT, 'src/components/EditedLetter.astro'), 'utf8'),
-      'no line drawn through text in the drawing',
-    ).not.toMatch(/line-through/);
-    const mark = drawing?.querySelector('ins[data-part="mark"]');
-    expect(text(mark), 'the new rent is the mark, with "Edited" as its hidden label').toBe('$1,450 Edited');
-    expect(text(mark?.querySelector('.visually-hidden'))).toBe('Edited');
-    const boxes = Array.from(drawing?.querySelectorAll('.drawn-box') ?? []);
-    expect(
-      boxes.length === (drawing?.querySelectorAll('.drawn-sheet p').length ?? -1) && boxes.length > 0,
-      'every paragraph has its dashed outline, as the description says',
-    ).toBe(true);
-    expect(text(figure?.querySelector('figcaption')), 'the caption, word for word').toBe(TOP_CAPTION);
+    expect(alt, 'the old rent is not the picture’s').not.toMatch(/\$1,4[59][05]/);
   });
 
-  it('keeps each date in the drawn letter whole, its parts joined by no-break spaces (home-drawn-letter-dates-break-across-lines)', () => {
-    const drawing = block(page(), 'top').querySelector('[role="img"]');
-    const words = drawing?.textContent ?? '';
-    const month = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
-    const any = new RegExp(`\\d{1,2}\\s+${month}\\s+\\d{4}`, 'g');
-    const whole = new RegExp(`^\\d{1,2}\\u00a0${month}\\u00a0\\d{4}$`);
-    const dates = words.match(any) ?? [];
-    expect(dates.map((date) => date.replace(/\s+/g, ' ')), 'the four dates of the letter').toEqual([
-      '12 November 2026',
-      '31 January 2027',
-      '1 February 2027',
-      '15 December 2026',
-    ]);
-    for (const date of dates) {
-      expect(whole.test(date), `"${date.replace(/\s+/g, ' ')}" is joined by no-break spaces`).toBe(true);
+  it('keeps the window capture in the repository at 2560 x 1600, with each place’s control where its ring is', () => {
+    expect(existsSync(WINDOW), 'src/assets/captures/home/window-edit-text.png').toBe(true);
+    const png = readPng(WINDOW);
+    expect({ width: png.width, height: png.height }).toEqual({ width: VIEW.width * VIEW.scale, height: VIEW.height * VIEW.scale });
+    const inBox = (box: readonly number[], test: (rgb: number[]) => boolean): number => {
+      const [left, top, boxWidth, boxHeight] = box.map((value) => Math.round(value * VIEW.scale));
+      let count = 0;
+      for (let y = top; y < top + boxHeight; y += 1) for (let x = left; x < left + boxWidth; x += 1) if (test(png.pixel(x, y))) count += 1;
+      return count;
+    };
+    const ink = (rgb: number[]): boolean => Math.max(...rgb.map((value) => 255 - value)) > 60;
+    const coral = ([r, g, b]: number[]): boolean => r > 200 && g < 120 && b < 140;
+    for (const place of PLACES.slice(0, 4)) {
+      // Measured 21 December 2026: 150 to 410 such pixels in each toolbar box, none in the bar's gap beside Close File.
+      expect(inBox(place.box, ink), `${place.label}: its toolbar button's drawing is inside the ringed box`).toBeGreaterThanOrEqual(100);
     }
+    const save = PLACES[4];
+    const area = (save.box[2] * VIEW.scale) * (save.box[3] * VIEW.scale);
+    expect(inBox(save.box, coral) / area, 'Save menu: the ringed box is the coral arrow beside Save PDF').toBeGreaterThan(0.5);
+  });
+
+  it('rings the five places on the picture, numbered, in one coral mark hidden from screen readers', () => {
+    const figure = block(page(), 'top').querySelector('figure');
+    const marks = Array.from(figure?.querySelectorAll('[data-part="mark"]') ?? []);
+    expect(marks, 'one mark: the rings').toHaveLength(1);
+    expect(marks[0]?.getAttribute('aria-hidden'), 'the list says the places; the rings are a drawing').toBe('true');
+    const rings = Array.from(marks[0]?.querySelectorAll('.ring') ?? []);
+    expect(rings.map((ring) => text(ring)), 'five rings, numbered as the list').toEqual(['1', '2', '3', '4', '5']);
+    rings.forEach((ring, index) => {
+      const style = ring.getAttribute('style') ?? '';
+      const read = (name: string): number => Number(new RegExp(`--${name}:\\s*([0-9.]+)`).exec(style)?.[1] ?? NaN);
+      const [left, top, boxWidth, boxHeight] = PLACES[index].box;
+      expect(Math.abs(read('x') - (left + boxWidth / 2) / VIEW.width), `ring ${index + 1} is centred across its control`).toBeLessThan(0.002);
+      expect(Math.abs(read('y') - (top + boxHeight / 2) / VIEW.height), `ring ${index + 1} is centred down its control`).toBeLessThan(0.002);
+    });
+  });
+
+  it('names the five places once, in order, each control name in bold and kept from translation', () => {
+    const figure = block(page(), 'top').querySelector('figure');
+    const lists = Array.from(figure?.querySelectorAll('ol') ?? []);
+    expect(lists, 'one list of the places').toHaveLength(1);
+    const items = Array.from(lists[0]?.querySelectorAll(':scope > li') ?? []);
+    expect(items.map((item) => text(item)), 'the five places, as the extension names them').toEqual(PLACES.map((place) => place.label));
+    items.forEach((item, index) => {
+      const bold = Array.from(item.querySelectorAll('strong[translate="no"]')).map((strong) => text(strong));
+      expect(bold, `${PLACES[index].label}: its control names`).toEqual([...PLACES[index].controls]);
+    });
+    expect(text(page().querySelector('main')).split('Document tools: Recognize text, Check before sharing').length, 'named once in the page').toBe(2);
+  });
+
+  it('captions the window: part way through an edit, what the bar says, and where the jobs start', () => {
+    const caption = text(block(page(), 'top').querySelector('figure figcaption'));
+    expect(caption).toMatch(/part way through an edit/);
+    expect(caption, 'the rent the picture shows').toContain('$1,535');
+    expect(caption).toContain('Original font: Georgia');
+    expect(caption).toContain('Verified');
+    expect(caption, 'every live job page starts at one of them').toContain('Each job on this site starts at one of the five places ringed.');
   });
 
   it('lists the live job pages as rows, in registry order, under the address the header jumps to', () => {

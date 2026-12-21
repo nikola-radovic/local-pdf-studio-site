@@ -238,6 +238,57 @@ byte-for-byte copies of edit-text's.
 no hand-taken picture to add. The request-log reading above is the figure
 this run has.
 
+### The extension's window (the page's top since 21 December 2026)
+
+A run of its own, on 2026-12-21: Local PDF Studio **1.7.0**, the build the
+extension's `main` made on 17 December after its last source commit
+(`199fdbc`; the one commit after it, `69dc007`, changes the policy text
+only), loaded unpacked in agent-browser 0.34.0's own browser
+(HeadlessChrome 152), light colour scheme, a fresh profile, viewport
+1280 x 800 CSS px at device scale factor 2.
+
+Seed: `promo/seed/rent-letter.pdf` (extension repo), 57,230 bytes, as for
+edit-text.
+
+Steps: home screen, **Skip tour**; open `rent-letter.pdf` with the home
+screen's file input (it opened at 81 %); **Edit text**; click the paragraph
+starting "The monthly rent"; in the editor select `1,495` and type `1,535`;
+**Done**; wait for the toast to go; capture the whole window.
+
+| Picture | Size (px) | What it shows |
+|---|---|---|
+| `window-edit-text.png` | 2560 x 1600 | The whole window: the toolbar with **Edit text** as the tool, its options bar reading "Original font: Georgia" and "Verified", the page list, and the letter with `$1,535` in the rent paragraph, every paragraph outlined. Not saved yet |
+
+The five places the home page rings, with each control's box as the
+extension laid it out (CSS px: left, top, width, height) and its name:
+
+| Place | Box | The control |
+|---|---|---|
+| 1 | 12, 11.5, 32 x 32 | "Close File": back to the home screen, whose **Start a job** holds **Fill from a spreadsheet** |
+| 2 | 554.6, 11.5, 32 x 32 | "Redact" |
+| 3 | 758.6, 11.5, 32 x 32 | "Edit text", the tool in use |
+| 4 | 1160, 11.5, 32 x 32 | "Document tools": its menu lists "Recognize text (OCR)…" and "Check before sharing…" among ten items |
+| 5 | 1216, 728, 40 x 48 | "Open export options", the arrow beside **Save PDF**: "Compress images", whose size choice the compress page calls **Fit under** |
+
+Figures read:
+
+- The options bar after **Done**: "Edit text", "Auto" and the four
+  alignments, "Original font: Georgia", "Verified", "Undo", "Restore
+  original", "Find and replace"; toast "Changed the text". The Verified
+  tooltip's words are in the extension's source
+  (`TextEditOptions.tsx`): "Verified: nothing on the page changed outside
+  the edited text".
+- The paragraph re-wraps as the $1,450 run's did: "is" moves to the end of
+  its second line.
+- In the capture's stored pixels, each toolbar box holds 150 to 410 pixels
+  more than 60 away from white in a channel, and the bar's gap beside
+  "Close File" none; the Save menu's box is 86 % coral (6,578 of 7,680
+  pixels). `tests/home-page.test.ts` reads the same.
+- Then **Save PDF**: toast "Saved rent-letter.pdf". agent-browser's request
+  log for the tab, cleared just before the save, held no request after it.
+  Control: a fetch made from the same tab afterwards was logged. The log
+  covers that tab only, not the extension's service worker.
+
 ## redact
 
 Seed: `promo/seed/tenant-ref.pdf` (extension repo), 34,040 bytes, one Letter

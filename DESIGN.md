@@ -69,12 +69,9 @@ dark desk, one step lighter than the page. The install button keeps its fill
 there: coral on navy measures 5.3, on the dark desk 4.9. Card outlines on ink measure 1.5 and 1.3: decoration only, as
 every hairline is.
 
-The home page's drawn letter stays light in both modes, as a sheet does, and
-takes light values by name (`--sheet-*`). Its dimmed paragraphs are the
-light Ink, soft on white, 7.8, and the edited paragraph full ink, 18.7: the
-dimmed words read as text, since the text alternative names the bar, the
-letter's sender and addressee and the new rent, not every word (the owner,
-16 December 2026).
+The home page's window is a capture of the extension in its light theme, so
+it is light in both modes, as a screenshot is. The names drawn on it from
+75em are white labels in `--sheet-ink`, light in both modes too.
 The fill page's drawn key receipts are sheets too: white in both modes, in
 `--sheet-ink`, each named by its own text alternative.
 
@@ -213,7 +210,11 @@ uses one. `scripts/subset-fonts.py` re-cuts them; their licences are in
   numbered steps are ruled, not bulleted.
 - The top of a page: the headline across up to 10 columns; under it the lead,
   the button and (on a job page) the definition sentence in the first 4 of the
-  12 columns from 60em, and the figure in the other 8. A page with no figure (About, privacy, 404)
+  12 columns from 60em, and the figure in the other 8. The home page puts its
+  figure, the extension's window, under the button across the whole container
+  at every width (the owner's mock-up 11, 19 December 2026), and its headline
+  and lead take the whole container too, with no text column (the owner,
+  21 December 2026). A page with no figure (About, privacy, 404)
   keeps its lead under the headline at the text column's width. From 60em
   About draws its three checks as fanned cards beside the headline and lead
   (columns 8 to 12, the headline in 7): a picture of the page, hidden from
@@ -296,17 +297,17 @@ in rem too, so they keep their proportions at Chrome's Large font size.
 - Every picture is the real extension or its real output, made with the
   fictional seed documents (never a real person's file), at double resolution,
   cropped tight to the thing being described.
-- One picture is drawn instead: the home page's top, the lease renewal letter
-  under the Edit text bar (`EditedLetter`), in HTML. The bar's labels and the
-  letter are copied word for word from the seed letter and the extension's
-  bar, so the drawing is marked `data-verbatim` and `translate="no"`, and its
-  text alternative is the description the picture it replaced had. The letter
-  is set in Georgia with ordinary fallbacks and no font file. Every paragraph
-  has the dashed outline Edit text draws; all but the rent paragraph are
-  dimmed. The rent reads only the new figure, $1,450, as the extension leaves
-  it: the extension replaces the words and shows no struck-through text, so
-  the drawing shows none (the owner, 16 December 2026). The new rent carries
-  the coral underline, at the size and weight of the words around it. Nothing animates. Every top figure is built
+- The home page's top is the extension's whole window (`ExtensionWindow`),
+  part way through Edit text on the lease letter, the rent retyped to $1,535
+  (the owner, 19 December 2026: "the real window with the five places
+  ringed", in place of the letter drawn in HTML). The five places where the
+  site's jobs start carry coral rings, centred on their controls and sized
+  with the picture, and their names are one list. Below 75em the rings are
+  numbered coral discs and the list is numbered under the picture (mock-up
+  12); from 75em the rings are open circles and each name is a white label
+  beside its ring (mock-up 11): above the picture with a coral line down to
+  a toolbar ring, since the tool's options bar runs under the toolbar, and
+  just above the Save menu's ring. Nothing animates. Every top figure is built
   so a picture of another size can take its place with no layout change.
 - A capture of a panel is cut inside the panel's own edge, so the site's
   hairline frame is the only edge: the panel's border and rounded corners
@@ -323,28 +324,29 @@ in rem too, so they keep their proportions at Chrome's Large font size.
   (the suite's `top-mark` rule): on a screenshot, the coral bracket on what
   changed (`Screenshot`'s `mark`). The label
   sits on a scrap of white sheet paper, so it reads where it falls over the
-  document's text. On the home page's drawing the mark is the new rent's
-  coral underline, its label ("Edited") read by screen readers and not shown.
-- A job page's top figure is the job's film (`ToolVideo`, the owner,
-  20 December 2026), in place of the before and after sheets: the browser's
-  own player at the figure's width, a hairline and the screenshots' corners
-  around it. Its caption says what the film shows, gives its length and
-  that it has no sound, and links to the steps, the film in words. Its
-  poster is one template for every job (template A): on the desk colour,
-  centred, the job's icon in its tile, "How it works", the job's name in the
-  serif with a short coral line under it, and where the job starts
-  ("Where: Toolbar, then **Redact**"). Words only: no screenshot (the owner,
-  20 December 2026) and no painted Play button (the owner, 21 December 2026),
-  because every browser draws its own bar over the film's foot and Chrome's
-  takes any click in its bottom 70 to 80 px, where a painted button lay on a
-  phone. The bar's own Play button, or a click above the bar, starts the
-  film. The words sit in the poster's top two thirds, above Chrome's bar,
-  whose shadow darkens the film's bottom 104 px at every width: on every
-  film from a 768 px window (600 px wide or more) the Where line ends above
-  that shadow. Below 768 px the bar covers the Where line, by the owner's
-  choice (21 December 2026). `npm run posters` makes them. The coral line is
-  the figure's mark, and the mark's label gives the poster's words to screen
-  readers.
+  document's text. On the home page's window the mark is the five rings, their
+  numbers its label; the list names the places for screen readers.
+  On the fill page the mark is a coral arrow from the list to each receipt,
+  and on the redact, Edit text and clean-scan pages a coral arrow between
+  the before and after sheets (`BeforeAfter`'s `arrow`), centred on their height,
+  from 48em; on phones the sheets stack and no arrow is drawn. Their
+  labels are read by screen readers only, at every width, so nothing is
+  written on those pictures. On the Edit text page the retyped rent also carries a
+  highlighter's coral wash on both sheets (`highlights`), multiplied into the
+  white paper so the figure stays black, with no border: drawn at a third of
+  its size, a word gap is about 2.5 px and a border would cross the next word.
+  The clean-scan page uses the same wash on its after sheet, on the three
+  places the extension's find bar found a word, at the boxes it drew.
+  On the remove-personal-info page most of what goes is not on the page, so
+  the proposal's page is shown once beside a list drawn in HTML of what the
+  file carried, in the extension's order: each row its item, its value (struck
+  through when left out) and its state, Left out or Kept. The coral arrow
+  between the list's heads, In the file and In the clean copy, is the mark.
+  On the compress page the page does not visibly change, so the saved sheet
+  is shown once beside a size gauge drawn in HTML: a bar for each size, the
+  saved one in ink, the original in a light grey, and the 2 MB limit as a
+  coral dashed line through both, its figure in bold ink under it (coral text
+  at 14 px is too faint on the paper).
 - Steps carry no picture. `Step`'s `screenshot` option and its phone crop are
   kept, unused: a picture shown there must draw its control's words at 80 % or
   more of their size in the extension on a 390 px phone.
@@ -389,8 +391,9 @@ These are rules. A change that breaks one is wrong, however good it looks.
 
 Header, footer, install button, the job's film, "In
 short" list, numbered step, the three checks, limits list, question list, job
-card (home page), small job link card (Related, the 404 page), icon, the drawn
-letter (home page), final install row, and "Send to my computer".
+card (home page), small job link card (Related, the 404 page), icon, the
+extension's window with its places ringed (home page), final install row, and
+"Send to my computer".
 
 How each is drawn: the header's store button is filled, as every install
 button is. The "In short" list is linked cards, its numbers in grey
@@ -434,8 +437,8 @@ three checks (`Check`) are cards that state something, an icon in place of a
 number; given a `link`, a check is a card that links, as on the home page
 and About. A stating card for a fact or a limit (`InfoCard`) is drawn the
 same way, with no number; `CardSource` writes a linked card's foot. `Icon` draws a Lucide icon by name (`src/lib/icons.ts`), and
-`EditedLetter` draws the home page's top. The coral mark (`Mark`) is the
-screenshots'.
+`ExtensionWindow` draws the home page's top. The coral mark (`Mark`) is shared by
+sheets and screenshots.
 `Control` sets a control name in a page's own text, `Words` does it for text
 from the registry or `site.ts` (`src/lib/words.ts` keeps the list of control
 names), and `ProductName` writes the product's name.

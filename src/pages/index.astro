@@ -17,9 +17,10 @@
  * badge from `site.store.badge`, the listing linked and the day read
  * (`StoreBadge`); the rest of what the site says about it is on About.
  */
+import windowCapture from '../assets/captures/home/window-edit-text.png';
 import Check from '../components/Check.astro';
 import Control from '../components/Control.astro';
-import EditedLetter from '../components/EditedLetter.astro';
+import ExtensionWindow, { type WindowPlace } from '../components/ExtensionWindow.astro';
 import Icon from '../components/Icon.astro';
 import InstallBand from '../components/InstallBand.astro';
 import InstallButton from '../components/InstallButton.astro';
@@ -49,6 +50,37 @@ const about = getPage('about');
  */
 const CHROME_OPEN = 'https://developer.chrome.com/docs/devtools/open';
 const CHROME_READ_ON = '2026-12-11';
+
+/**
+ * The top's window: the extension (1.7.0) at 1280 x 800 CSS px, part way through
+ * Edit text on the lease letter, the rent retyped to $1,535 and not yet saved
+ * (MANIFEST.md, home). Each job on this site starts at one of these five
+ * controls; their boxes are as the extension laid them out in the capture
+ * (left, top, width, height, in CSS px). Every place's ring is 6 px wider than its
+ * control on each side, and the Save menu's arrow is the one taller box.
+ */
+const VIEW = { width: 1280, height: 800 };
+function place(label: string, box: [number, number, number, number], at: WindowPlace['at'], align: WindowPlace['align']): WindowPlace {
+  const [left, top, width, height] = box;
+  return {
+    label,
+    x: (left + width / 2) / VIEW.width,
+    y: (top + height / 2) / VIEW.height,
+    size: (Math.max(width, height) + 12) / VIEW.width,
+    at,
+    align,
+  };
+}
+const places: WindowPlace[] = [
+  // "Close File": back to the home screen, whose Start a job holds Fill from a spreadsheet.
+  place('Home screen: Fill from a spreadsheet', [12, 11.5, 32, 32], 'above', 'start'),
+  place('**Redact**', [554.6, 11.5, 32, 32], 'above', 'center'),
+  place('Edit text', [758.6, 11.5, 32, 32], 'above', 'center'),
+  // Its menu holds "Recognize text (OCR)…" and "Check before sharing…".
+  place('Document tools: Recognize text, Check before sharing', [1160, 11.5, 32, 32], 'above', 'end'),
+  // "Open export options", the arrow beside Save PDF: Compress images, then the size to fit under.
+  place('Save menu: **Fit under**', [1216, 728, 40, 48], 'over', 'end'),
+];
 
 /**
  * What else it does, each from the README, with the icon the extension draws
@@ -102,20 +134,23 @@ const software = {
     <div class="container top-grid">
       <h1>{page.headline}</h1>
       <div class="top-text">
-        <p class="lead measure">
+        <p class="lead">
           <Words text={definition} /> Its code is on your computer, so it opens, edits and saves PDFs with the internet
           off.
         </p>
         <InstallButton campaign={page.campaign} position="top" />
       </div>
       <div class="top-figure">
-        <EditedLetter
-          alt="Local PDF Studio’s Edit text bar, reading Original font: Georgia and Verified, above a lease renewal letter from Harbor Lane Property Co. to Jordan Ellis. Its rent paragraph reads $1,450, and every paragraph has a dashed outline."
+        <ExtensionWindow
+          src={windowCapture}
+          places={places}
+          alt="Local PDF Studio in a Chrome tab, part way through Edit text on a lease renewal letter from Harbor Lane Property Co. The rent is retyped to $1,535, and the bar above the page reads Original font: Georgia and Verified."
         >
-          A lease renewal letter in <ProductName />, right after an edit: the rent now reads $1,450, set in the letter’s
-          own font. The bar above it reads <Control>Original font: Georgia</Control> and <Control>Verified</Control>,
-          which means nothing on the page changed outside the edited text.
-        </EditedLetter>
+          <ProductName /> in a Chrome tab, part way through an edit: the rent in a lease renewal letter now reads
+          $1,535, set in the letter’s own font. The bar above it reads <Control>Original font: Georgia</Control> and <Control>Verified</Control>,
+          which means nothing on the page changed outside the edited text. Each job on this site starts at one of the
+          five places ringed.
+        </ExtensionWindow>
       </div>
     </div>
   </section>
@@ -300,6 +335,20 @@ const software = {
 
   .not-card .icon-tile {
     margin-bottom: 0.25rem;
+  }
+
+  /*
+   * The top: headline, lead and button, then the extension's window under them.
+   * The headline, the lead and the window take the whole container at every width
+   * (the owner, 19 and 21 December): the lead has no text column, and the window
+   * is not beside the text as a job page's figure is. The button keeps its own width.
+   */
+  @media (min-width: 60em) {
+    .home-top .top-grid > h1,
+    .home-top .top-text,
+    .home-top .top-figure {
+      grid-column: 1 / -1;
+    }
   }
 
   /*

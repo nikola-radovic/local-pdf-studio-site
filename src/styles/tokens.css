@@ -40,8 +40,10 @@
   --focus-ring: var(--coral);
   --sheet-ink: #0b1220; /* text drawn on a sheet stays dark in both modes */
   /*
-   * The home page's drawn letter and Edit text bar stay light in both modes, as
-   * a sheet does, so they take light values by name. Each is a value above.
+   * The home page's drawn letter and its Edit text bar took these four, light in
+   * both modes, as a sheet is. The drawing was deleted on 21 December 2026 and no
+   * page uses them now; they stay, with tests/colour-contrast.test.ts's reading of
+   * the first, until the owner decides on them. Each is a value above.
    */
   --sheet-ink-dim: #4a5265; /* the dimmed paragraphs: Ink, soft; 7.8 on sheet, so the dimmed words read as text (the owner, 16 December 2026) */
   --sheet-rule: #e3dfd6; /* the bar's dividers and the dimmed paragraphs' dashed outlines: Rule */

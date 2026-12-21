@@ -1,0 +1,315 @@
+---
+/**
+ * The extension's whole window, captured part way through a job, with the places
+ * where the site's jobs start ringed and named: the home page's top (the owner,
+ * 19 December 2026, option A of the tool-videos proposal; mock-ups 11 at 1440 px and
+ * 12 at 390 px). The capture and the controls' boxes are in
+ * src/assets/captures/MANIFEST.md (home).
+ *
+ * The picture stands on the page as a screenshot does: a hairline, 8 px corners and
+ * the sheets' one shadow. It is the first screen's picture, so it loads at once and
+ * first.
+ *
+ * Each place has a ring, centred on its control and sized as a share of the
+ * picture's width, so it follows the picture as it scales. The rings are one drawing
+ * (`aria-hidden`), the figure's coral mark (`data-part="mark"`, the suite's
+ * `top-mark`), and its label is their numbers. The places are named once, in one
+ * list, which screen readers read:
+ * - Below 75em it is a numbered list under the picture, and each ring is a coral disc
+ *   with its number (mock-up 12). Between 48em and 75em the picture is 720 to
+ *   1104 px wide and the names would collide on it; at the 20 px root 75em is a
+ *   1500 px window, so the list is what that root shows up to 1440 px.
+ * - From 75em the picture is 72rem wide and each name sits beside its ring as a
+ *   label (mock-up 11), and the rings are open circles. A place at the window's top
+ *   edge (`label: 'above'`) is named above the picture, with a line down to its ring:
+ *   under the toolbar runs the tool's options bar, which the picture shows. Another
+ *   (`label: 'over'`) is named just above its ring, on the picture.
+ *
+ * The default slot is the caption.
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import Words from './Words.astro';
+
+export interface WindowPlace {
+  /** The place as the extension names it, for `Words`: control names in bold, `**Redact**` by hand. */
+  label: string;
+  /** The control's centre, as shares of the picture's width and height. */
+  x: number;
+  y: number;
+  /** The ring's diameter, as a share of the picture's width. */
+  size: number;
+  /** From 75em: named above the picture with a line to the ring, or just above the ring. */
+  at: 'above' | 'over';
+  /** From 75em: the label's edge or centre that lines up with the ring. */
+  align: 'start' | 'center' | 'end';
+}
+
+interface ExtensionWindowProps {
+  src: ImageMetadata;
+  alt: string;
+  places: WindowPlace[];
+}
+
+const { src, alt, places } = Astro.props as ExtensionWindowProps;
+
+for (const place of places) {
+  const inside = [place.x, place.y].every((share) => share > 0 && share < 1) && place.size > 0 && place.size < 0.2;
+  if (!inside) throw new Error(`ExtensionWindow: "${place.label}" must sit inside the picture (got ${place.x}, ${place.y}, ${place.size}).`);
+}
+
+/** The picture's height over its width. */
+const aspect = src.height / src.width;
+const share = (value: number): string => `${+(value * 100).toFixed(4)}%`;
+
+/** A ring's centre and size, and for a place named above the picture, how far its line runs down to the ring's top, as a share of the ring. */
+function ringStyle(place: WindowPlace): string {
+  const ringTop = (place.y * aspect - place.size / 2) / place.size;
+  return `--x: ${place.x}; --y: ${place.y}; --size: ${share(place.size)}; --reach: ${share(Math.max(ringTop, 0))}`;
+}
+
+/** Where a label goes from 75em: lined up with its ring across, above the picture or above the ring. */
+function labelStyle(place: WindowPlace): string {
+  const ringTop = place.y - (place.size / 2) / aspect;
+  return `--x: ${place.x}; --above-ring: ${share(1 - ringTop)}; --right-of-ring: ${share(1 - place.x - place.size / 2)}`;
+}
+
+/*
+ * The content's width: 72rem from 75em, the window less its gutters below (1.5rem
+ * each from 48em, 1rem on phones).
+ */
+const sizes = '(min-width: 75em) 72rem, (min-width: 48em) calc(100vw - 3rem), calc(100vw - 2rem)';
+const widths = [...new Set([720, 1152, 1440, 2304, src.width].filter((width) => width <= src.width))];
+---
+
+<figure class="window" data-part="window">
+  <div class="window-frame">
+    <div class="window-picture">
+      <Picture
+        src={src}
+        alt={alt}
+        widths={widths}
+        sizes={sizes}
+        formats={['avif', 'webp']}
+        fallbackFormat="png"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+      <div class="window-rings" data-part="mark" aria-hidden="true">
+        {
+          places.map((place, index) => (
+            <span class:list={['ring', `ring-${place.at}`]} style={ringStyle(place)}>
+              {index + 1}
+            </span>
+          ))
+        }
+      </div>
+    </div>
+    <ol class="window-places" role="list">
+      {
+        places.map((place) => (
+          <li class:list={['place', `place-${place.at}`, `place-${place.align}`]} style={labelStyle(place)}>
+            <span class="place-name">
+              <Words text={place.label} />
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  {
+    Astro.slots.has('default') && (
+      <figcaption class="caption">
+        <slot />
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .window {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .window-picture {
+    position: relative;
+  }
+
+  .window-picture :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--hairline);
+    border-radius: var(--radius-ui);
+    background: var(--sheet);
+    box-shadow: var(--shadow-sheet);
+  }
+
+  /* Inside the picture's 1 px frame, so each ring centres on the capture itself. */
+  .window-rings {
+    position: absolute;
+    inset: 1px;
+    pointer-events: none;
+  }
+
+  /*
+   * Below 75em: a coral disc with the place's number, centred on its control
+   * (mock-up 12). The number is navy, the install button's label: white on coral
+   * measures 3.52, under the 4.5 small text needs (the owner's fix of 16 December
+   * 2026); navy on coral measures 5.32.
+   */
+  .ring {
+    position: absolute;
+    top: calc(var(--y) * 100%);
+    left: calc(var(--x) * 100%);
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 2px solid var(--sheet);
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--button-label);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+  }
+
+  /* Below 75em: a rule above each name and one under the list, as mock-up 12 draws them. */
+  .window-places {
+    display: grid;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border-bottom: var(--hairline);
+    list-style: none;
+    counter-reset: place;
+  }
+
+  .place {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 0.625rem;
+    border-top: var(--hairline);
+    counter-increment: place;
+  }
+
+  .place::before {
+    content: counter(place);
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.375rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--coral);
+    color: var(--button-label);
+    font-size: 0.75rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    translate: 0 -0.0625rem;
+  }
+
+  @media (min-width: 48em) {
+    .window-places {
+      grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+      column-gap: var(--gutter);
+    }
+  }
+
+  /*
+   * From 75em: open rings at the controls' own size, and each name as a label
+   * beside its ring (mock-up 11). The labels above the picture need its top
+   * margin; the list leaves the flow and lies over the picture.
+   */
+  @media (min-width: 75em) {
+    .window-frame {
+      position: relative;
+      margin-top: 3rem;
+    }
+
+    .ring {
+      width: var(--size);
+      border: 2px solid var(--coral);
+      background: transparent;
+      color: transparent;
+      outline: 2px solid rgb(255 255 255 / 0.85);
+    }
+
+    /*
+     * The line from the label above the picture down to the ring's top. It runs
+     * 2px into the label, which is drawn over it, so the rings' 1px inset leaves
+     * no gap between them.
+     */
+    .ring-above::before {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      width: 2px;
+      height: calc(var(--reach) + 0.75rem + 4px);
+      translate: -50% 0;
+      background: var(--coral);
+    }
+
+    .window-places {
+      position: absolute;
+      inset: 0;
+      display: block;
+      margin: 0;
+      border: 0;
+      pointer-events: none;
+    }
+
+    .place {
+      position: absolute;
+      display: block;
+      padding: 0;
+      border: 0;
+      white-space: nowrap;
+    }
+
+    .place::before {
+      content: none;
+    }
+
+    .place-name {
+      display: block;
+      padding: 0.25rem 0.625rem;
+      border: 1px solid rgb(11 18 32 / 0.14);
+      border-radius: var(--radius-ui);
+      background: var(--sheet);
+      color: var(--sheet-ink);
+      font-size: var(--text-caption);
+      line-height: 1.4;
+    }
+
+    .place-above {
+      bottom: calc(100% + 0.75rem);
+    }
+
+    .place-over {
+      bottom: calc(var(--above-ring) + 0.5rem);
+    }
+
+    .place-above.place-start {
+      left: 0;
+    }
+
+    .place-above.place-center {
+      left: calc(var(--x) * 100%);
+      translate: -50% 0;
+    }
+
+    .place-above.place-end {
+      right: 0;
+    }
+
+    .place-over.place-end {
+      right: var(--right-of-ring);
+    }
+  }
+</style>

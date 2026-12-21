@@ -75,7 +75,8 @@ src/
                        article and video structured data
   components/          Header, Footer, StoreLink, JobList, RelatedPages, JsonLd,
                        Logo, the home page's JobRow (a job card) and
-                       EditedLetter (its drawn top picture), Check (one of the
+                       ExtensionWindow (its top picture: the extension's
+                       window, its places ringed), Check (one of the
                        three checks), OnThisPage (the privacy page's list of
                        sections), InfoCard (a fact or limit card) and
                        CardSource (a linked card's foot), JobLink (a small
@@ -275,7 +276,7 @@ or less, plus one pixel either side of each breakpoint in the CSS.
 
 | What | Width | Root | Install state | Limit |
 |---|---|---|---|---|
-| Body lines: the column's capacity (a probe paragraph of body text, wrapped like the column, median full line) and the longest line of each paragraph, list item and answer | every width from 768 to 1440 px | both | store button | capacity 60 to 70 characters; no line over 70, except the home page's "Why it stays on your computer" description About's "What the extension can contact" text, the privacy page's policy and This website, and a job page's steps, full width by the owner's choice. The same for prose beside its heading (`.reading`, 18 px), check cards, answers and limits. Text in a job card or a narrow column (`.narrow-text`, 16 px): 35 to 50 characters. A stating card's text (`.card-text`: the checks, What you get), a Limits row's text and a job page's "In short" cards (`.in-short-text`) take their whole width, by the owner's choice, and have no limit. The home page's "What else it does" rows: under 70 |
+| Body lines: the column's capacity (a probe paragraph of body text, wrapped like the column, median full line) and the longest line of each paragraph, list item and answer | every width from 768 to 1440 px | both | store button | capacity 60 to 70 characters; no line over 70, except the home page's lead and its "Why it stays on your computer" description, About's "What the extension can contact" text, the privacy page's policy and This website, and a job page's steps, full width by the owner's choice. The same for prose beside its heading (`.reading`, 18 px), check cards, answers and limits. Text in a job card or a narrow column (`.narrow-text`, 16 px): 35 to 50 characters. A stating card's text (`.card-text`: the checks, What you get), a Limits row's text and a job page's "In short" cards (`.in-short-text`) take their whole width, by the owner's choice, and have no limit. The home page's "What else it does" rows: under 70 |
 | Captions under figures | every width from 768 to 1440 px | both | store button | no wider than the figure above it, and starting on its left edge |
 | Buttons: lines of the label, and height | 320 px | both | all three | one line; 48 px (header 40 px) at 16 px, 60 px (header 50 px) at 20 px |
 | Space between sections: last content to the next edge, and that edge to the next content. An edge is a hairline, or an ink section's painted top or bottom edge; the section after an ink section has no hairline, so the ink's bottom edge is its edge, and the space stays the same. The footer's hairline counts for the space above it only: below it is the footer's own top padding | every width | both | store button | 112 px from 48em, 72 px below (140 and 90 px at the 20 px root). From the footer's hairline to the top of its first heading's box: 48 px at every width (60 px at the 20 px root) |
